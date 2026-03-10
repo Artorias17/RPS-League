@@ -1,10 +1,10 @@
 {
-  "name": "Node.js & TypeScript",
-  "image": "mcr.microsoft.com/devcontainers/typescript-node:4-24-trixie",
+  "name": "RPS",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
   "customizations": {
     "vscode": {
       "extensions": [
-        "oven.bun-vscode",
         "formulahendry.auto-complete-tag",
         "ecmel.vscode-html-css",
         "ms-vscode.vscode-typescript-next",
@@ -24,11 +24,11 @@
     }
   },
   "workspaceFolder": "/workspace",
-  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
   "features": {
     "ghcr.io/devcontainers/features/git:1": {}
   },
   "forwardPorts": [
-    5173
+    5173,
+    5432
   ]
 }
