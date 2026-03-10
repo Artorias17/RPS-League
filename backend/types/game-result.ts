@@ -13,3 +13,8 @@ export type GameResult = {
     played: Move;
   };
 };
+
+export type HistoryResponse = {
+  data: GameResult[];
+  cursor: string;
+};
