@@ -12,3 +12,38 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// Note: Database CHECK constraint ensures playerAName <> playerBName
+// See: prisma/migrations/add_player_constraint.sql
+model GameResult {
+  gameId      String   @id
+  time        DateTime
+  playerA     Player   @relation("PlayerAGames", fields: [playerAName], references: [name])
+  playerAMove Move
+  playerB     Player   @relation("PlayerBGames", fields: [playerBName], references: [name])
+  playerBMove Move
+  result      Result
+  playerAName String
+  playerBName String
+}
+
+model Player {
+  name           String       @id @unique
+  wins           Int
+  losses         Int
+  draws          Int
+  gamesAsPlayerA GameResult[] @relation("PlayerAGames")
+  gamesAsPlayerB GameResult[] @relation("PlayerBGames")
+}
+
+enum Result {
+  Draw
+  PlayerA
+  PlayerB
+}
+
+enum Move {
+  ROCK
+  PAPER
+  SCISSORS
+}
