@@ -1,6 +1,76 @@
 import { prisma } from "../lib/prisma";
 import { GameResultResponse } from "../types/game-result";
 import { Move, GameResult, Result } from "../generated/prisma/client";
+import { upsertPlayersFromGameResults } from "./player-service";
+
+export function sanitizeGameResults(results: GameResultResponse[]) {
+  const validMoves = Object.values(Move);
+
+  const invalidStringValue = (value: any) =>
+    !value || typeof value !== "string" || value.trim() === "";
+
+  const invalidTimestamp = (timestamp: any) =>
+    !timestamp ||
+    typeof timestamp !== "number" ||
+    timestamp <= 0 ||
+    isNaN(new Date(timestamp).getTime());
+
+  return results.filter((result) => {
+    // Must have a valid gameId
+    if (invalidStringValue(result.gameId)) {
+      console.warn(`[Sanitize] Invalid gameId: ${result.gameId}`);
+      return false;
+    }
+
+    // Must have valid player names
+    if (invalidStringValue(result.playerA?.name)) {
+      console.warn(
+        `[Sanitize] Invalid playerA name for game ${result.gameId}: ${result.playerA?.name}`,
+      );
+      return false;
+    }
+
+    if (invalidStringValue(result.playerB?.name)) {
+      console.warn(
+        `[Sanitize] Invalid playerB name for game ${result.gameId}: ${result.playerB?.name}`,
+      );
+      return false;
+    }
+
+    // Players cannot play against themselves
+    if (result.playerA.name === result.playerB.name) {
+      console.warn(
+        `[Sanitize] Same player on both sides in game ${result.gameId}: ${result.playerA.name}`,
+      );
+      return false;
+    }
+
+    // Must have valid moves
+    if (!validMoves.includes(result.playerA.played)) {
+      console.warn(
+        `[Sanitize] Invalid playerA move in game ${result.gameId}: ${result.playerA.played}`,
+      );
+      return false;
+    }
+
+    if (!validMoves.includes(result.playerB.played)) {
+      console.warn(
+        `[Sanitize] Invalid playerB move in game ${result.gameId}: ${result.playerB.played}`,
+      );
+      return false;
+    }
+
+    // Must have a valid timestamp
+    if (invalidTimestamp(result.time)) {
+      console.warn(
+        `[Sanitize] Invalid timestamp for game ${result.gameId}: ${result.time}`,
+      );
+      return false;
+    }
+
+    return true;
+  });
+}
 
 export function getGameResultState(
   playerAMove: Move,
@@ -19,7 +89,20 @@ export function getGameResultState(
 }
 
 export async function addGameResults(results: GameResultResponse[]) {
-  const data = results.map(
+  const sanitizedResults = sanitizeGameResults(results);
+
+  if (sanitizedResults.length === 0) {
+    console.warn("[addGameResults] No valid game results after sanitization");
+    return 0;
+  }
+
+  if (sanitizedResults.length < results.length) {
+    console.info(
+      `[addGameResults] Filtered out ${results.length - sanitizedResults.length} invalid entries`,
+    );
+  }
+
+  const data = sanitizedResults.map(
     (x) =>
       ({
         gameId: x.gameId,
@@ -33,11 +116,18 @@ export async function addGameResults(results: GameResultResponse[]) {
   );
 
   try {
-    const payload = await prisma.gameResult.createMany({
-      data: data,
-      skipDuplicates: true,
+    const result = await prisma.$transaction(async (tx) => {
+      await upsertPlayersFromGameResults(data, tx);
+
+      const gameResultpayload = await tx.gameResult.createMany({
+        data: data,
+        skipDuplicates: true,
+      });
+
+      return gameResultpayload.count;
     });
-    return payload.count;
+
+    return result;
   } catch (error) {
     console.error("Failed to add game results:", error);
     return -1;
