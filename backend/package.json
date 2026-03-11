@@ -1,14 +1,18 @@
 {
   "name": "rps-league-backend",
   "version": "1.0.0",
-  "description": "",
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "tsx watch index.ts",
+    "build": "tsc",
+    "start": "node build/index.js",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:studio": "prisma studio"
   },
   "keywords": [],
-  "author": "",
+  "author": "Abhishek Roy",
   "license": "ISC",
   "dependencies": {
     "@prisma/adapter-pg": "^7.4.2",

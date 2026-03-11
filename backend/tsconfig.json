@@ -3,12 +3,20 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "target": "ES2023",
+    "outDir": "./build",
+    "rootDir": "./",
     "strict": true,
     "esModuleInterop": true,
-    "ignoreDeprecations": "6.0",
     "allowSyntheticDefaultImports": true,
     "types": [
       "node"
     ]
-  }
+  },
+  "include": [
+    "**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
 }
