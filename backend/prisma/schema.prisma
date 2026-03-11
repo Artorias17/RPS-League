@@ -36,6 +36,13 @@ model Player {
   gamesAsPlayerB GameResult[] @relation("PlayerBGames")
 }
 
+model DataCoverage {
+  id        Int      @id @default(1)
+  since     DateTime
+  cursor    String
+  updatedAt DateTime
+}
+
 enum Result {
   Draw
   PlayerA

@@ -40,6 +40,33 @@ export async function addGameResults(results: GameResultResponse[]) {
     return payload.count;
   } catch (error) {
     console.error("Failed to add game results:", error);
-    return 0;
+    return -1;
   }
+}
+
+export async function getEarliestDataCoverage() {
+  return await prisma.dataCoverage.findFirst({
+    where: { id: 1 },
+  });
+}
+
+export async function upsertDataCoverage(cursor: string, time: number) {
+  const since = new Date(time);
+
+  await prisma.dataCoverage.upsert({
+    where: {
+      id: 1,
+    },
+    create: {
+      id: 1,
+      cursor: cursor,
+      since: since,
+      updatedAt: new Date(),
+    },
+    update: {
+      cursor: cursor,
+      since: since,
+      updatedAt: new Date(),
+    },
+  });
 }
