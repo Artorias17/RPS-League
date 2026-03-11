@@ -1,0 +1,40 @@
+import { endpoints } from "../constants/legacy-api";
+import { GameResultResponse, HistoryResponse } from "../types/game-result";
+import { EventSource } from "eventsource";
+import { addGameResults } from "./game-service";
+import { broadcastGameResult } from "./sse-relay-service";
+
+const headers: HeadersInit = {
+  Authorization: `Bearer ${process.env.LEGACY_API_BEARER_TOKEN ?? ""}`,
+};
+
+export async function getGameResultsFromHistory(cursor: string) {
+  let historyEndpoint = `${endpoints.history}?${cursor}`;
+  let response = await fetch(historyEndpoint, { headers });
+  let history: HistoryResponse = await response.json();
+
+  return history;
+}
+
+export async function subscribeLiveGameResults() {
+  const es = new EventSource(endpoints.live, {
+    fetch: (input, init) =>
+      fetch(input, {
+        ...init,
+        headers: headers,
+      }),
+  });
+
+  es.onopen = () => console.info("[INFO] Live streaming game results...");
+  es.onmessage = (event) => {
+    const gameResult = JSON.parse(event.data) as GameResultResponse;
+    addGameResults([gameResult]);
+    broadcastGameResult(gameResult);
+  };
+
+  es.onerror = (error) => {
+    console.error(
+      `[ERROR] Error with live streaming game results: ${error}. Will auto-reconnect.`,
+    );
+  };
+}

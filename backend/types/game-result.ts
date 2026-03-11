@@ -1,6 +1,6 @@
-import type { Move } from "./moves";
+import { GameResult, Move } from "../generated/prisma/client";
 
-export type GameResult = {
+export type GameResultResponse = {
   type: string;
   gameId: string;
   time: number;
@@ -15,6 +15,10 @@ export type GameResult = {
 };
 
 export type HistoryResponse = {
-  data: GameResult[];
+  data: GameResultResponse[];
   cursor: string;
+};
+
+export type GameResultDTO = Omit<GameResult, "time"> & {
+  time: string;
 };
