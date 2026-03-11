@@ -5,7 +5,7 @@ import { addGameResults } from "./game-service";
 import { broadcastGameResult } from "./sse-relay-service";
 
 const headers: HeadersInit = {
-  Authorization: `Bearer ${process.env.LEGACY_API_BEARER_TOKEN ?? ""}`,
+  Authorization: `Bearer ${process.env.PAT ?? ""}`,
 };
 
 export async function getGameResultsFromHistory(cursor: string) {
@@ -16,7 +16,7 @@ export async function getGameResultsFromHistory(cursor: string) {
   return history;
 }
 
-export async function subscribeLiveGameResults() {
+export function subscribeLiveGameResults() {
   const es = new EventSource(endpoints.live, {
     fetch: (input, init) =>
       fetch(input, {
@@ -27,6 +27,7 @@ export async function subscribeLiveGameResults() {
 
   es.onopen = () => console.info("[INFO] Live streaming game results...");
   es.onmessage = (event) => {
+    console.info("[INFO] Received new game results...");
     const gameResult = JSON.parse(event.data) as GameResultResponse;
     addGameResults([gameResult]);
     broadcastGameResult(gameResult);
@@ -37,4 +38,6 @@ export async function subscribeLiveGameResults() {
       `[ERROR] Error with live streaming game results: ${error}. Will auto-reconnect.`,
     );
   };
+
+  return es;
 }
