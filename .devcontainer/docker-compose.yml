@@ -19,6 +19,7 @@ services:
       - ../backend/.env
     environment:
       - PGTZ=UTC
+      - TZ=UTC
 
 volumes:
   postgres-data:

@@ -17,7 +17,7 @@ datasource db {
 // See: prisma/migrations/add_player_constraint.sql
 model GameResult {
   gameId      String   @id
-  time        DateTime
+  time        DateTime @db.Timestamptz(3)
   playerA     Player   @relation("PlayerAGames", fields: [playerAName], references: [name])
   playerAMove Move
   playerB     Player   @relation("PlayerBGames", fields: [playerBName], references: [name])
@@ -38,9 +38,9 @@ model Player {
 
 model DataCoverage {
   id        Int      @id @default(1)
-  since     DateTime
+  since     DateTime @db.Timestamptz(3)
   cursor    String
-  updatedAt DateTime
+  updatedAt DateTime @db.Timestamptz(3)
 }
 
 enum Result {
