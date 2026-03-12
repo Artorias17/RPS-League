@@ -11,7 +11,7 @@ function removeSseClient(response: Response) {
   }
 }
 
-export function addSseClients(response: Response) {
+export function addSseClient(response: Response) {
   sseClients.add(response);
   response.on("close", () => sseClients.delete(response));
   response.on("error", () => removeSseClient(response));
