@@ -134,6 +134,18 @@ export async function addGameResults(results: GameResultResponse[]) {
   }
 }
 
+export async function getGameResult(gameId: string) {
+  try {
+    const result: GameResult | null = await prisma.gameResult.findFirst({
+      where: { gameId: gameId },
+    });
+    return result;
+  } catch (error) {
+    console.error("Failed to get the game result:", error);
+    return null;
+  }
+}
+
 export async function getEarliestDataCoverage() {
   return await prisma.dataCoverage.findFirst({
     where: { id: 1 },
