@@ -3,7 +3,7 @@ import { GameResult, Move } from "../generated/prisma/client";
 export type GameResultResponse = {
   type: string;
   gameId: string;
-  time: number;
+  time: number | string;
   playerA: {
     name: string;
     played: Move;

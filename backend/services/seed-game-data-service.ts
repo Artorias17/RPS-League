@@ -1,4 +1,5 @@
 import { GameResult } from "../generated/prisma/client";
+import { prisma } from "../lib/prisma";
 import {
   addGameResults,
   getEarliestDataCoverage,
@@ -29,15 +30,21 @@ export async function seedGameResultsFromHistory() {
         gameResultInDb = await getGameResult(response.data[0].gameId);
       }
 
-      const gameResultTimeStamps = response.data.map((x) => x.time);
+      const gameResultTimeStamps = response.data.map((x) =>
+        new Date(x.time).getTime(),
+      );
       const batchEarliestTimeInMs = Math.min(...gameResultTimeStamps);
       const batchLatestTimeInMs = Math.max(...gameResultTimeStamps);
 
-      const commitCount = await addGameResults(response.data);
+      const commitCount = await prisma.$transaction(async (tx) => {
+        const commitsMade = await addGameResults(response.data, tx);
 
-      if (earliestTimeInMsCovered > batchEarliestTimeInMs) {
-        await upsertDataCoverage(response.cursor, batchEarliestTimeInMs);
-      }
+        if (earliestTimeInMsCovered > batchEarliestTimeInMs) {
+          await upsertDataCoverage(response.cursor, batchEarliestTimeInMs, tx);
+        }
+
+        return commitsMade;
+      });
 
       cursor = gameResultInDb ? dataCoverage!.cursor : response.cursor;
       console.info(
@@ -69,7 +76,9 @@ export function seedLatestGameResultsFromHistory() {
 
       const commitCount = await addGameResults(response.data);
 
-      const gameResultTimeStamps = response.data.map((x) => x.time);
+      const gameResultTimeStamps = response.data.map((x) =>
+        new Date(x.time).getTime(),
+      );
       const batchEarliestTimeInMs = Math.min(...gameResultTimeStamps);
       const batchLatestTimeInMs = Math.max(...gameResultTimeStamps);
 

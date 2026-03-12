@@ -1,21 +1,24 @@
 import { prisma } from "../lib/prisma";
 import { GameResultResponse } from "../types/game-result";
-import { Move, GameResult, Result } from "../generated/prisma/client";
+import {
+  Move,
+  GameResult,
+  Result,
+  PrismaClient,
+} from "../generated/prisma/client";
 import { upsertPlayersFromGameResults } from "./player-service";
+import { PrismaClientTx } from "../types/prisma-client";
 
 export function sanitizeGameResults(results: GameResultResponse[]) {
-  const validMoves = Object.values(Move);
+  const validMoves: string[] = Object.values(Move);
 
   const invalidStringValue = (value: any) =>
     !value || typeof value !== "string" || value.trim() === "";
 
   const invalidTimestamp = (timestamp: any) =>
-    !timestamp ||
-    typeof timestamp !== "number" ||
-    timestamp <= 0 ||
-    isNaN(new Date(timestamp).getTime());
+    !timestamp || isNaN(new Date(timestamp).getTime());
 
-  return results.filter((result) => {
+  const sanitizedResults = results.filter((result) => {
     // Must have a valid gameId
     if (invalidStringValue(result.gameId)) {
       console.warn(`[Sanitize] Invalid gameId: ${result.gameId}`);
@@ -45,20 +48,27 @@ export function sanitizeGameResults(results: GameResultResponse[]) {
       return false;
     }
 
-    // Must have valid moves
-    if (!validMoves.includes(result.playerA.played)) {
+    // Normalize and validate moves
+    const playerAMove = result.playerA.played?.toUpperCase();
+    const playerBMove = result.playerB.played?.toUpperCase();
+
+    if (!playerAMove || !validMoves.includes(playerAMove)) {
       console.warn(
         `[Sanitize] Invalid playerA move in game ${result.gameId}: ${result.playerA.played}`,
       );
       return false;
     }
 
-    if (!validMoves.includes(result.playerB.played)) {
+    if (!playerBMove || !validMoves.includes(playerBMove)) {
       console.warn(
         `[Sanitize] Invalid playerB move in game ${result.gameId}: ${result.playerB.played}`,
       );
       return false;
     }
+
+    // Normalize moves to enum values
+    result.playerA.played = Move[playerAMove as keyof typeof Move];
+    result.playerB.played = Move[playerBMove as keyof typeof Move];
 
     // Must have a valid timestamp
     if (invalidTimestamp(result.time)) {
@@ -70,6 +80,18 @@ export function sanitizeGameResults(results: GameResultResponse[]) {
 
     return true;
   });
+
+  if (sanitizedResults.length === 0) {
+    console.warn("[Sanitize] No valid game results after sanitization");
+  }
+
+  if (sanitizedResults.length < results.length) {
+    console.info(
+      `[Sanitize] Filtered out ${results.length - sanitizedResults.length} invalid entries`,
+    );
+  }
+
+  return sanitizedResults;
 }
 
 export function getGameResultState(
@@ -88,21 +110,16 @@ export function getGameResultState(
   return Result.PlayerB;
 }
 
-export async function addGameResults(results: GameResultResponse[]) {
-  const sanitizedResults = sanitizeGameResults(results);
-
-  if (sanitizedResults.length === 0) {
-    console.warn("[addGameResults] No valid game results after sanitization");
+export async function addGameResults(
+  results: GameResultResponse[],
+  prismaClient: PrismaClientTx | PrismaClient = prisma,
+) {
+  if (results.length === 0) {
+    console.warn("[addGameResults] No valid game results to add.");
     return 0;
   }
 
-  if (sanitizedResults.length < results.length) {
-    console.info(
-      `[addGameResults] Filtered out ${results.length - sanitizedResults.length} invalid entries`,
-    );
-  }
-
-  const data = sanitizedResults.map(
+  const data = results.map(
     (x) =>
       ({
         gameId: x.gameId,
@@ -116,18 +133,14 @@ export async function addGameResults(results: GameResultResponse[]) {
   );
 
   try {
-    const result = await prisma.$transaction(async (tx) => {
-      await upsertPlayersFromGameResults(data, tx);
+    await upsertPlayersFromGameResults(data, prismaClient);
 
-      const gameResultpayload = await tx.gameResult.createMany({
-        data: data,
-        skipDuplicates: true,
-      });
-
-      return gameResultpayload.count;
+    const gameResultpayload = await prismaClient.gameResult.createMany({
+      data: data,
+      skipDuplicates: true,
     });
 
-    return result;
+    return gameResultpayload.count;
   } catch (error) {
     console.error("Failed to add game results:", error);
     return -1;
@@ -152,10 +165,14 @@ export async function getEarliestDataCoverage() {
   });
 }
 
-export async function upsertDataCoverage(cursor: string, time: number) {
+export async function upsertDataCoverage(
+  cursor: string,
+  time: number,
+  prismaClient: PrismaClientTx | PrismaClient = prisma,
+) {
   const since = new Date(time);
 
-  await prisma.dataCoverage.upsert({
+  await prismaClient.dataCoverage.upsert({
     where: {
       id: 1,
     },

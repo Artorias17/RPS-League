@@ -2,6 +2,7 @@ import { BASE_URL, endpoints } from "../constants/legacy-api";
 import { GameResultResponse, HistoryResponse } from "../types/game-result";
 import { EventSource } from "eventsource";
 import { broadcastGameResult } from "./sse-relay-service";
+import { sanitizeGameResults } from "./game-service";
 
 const headers: HeadersInit = {
   Authorization: `Bearer ${process.env.PAT ?? ""}`,
@@ -17,6 +18,8 @@ export async function getGameResultsFromHistory(cursor: string) {
   let response = await fetch(historyEndpoint, { headers });
   let history: HistoryResponse = await response.json();
 
+  history.data = sanitizeGameResults(history.data);
+
   return history;
 }
 
@@ -31,9 +34,13 @@ export function subscribeLiveGameResults() {
 
   es.onopen = () => console.info("[INFO] Live streaming game results...");
   es.onmessage = (event) => {
-    console.info("[INFO] Received and broadcasting a new live game result...");
-    const gameResult = JSON.parse(event.data) as GameResultResponse;
-    broadcastGameResult(gameResult);
+    console.info("[INFO] Received a new live game result...");
+    let gameResult = JSON.parse(event.data) as GameResultResponse;
+    const sanitizedGameResult = sanitizeGameResults([gameResult])[0];
+    if (!sanitizedGameResult) return;
+
+    console.info("[INFO] Broadcasting a new live game result...");
+    broadcastGameResult(sanitizedGameResult);
   };
 
   es.onerror = (error) => {
