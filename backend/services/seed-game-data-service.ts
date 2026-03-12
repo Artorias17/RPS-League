@@ -10,24 +10,38 @@ import { getGameResultsFromHistory } from "./legacy-api-service";
 
 export async function seedGameResultsFromHistory() {
   const dataCoverage = await getEarliestDataCoverage();
-  const someDataExists = !!dataCoverage;
+  let shouldCheckForExisting = !!dataCoverage;
 
   const earliestTimeInMsCovered = dataCoverage?.since.getTime() || Date.now();
   let cursor = "";
 
   const seedIntervalId = setInterval(async () => {
     try {
+      console.info(
+        `[Seed Data] Fetching game results from history with ${cursor.substring(cursor.indexOf("cursor"))}.`,
+      );
       const response = await getGameResultsFromHistory(cursor);
+      cursor = response.cursor;
 
       if (!response.data || response.data.length === 0) {
-        console.info("[INFO] No more historical data available.");
+        console.info("[Seed Data] No more historical data available.");
         clearInterval(seedIntervalId);
         return;
       }
 
       let gameResultInDb: GameResult | null = null;
-      if (someDataExists) {
+      if (shouldCheckForExisting) {
         gameResultInDb = await getGameResult(response.data[0].gameId);
+      }
+
+      if (gameResultInDb) {
+        shouldCheckForExisting = false;
+        cursor = dataCoverage!.cursor;
+
+        console.info(
+          "[Seed Data] Overlapping Data. Skipping over to the earliest cursor available.",
+        );
+        return;
       }
 
       const gameResultTimeStamps = response.data.map((x) =>
@@ -46,14 +60,13 @@ export async function seedGameResultsFromHistory() {
         return commitsMade;
       });
 
-      cursor = gameResultInDb ? dataCoverage!.cursor : response.cursor;
       console.info(
-        `[INFO] Fetched past game results from history. Received ${response.data.length}. Committed ${commitCount}. ` +
-          `Coverage: ${new Date(batchEarliestTimeInMs).toISOString()} - ${new Date(batchLatestTimeInMs).toISOString()}`,
+        `[Seed Data] Fetched past game results from history. Committed ${commitCount}.` +
+          `\nCoverage: ${new Date(batchEarliestTimeInMs).toISOString()} - ${new Date(batchLatestTimeInMs).toISOString()}`,
       );
 
       if (!cursor || !cursor.trim()) {
-        console.info("[INFO] Historical seeding complete (cursor empty).");
+        console.info("[Seed Data] Historical seeding complete (cursor empty).");
         clearInterval(seedIntervalId);
       }
     } catch (error) {
@@ -70,7 +83,14 @@ export function seedLatestGameResultsFromHistory() {
       const response = await getGameResultsFromHistory("");
 
       if (!response.data || response.data.length === 0) {
-        console.info("[INFO] No new data from history endpoint.");
+        console.info("[Seed Latest Data] No new data from history endpoint.");
+        return;
+      }
+
+      const gameResultInDb = await getGameResult(response.data[0].gameId);
+
+      if (gameResultInDb) {
+        console.info("[Seed Latest Data] Overlapping Data. Skipping.");
         return;
       }
 
@@ -83,7 +103,7 @@ export function seedLatestGameResultsFromHistory() {
       const batchLatestTimeInMs = Math.max(...gameResultTimeStamps);
 
       console.info(
-        `[INFO] Fetched latest game results from history. Received ${response.data.length}. Committed ${commitCount}. ` +
+        `[Seed Latest Data] Fetched latest game results from history. Committed ${commitCount}. ` +
           `Coverage: ${new Date(batchEarliestTimeInMs).toISOString()} - ${new Date(batchLatestTimeInMs).toISOString()}`,
       );
     } catch (error) {
