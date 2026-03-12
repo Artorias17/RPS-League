@@ -2,13 +2,13 @@ import { BASE_URL, endpoints } from "../constants/legacy-api";
 import { GameResultResponse, HistoryResponse } from "../types/game-result";
 import { EventSource } from "eventsource";
 import { broadcastGameResult } from "./sse-relay-service";
-import { sanitizeGameResults } from "./game-service";
+import { sanitizeGameResults } from "../utils/game-result-sanitizer";
 
 const headers: HeadersInit = {
   Authorization: `Bearer ${process.env.PAT ?? ""}`,
 };
 
-export async function getGameResultsFromHistory(cursor: string) {
+export async function getGameResultsFromHistory(cursor: string = "") {
   let historyEndpoint = endpoints.history;
 
   if (cursor && cursor.trim()) {

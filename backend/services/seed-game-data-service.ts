@@ -1,5 +1,6 @@
 import { GameResult } from "../generated/prisma/client";
 import { prisma } from "../lib/prisma";
+import { filterGameResultsWithinTimeWindow } from "../utils/game-result-sanitizer";
 import {
   addGameResults,
   getEarliestDataCoverage,
@@ -7,109 +8,94 @@ import {
   upsertDataCoverage,
 } from "./game-service";
 import { getGameResultsFromHistory } from "./legacy-api-service";
+import {
+  createInitialSeedState,
+  getCoverageTimingsAsString,
+  getCursorId,
+  moveToNextDataWindow,
+  skipToEarliestAvailable,
+} from "../utils/seed-state-helper";
 
-export async function seedGameResultsFromHistory() {
-  const dataCoverage = await getEarliestDataCoverage();
-  let shouldCheckForExisting = !!dataCoverage;
+export async function seedGameResultsFromHistory(
+  interval: number,
+  onlyLatest: boolean = false,
+) {
+  let dataCoverage = await getEarliestDataCoverage();
+  const seedState = createInitialSeedState(dataCoverage);
 
-  const earliestTimeInMsCovered = dataCoverage?.since.getTime() || Date.now();
-  let cursor = "";
-
-  const seedIntervalId = setInterval(async () => {
+  const seedIntervalId = setInterval(async function () {
     try {
       console.info(
-        `[Seed Data] Fetching game results from history with ${cursor.substring(cursor.indexOf("cursor"))}.`,
+        "[Seed Data] Fetching game results from history with " +
+          `${getCursorId(seedState.cursor)}.`,
       );
-      const response = await getGameResultsFromHistory(cursor);
-      cursor = response.cursor;
 
-      if (!response.data || response.data.length === 0) {
-        console.info("[Seed Data] No more historical data available.");
-        clearInterval(seedIntervalId);
-        return;
-      }
-
-      let gameResultInDb: GameResult | null = null;
-      if (shouldCheckForExisting) {
-        gameResultInDb = await getGameResult(response.data[0].gameId);
-      }
-
-      if (gameResultInDb) {
-        shouldCheckForExisting = false;
-        cursor = dataCoverage!.cursor;
-
-        console.info(
-          "[Seed Data] Overlapping Data. Skipping over to the earliest cursor available.",
-        );
-        return;
-      }
-
-      const gameResultTimeStamps = response.data.map((x) =>
-        new Date(x.time).getTime(),
+      let response = await getGameResultsFromHistory(seedState.cursor);
+      response.data = filterGameResultsWithinTimeWindow(
+        response.data,
+        seedState.startTimeForCursor,
+        seedState.endTimeForCursor,
       );
-      const batchEarliestTimeInMs = Math.min(...gameResultTimeStamps);
-      const batchLatestTimeInMs = Math.max(...gameResultTimeStamps);
 
-      const commitCount = await prisma.$transaction(async (tx) => {
-        const commitsMade = await addGameResults(response.data, tx);
-
-        if (earliestTimeInMsCovered > batchEarliestTimeInMs) {
-          await upsertDataCoverage(response.cursor, batchEarliestTimeInMs, tx);
+      if (response.data && response.data.length > 0) {
+        let gameResultInDb: GameResult | null = null;
+        if (seedState.shouldCheckForExisting) {
+          gameResultInDb = await getGameResult(response.data[0].gameId);
         }
 
-        return commitsMade;
-      });
+        if (gameResultInDb) {
+          if (onlyLatest) {
+            console.info("[Seed Data] Overlapping Data. Already up to date.");
+          } else {
+            seedState.shouldCheckForExisting = false;
+            skipToEarliestAvailable(seedState, dataCoverage!);
 
-      console.info(
-        `[Seed Data] Fetched past game results from history. Committed ${commitCount}.` +
-          `\nCoverage: ${new Date(batchEarliestTimeInMs).toISOString()} - ${new Date(batchLatestTimeInMs).toISOString()}`,
-      );
+            console.info(
+              "[Seed Data] Overlapping Data. Skipping over to the earliest cursor available.",
+            );
+          }
+          return;
+        }
 
-      if (!cursor || !cursor.trim()) {
-        console.info("[Seed Data] Historical seeding complete (cursor empty).");
+        const commitCount = await prisma.$transaction(async (tx) => {
+          const commitsMade = await addGameResults(response.data, tx);
+
+          if (
+            !seedState.earliestTimeInMsCovered ||
+            seedState.earliestTimeInMsCovered >
+              seedState.startTimeForCursor.getTime()
+          ) {
+            await upsertDataCoverage(
+              response.cursor,
+              seedState.startTimeForCursor.getTime(),
+              tx,
+            );
+
+            seedState.earliestTimeInMsCovered =
+              seedState.startTimeForCursor.getTime();
+          }
+
+          return commitsMade;
+        });
+
+        console.info(
+          `[Seed Data] Fetched past game results from history. Committed ${commitCount}.` +
+            `\nCoverage: ${getCoverageTimingsAsString(seedState)}`,
+        );
+      }
+
+      if (!onlyLatest) {
+        moveToNextDataWindow(seedState, response.cursor);
+      }
+
+      if (!seedState.cursor || !seedState.cursor.trim()) {
+        console.info("[Seed Data] Historical seeding complete.");
         clearInterval(seedIntervalId);
       }
     } catch (error) {
       console.error("[ERROR] Failed to seed historical data:", error);
     }
-  }, 10000);
+  }, interval);
 
   return seedIntervalId;
-}
-
-export function seedLatestGameResultsFromHistory() {
-  const newHistoryFetchIntervalId = setInterval(async () => {
-    try {
-      const response = await getGameResultsFromHistory("");
-
-      if (!response.data || response.data.length === 0) {
-        console.info("[Seed Latest Data] No new data from history endpoint.");
-        return;
-      }
-
-      const gameResultInDb = await getGameResult(response.data[0].gameId);
-
-      if (gameResultInDb) {
-        console.info("[Seed Latest Data] Overlapping Data. Skipping.");
-        return;
-      }
-
-      const commitCount = await addGameResults(response.data);
-
-      const gameResultTimeStamps = response.data.map((x) =>
-        new Date(x.time).getTime(),
-      );
-      const batchEarliestTimeInMs = Math.min(...gameResultTimeStamps);
-      const batchLatestTimeInMs = Math.max(...gameResultTimeStamps);
-
-      console.info(
-        `[Seed Latest Data] Fetched latest game results from history. Committed ${commitCount}. ` +
-          `Coverage: ${new Date(batchEarliestTimeInMs).toISOString()} - ${new Date(batchLatestTimeInMs).toISOString()}`,
-      );
-    } catch (error) {
-      console.error("[ERROR] Failed to fetch latest game results:", error);
-    }
-  }, 3600000);
-
-  return newHistoryFetchIntervalId;
 }

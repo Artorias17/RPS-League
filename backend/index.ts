@@ -2,10 +2,7 @@ import "dotenv/config";
 import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import { subscribeLiveGameResults } from "./services/legacy-api-service";
-import {
-  seedGameResultsFromHistory,
-  seedLatestGameResultsFromHistory,
-} from "./services/seed-game-data-service";
+import { seedGameResultsFromHistory } from "./services/seed-game-data-service";
 
 export const intervalIds: NodeJS.Timeout[] = [];
 
@@ -35,8 +32,8 @@ app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
 // Start server
 const server = app.listen(PORT, async () => {
   console.log(`Server is running on port ${PORT}`);
-  const seedIntervalId = await seedGameResultsFromHistory();
-  const seedLatestIntervalId = seedLatestGameResultsFromHistory();
+  const seedIntervalId = await seedGameResultsFromHistory(10000);
+  const seedLatestIntervalId = await seedGameResultsFromHistory(3600000, true);
 
   intervalIds.push(seedIntervalId, seedLatestIntervalId);
 
