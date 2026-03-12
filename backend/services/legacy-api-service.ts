@@ -1,4 +1,4 @@
-import { endpoints } from "../constants/legacy-api";
+import { BASE_URL, endpoints } from "../constants/legacy-api";
 import { GameResultResponse, HistoryResponse } from "../types/game-result";
 import { EventSource } from "eventsource";
 import { addGameResults } from "./game-service";
@@ -9,7 +9,12 @@ const headers: HeadersInit = {
 };
 
 export async function getGameResultsFromHistory(cursor: string) {
-  let historyEndpoint = `${endpoints.history}?${cursor}`;
+  let historyEndpoint = endpoints.history;
+
+  if (cursor && cursor.trim()) {
+    historyEndpoint = BASE_URL + cursor.trim();
+  }
+
   let response = await fetch(historyEndpoint, { headers });
   let history: HistoryResponse = await response.json();
 
