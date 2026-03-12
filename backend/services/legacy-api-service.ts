@@ -18,6 +18,8 @@ export async function getGameResultsFromHistory(cursor: string) {
   let response = await fetch(historyEndpoint, { headers });
   let history: HistoryResponse = await response.json();
 
+  console.info(`[History API] Received ${history.data.length} game results.`);
+
   history.data = sanitizeGameResults(history.data);
 
   return history;
@@ -32,20 +34,21 @@ export function subscribeLiveGameResults() {
       }),
   });
 
-  es.onopen = () => console.info("[INFO] Live streaming game results...");
+  es.onopen = () => console.info("[Live API] Live streaming game results...");
   es.onmessage = (event) => {
-    console.info("[INFO] Received a new live game result...");
+    console.info("[Live API] Received a new live game result");
     let gameResult = JSON.parse(event.data) as GameResultResponse;
     const sanitizedGameResult = sanitizeGameResults([gameResult])[0];
     if (!sanitizedGameResult) return;
 
-    console.info("[INFO] Broadcasting a new live game result...");
+    console.info("[Live API] Broadcasting a new live game result...");
     broadcastGameResult(sanitizedGameResult);
   };
 
   es.onerror = (error) => {
     console.error(
-      `[ERROR] Error with live streaming game results: ${error}. Will auto-reconnect.`,
+      `[ERROR] Error with live streaming game results: ${error.message}` +
+        " \nAuto-reconnecting...",
     );
   };
 

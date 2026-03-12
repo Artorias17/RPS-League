@@ -142,7 +142,7 @@ export async function addGameResults(
 
     return gameResultpayload.count;
   } catch (error) {
-    console.error("Failed to add game results:", error);
+    console.error("[ERROR] Failed to add game results:", error);
     return -1;
   }
 }
@@ -154,7 +154,7 @@ export async function getGameResult(gameId: string) {
     });
     return result;
   } catch (error) {
-    console.error("Failed to get the game result:", error);
+    console.error("[ERROR] Failed to get the game result:", error);
     return null;
   }
 }
