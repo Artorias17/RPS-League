@@ -8,6 +8,9 @@ export default defineConfig({
   base: "/",
   server: {
     host: "0.0.0.0",
+    watch: {
+      usePolling: true,
+    },
   },
   resolve:
     process.env.NODE_ENV === "development"
