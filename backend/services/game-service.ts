@@ -6,7 +6,10 @@ import {
   Result,
   PrismaClient,
 } from "../generated/prisma/client";
-import { upsertPlayersFromGameResults } from "./player-service";
+import {
+  addPlayersFromGameResults,
+  upsertPlayersFromGameResults,
+} from "./player-service";
 import { PrismaClientTx } from "../types/prisma-client";
 
 export function getGameResultState(
@@ -48,14 +51,19 @@ export async function addGameResults(
   );
 
   try {
-    await upsertPlayersFromGameResults(data, prismaClient);
+    await addPlayersFromGameResults(data, prismaClient);
 
-    const gameResultpayload = await prismaClient.gameResult.createMany({
-      data: data,
-      skipDuplicates: true,
-    });
+    const insertedGameResults =
+      await prismaClient.gameResult.createManyAndReturn({
+        data,
+        skipDuplicates: true,
+      });
 
-    return gameResultpayload.count;
+    if (insertedGameResults.length === 0) return 0;
+
+    await upsertPlayersFromGameResults(insertedGameResults, prismaClient);
+
+    return insertedGameResults.length;
   } catch (error) {
     console.error("[ERROR] Failed to add game results:", error);
     return -1;

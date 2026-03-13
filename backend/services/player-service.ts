@@ -70,3 +70,37 @@ export async function upsertPlayersFromGameResults(
     return -1;
   }
 }
+
+export async function addPlayersFromGameResults(
+  results: GameResult[],
+  prismaClient: PrismaClientTx | PrismaClient = prisma,
+) {
+  const playerNameSet = new Set<string>(
+    results.map((x) => [x.playerAName, x.playerBName]).flat(),
+  );
+
+  let players = Array.from(
+    playerNameSet.values(),
+    (name) =>
+      ({
+        name,
+        wins: 0,
+        draws: 0,
+        losses: 0,
+      }) as Player,
+  );
+
+  if (players.length == 0) return 0;
+
+  try {
+    const playersAddedPayload = await prismaClient.player.createMany({
+      data: players,
+      skipDuplicates: true,
+    });
+
+    return playersAddedPayload.count;
+  } catch (error) {
+    console.error("[Error] Failed to insert players:", error);
+    return -1;
+  }
+}
