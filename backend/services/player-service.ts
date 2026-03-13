@@ -49,19 +49,21 @@ export async function upsertPlayersFromGameResults(
   try {
     // Build parameterized VALUES clauses
     const values = playerValues.map(
-      (x) => Prisma.sql`(${x.name}, ${x.wins}, ${x.draws}, ${x.losses})`,
+      (x) =>
+        Prisma.sql`(${x.name}, ${x.wins}, ${x.draws}, ${x.losses}, NOW(), NOW())`,
     );
 
     // EXCLUDED is a PostgreSQL-specific keyword that refers
     // to the row that was attempted to be inserted.
     const upsertedPlayerCount = await prismaClient.$executeRaw`
-      INSERT INTO "Player" (name, wins, draws, losses)
+      INSERT INTO "Player" (name, wins, draws, losses, "createdAt", "updatedAt")
       VALUES ${Prisma.join(values)}
       ON CONFLICT (name) 
       DO UPDATE SET
         wins = "Player".wins + EXCLUDED.wins,
         draws = "Player".draws + EXCLUDED.draws,
-        losses = "Player".losses + EXCLUDED.losses
+        losses = "Player".losses + EXCLUDED.losses,
+        "updatedAt" = NOW()
     `;
 
     return upsertedPlayerCount;
