@@ -25,6 +25,8 @@ model GameResult {
   result      Result
   playerAName String
   playerBName String
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
 }
 
 model Player {
@@ -34,13 +36,16 @@ model Player {
   draws          Int
   gamesAsPlayerA GameResult[] @relation("PlayerAGames")
   gamesAsPlayerB GameResult[] @relation("PlayerBGames")
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
 }
 
 model DataCoverage {
   id        Int      @id @default(1)
   since     DateTime @db.Timestamptz(3)
   cursor    String
-  updatedAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 }
 
 enum Result {

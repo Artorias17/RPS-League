@@ -19,6 +19,9 @@ export type HistoryResponse = {
   cursor: string;
 };
 
-export type GameResultDTO = Omit<GameResult, "time"> & {
+export type GameResultDTO = Omit<
+  GameResult,
+  "time" | "createdAt" | "updatedAt"
+> & {
   time: string;
 };

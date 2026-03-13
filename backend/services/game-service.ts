@@ -103,12 +103,10 @@ export async function upsertDataCoverage(
       id: 1,
       cursor: cursor,
       since: since,
-      updatedAt: new Date(),
     },
     update: {
       cursor: cursor,
       since: since,
-      updatedAt: new Date(),
     },
   });
 }
