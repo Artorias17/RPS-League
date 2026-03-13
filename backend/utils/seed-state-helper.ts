@@ -11,7 +11,6 @@ export function createInitialSeedState(dataCoverage: DataCoverage | null) {
   return {
     cursor: "",
     shouldCheckForExisting: !!dataCoverage,
-    earliestTimeInMsCovered: dataCoverage?.since.getTime(),
     startTimeForCursor,
     endTimeForCursor,
   } as SeedState;

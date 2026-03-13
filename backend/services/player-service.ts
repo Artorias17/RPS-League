@@ -69,7 +69,7 @@ export async function upsertPlayersFromGameResults(
     return upsertedPlayerCount;
   } catch (error) {
     console.error("[Error] Failed to upsert players:", error);
-    return -1;
+    throw error;
   }
 }
 
@@ -103,6 +103,6 @@ export async function addPlayersFromGameResults(
     return playersAddedPayload.count;
   } catch (error) {
     console.error("[Error] Failed to insert players:", error);
-    return -1;
+    throw error;
   }
 }

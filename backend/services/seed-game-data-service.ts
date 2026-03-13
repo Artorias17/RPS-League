@@ -1,6 +1,5 @@
 import { GameResult } from "../generated/prisma/client";
 import { prisma } from "../lib/prisma";
-import { filterGameResultsWithinTimeWindow } from "../utils/game-result-sanitizer";
 import {
   addGameResults,
   getEarliestDataCoverage,
@@ -31,11 +30,6 @@ export async function seedGameResultsFromHistory(
       );
 
       let response = await getGameResultsFromHistory(seedState.cursor);
-      response.data = filterGameResultsWithinTimeWindow(
-        response.data,
-        seedState.startTimeForCursor,
-        seedState.endTimeForCursor,
-      );
 
       if (response.data && response.data.length > 0) {
         let gameResultInDb: GameResult | null = null;
@@ -61,18 +55,15 @@ export async function seedGameResultsFromHistory(
           const commitsMade = await addGameResults(response.data, tx);
 
           if (
-            !seedState.earliestTimeInMsCovered ||
-            seedState.earliestTimeInMsCovered >
+            !dataCoverage?.since.getTime() ||
+            dataCoverage?.since.getTime() >
               seedState.startTimeForCursor.getTime()
           ) {
-            await upsertDataCoverage(
+            dataCoverage = await upsertDataCoverage(
               response.cursor,
               seedState.startTimeForCursor.getTime(),
               tx,
             );
-
-            seedState.earliestTimeInMsCovered =
-              seedState.startTimeForCursor.getTime();
           }
 
           return commitsMade;
@@ -82,15 +73,23 @@ export async function seedGameResultsFromHistory(
           `[Seed Data] Fetched past game results from history. Committed ${commitCount}.` +
             `\nCoverage: ${getCoverageTimingsAsString(seedState)}`,
         );
+
+        const dataTimes = response.data.map((x) => new Date(x.time).getTime());
+        const dataTimeStart = new Date(Math.min(...dataTimes)).toISOString();
+        const dataTimeEnd = new Date(Math.max(...dataTimes)).toISOString();
+
+        console.info(
+          `[Seed Data] Data timestamp range ${dataTimeStart} - ${dataTimeEnd}.`,
+        );
       }
 
       if (!onlyLatest) {
         moveToNextDataWindow(seedState, response.cursor);
-      }
 
-      if (!seedState.cursor || !seedState.cursor.trim()) {
-        console.info("[Seed Data] Historical seeding complete.");
-        clearInterval(seedIntervalId);
+        if (!seedState.cursor || !seedState.cursor.trim()) {
+          console.info("[Seed Data] Historical seeding complete.");
+          clearInterval(seedIntervalId);
+        }
       }
     } catch (error) {
       console.error("[ERROR] Failed to seed historical data:", error);

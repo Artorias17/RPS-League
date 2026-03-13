@@ -66,7 +66,7 @@ export async function addGameResults(
     return insertedGameResults.length;
   } catch (error) {
     console.error("[ERROR] Failed to add game results:", error);
-    return -1;
+    throw error;
   }
 }
 
@@ -78,14 +78,22 @@ export async function getGameResult(gameId: string) {
     return result;
   } catch (error) {
     console.error("[ERROR] Failed to get the game result:", error);
-    return null;
+    throw error;
   }
 }
 
 export async function getEarliestDataCoverage() {
-  return await prisma.dataCoverage.findFirst({
-    where: { id: 1 },
-  });
+  try {
+    return await prisma.dataCoverage.findFirst({
+      where: { id: 1 },
+    });
+  } catch (error) {
+    console.error(
+      "[ERROR] Failed to get the get earliest dataCoverage:",
+      error,
+    );
+    throw error;
+  }
 }
 
 export async function upsertDataCoverage(
@@ -95,18 +103,25 @@ export async function upsertDataCoverage(
 ) {
   const since = new Date(time);
 
-  await prismaClient.dataCoverage.upsert({
-    where: {
-      id: 1,
-    },
-    create: {
-      id: 1,
-      cursor: cursor,
-      since: since,
-    },
-    update: {
-      cursor: cursor,
-      since: since,
-    },
-  });
+  try {
+    const dataCoverage = await prismaClient.dataCoverage.upsert({
+      where: {
+        id: 1,
+      },
+      create: {
+        id: 1,
+        cursor: cursor,
+        since: since,
+      },
+      update: {
+        cursor: cursor,
+        since: since,
+      },
+    });
+
+    return dataCoverage;
+  } catch (error) {
+    console.error("[ERROR] Failed to upsert dataCoverage:", error);
+    throw error;
+  }
 }

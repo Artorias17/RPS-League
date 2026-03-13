@@ -62,7 +62,9 @@ export function sanitizeGameResults(results: GameResultResponse[]) {
     result.playerA.played = Move[playerAMove as keyof typeof Move];
     result.playerB.played = Move[playerBMove as keyof typeof Move];
 
-    // Must have a valid timestamp
+    // Normalize and validate timestamp
+    result.time = normalizeTimestamp(result.time);
+
     if (invalidTimestamp(result.time)) {
       console.warn(
         `[Sanitize] Invalid timestamp for game ${result.gameId}: ${result.time}`,
@@ -84,6 +86,17 @@ export function sanitizeGameResults(results: GameResultResponse[]) {
   }
 
   return sanitizedResults;
+}
+
+function normalizeTimestamp(timestamp: any) {
+  const numeric = typeof timestamp === "number" ? timestamp : Number(timestamp);
+
+  // Convert Unix timestamp seconds to ms if applicable
+  if (!Number.isNaN(numeric) && Number.isFinite(numeric)) {
+    return numeric < 1e12 ? numeric * 1000 : numeric;
+  }
+
+  return timestamp;
 }
 
 export function filterGameResultsWithinTimeWindow(
