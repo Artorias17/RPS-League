@@ -93,13 +93,25 @@ export function filterGameResultsWithinTimeWindow(
 ) {
   const filteredResult = results.filter((x) => {
     const resultTime = new Date(x.time).getTime();
+    const isValid =
+      resultTime >= timeStart.getTime() && resultTime < timeEnd.getTime();
 
-    if (resultTime >= timeStart.getTime() && resultTime < timeEnd.getTime()) {
-      return true;
+    if (!isValid) {
+      console.warn(
+        `[Time Window] Timestamp out time window for game ${x.gameId}: ${new Date(x.time).toISOString()}`,
+      );
     }
 
-    return false;
+    return isValid;
   });
+
+  const filteredOutCount = results.length - filteredResult.length;
+  if (filteredOutCount > 0) {
+    console.info(
+      `[Time Window] Filtered out ${filteredOutCount} results outside window ` +
+        `${timeStart.toISOString()} - ${timeEnd.toISOString()}`,
+    );
+  }
 
   return filteredResult;
 }
