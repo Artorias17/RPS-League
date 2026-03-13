@@ -16,7 +16,7 @@ export type GameResultResponse = {
 
 export type HistoryResponse = {
   data: GameResultResponse[];
-  cursor: string;
+  cursor: string | null;
 };
 
 export type GameResultDTO = Omit<

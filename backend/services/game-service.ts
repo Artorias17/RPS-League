@@ -97,7 +97,7 @@ export async function getEarliestDataCoverage() {
 }
 
 export async function upsertDataCoverage(
-  cursor: string,
+  cursor: string | null,
   time: number,
   prismaClient: PrismaClientTx | PrismaClient = prisma,
 ) {

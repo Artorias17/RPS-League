@@ -24,6 +24,12 @@ export async function seedGameResultsFromHistory(
 
   const seedIntervalId = setInterval(async function () {
     try {
+      if (seedState.cursor === null) {
+        console.info("[Seed Data] Historical seeding complete.");
+        clearInterval(seedIntervalId);
+        return;
+      }
+
       console.info(
         "[Seed Data] Fetching game results from history with " +
           `${getCursorId(seedState.cursor)}.`,
@@ -85,11 +91,6 @@ export async function seedGameResultsFromHistory(
 
       if (!onlyLatest) {
         moveToNextDataWindow(seedState, response.cursor);
-
-        if (!seedState.cursor || !seedState.cursor.trim()) {
-          console.info("[Seed Data] Historical seeding complete.");
-          clearInterval(seedIntervalId);
-        }
       }
     } catch (error) {
       console.error("[ERROR] Failed to seed historical data:", error);

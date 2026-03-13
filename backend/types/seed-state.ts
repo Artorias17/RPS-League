@@ -1,5 +1,5 @@
 export type SeedState = {
-  cursor: string;
+  cursor: string | null;
   shouldCheckForExisting: boolean;
   startTimeForCursor: Date;
   endTimeForCursor: Date;

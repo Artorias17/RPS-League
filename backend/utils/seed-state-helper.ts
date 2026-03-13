@@ -16,7 +16,7 @@ export function createInitialSeedState(dataCoverage: DataCoverage | null) {
   } as SeedState;
 }
 
-export function moveToNextDataWindow(state: SeedState, cursor: string) {
+export function moveToNextDataWindow(state: SeedState, cursor: string | null) {
   state.cursor = cursor;
   state.startTimeForCursor.setHours(state.startTimeForCursor.getHours() - 1);
   state.endTimeForCursor.setHours(state.endTimeForCursor.getHours() - 1);

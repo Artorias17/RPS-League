@@ -43,7 +43,7 @@ model Player {
 model DataCoverage {
   id        Int      @id @default(1)
   since     DateTime @db.Timestamptz(3)
-  cursor    String
+  cursor    String?
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 }
