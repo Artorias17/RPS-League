@@ -28,7 +28,10 @@ export function skipToEarliestAvailable(
   dataCoverage: DataCoverage,
 ) {
   state.cursor = dataCoverage.cursor;
+
   state.startTimeForCursor = new Date(dataCoverage.since.getTime());
+  state.startTimeForCursor.setHours(state.startTimeForCursor.getHours() - 1);
+
   state.endTimeForCursor = new Date(state.startTimeForCursor.getTime());
   state.endTimeForCursor.setHours(state.endTimeForCursor.getHours() + 1);
 }
