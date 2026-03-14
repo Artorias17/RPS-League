@@ -3,6 +3,7 @@ import type { Route } from "./+types/home";
 import SectionHeader from "~/components/sectionHeader";
 import { MatchCard, MatchCardLive } from "~/components/matchCard";
 import { Move } from "~/constants/moves";
+import { LeaderboardCard } from "~/components/leaderboardCard";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -16,7 +17,7 @@ export default function Home() {
     <>
       <SectionHeader
         title="Latest Results"
-        subtitle="Showing live match results and last 10 matches."
+        subtitle="Streaming live match results"
       />
       <Stack gap={2}>
         <MatchCardLive
@@ -36,6 +37,14 @@ export default function Home() {
           throw1={Move.SCISSORS}
           winner="IronPalm"
           isDraw={false}
+        />
+        <LeaderboardCard
+          rank={1}
+          player="ThunderFist"
+          wins={42}
+          losses={8}
+          draws={3}
+          matches={53}
         />
       </Stack>
     </>
