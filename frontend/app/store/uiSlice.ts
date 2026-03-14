@@ -11,6 +11,10 @@ type UIState = {
   player: {
     currentPage: number;
   };
+  results: {
+    startDate: number;
+    currentPage: number;
+  };
 };
 
 export const ui = createSlice({
@@ -24,6 +28,10 @@ export const ui = createSlice({
     },
     player: {
       currentPage: 1,
+    },
+    results: {
+      currentPage: 1,
+      startDate: new Date().getTime(),
     },
   } as UIState,
   reducers: {
@@ -42,6 +50,12 @@ export const ui = createSlice({
     setPlayerCurrentPage: (state, action: PayloadAction<number>) => {
       state.player.currentPage = action.payload;
     },
+    setResultsCurrentPage: (state, action: PayloadAction<number>) => {
+      state.results.currentPage = action.payload;
+    },
+    setResultsStartDate: (state, action: PayloadAction<number>) => {
+      state.results.startDate = action.payload;
+    },
   },
 });
 
@@ -51,7 +65,10 @@ export const {
   setLeaderboardCurrentPage,
   setLeaderboardPageMode,
   setPlayerCurrentPage,
+  setResultsCurrentPage,
+  setResultsStartDate,
 } = ui.actions;
 
 export const selectLeaderboardUI = (state: RootState) => state.ui.leaderboard;
 export const selectPlayerUI = (state: RootState) => state.ui.player;
+export const selectResultsUI = (state: RootState) => state.ui.results;
