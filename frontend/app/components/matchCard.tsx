@@ -1,49 +1,36 @@
-import {
-  Box,
-  Card,
-  CardContent,
-  CardHeader,
-  Chip,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Box, Card, CardContent, Chip, Stack, Typography } from "@mui/material";
 
 import type { Move } from "~/constants/moves";
 import { MatchPlayer, MatchPlayerLive } from "./matchPlayer";
 import { WinnerBadge } from "./badge";
 import LiveIcon from "~/icons/live";
+import { Result } from "~/constants/result";
 
 interface MatchCardProps {
-  time: string;
-  player1: string;
-  player2: string;
-  throw1: Move;
-  throw2: Move;
-  winner: string | null;
-  isDraw: boolean;
-  highlightPlayer?: string;
+  dateTime: Date;
+  playerA: string;
+  playerB: string;
+  moveA: Move;
+  moveB: Move;
+  winner: Result;
 }
 
 export function MatchCard({
-  time,
-  player1,
-  player2,
-  throw1,
-  throw2,
+  dateTime,
+  playerA,
+  playerB,
+  moveA,
+  moveB,
   winner,
-  isDraw,
 }: MatchCardProps) {
-  const p1Win = winner === player1;
-  const p2Win = winner === player2;
+  const isDraw = winner === Result.Draw;
+  const date = dateTime.toLocaleDateString();
+  const time = dateTime.toLocaleTimeString();
 
   return (
     <Card
       variant="outlined"
       sx={{
-        borderLeft: isDraw
-          ? "3px solid #555"
-          : `3px solid ${p1Win ? "#39e07b" : "#e05b8a"}`,
-        transition: "border-color 0.2s",
         backgroundColor: "background.paper",
       }}>
       <CardContent sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
@@ -55,16 +42,16 @@ export function MatchCard({
           </Typography>
           <Typography
             sx={{ fontSize: 11, color: "text.secondary", minWidth: 44 }}>
-            {"2026.05.14"}
+            {date}
           </Typography>
         </Stack>
 
         {/* Player 1 */}
         <MatchPlayer
-          player={player1}
+          player={playerA}
           isPlayer1={true}
-          throw={throw1}
-          isWinner={p1Win}
+          throw={moveA}
+          isWinner={winner === Result.PlayerA}
         />
 
         {/* VS/DRAW Badge */}
@@ -89,10 +76,10 @@ export function MatchCard({
 
         {/* Player 2 */}
         <MatchPlayer
-          player={player2}
+          player={playerB}
           isPlayer1={false}
-          throw={throw2}
-          isWinner={p2Win}
+          throw={moveB}
+          isWinner={winner === Result.PlayerB}
         />
       </CardContent>
     </Card>
@@ -100,17 +87,16 @@ export function MatchCard({
 }
 
 export function MatchCardLive({
-  time,
-  player1,
-  player2,
-  throw1,
-  throw2,
+  dateTime,
+  playerA,
+  playerB,
+  moveA,
+  moveB,
   winner,
-  isDraw,
 }: MatchCardProps) {
-  const p1Win = winner === player1;
-  const p2Win = winner === player2;
-
+  const date = dateTime.toLocaleDateString();
+  const time = dateTime.toLocaleTimeString();
+  const isDraw = winner === Result.Draw;
   return (
     <Card variant="outlined">
       <CardContent
@@ -130,11 +116,12 @@ export function MatchCardLive({
                 height: "100%",
                 position: "absolute",
                 top: -20,
-              }}></LiveIcon>
+              }}
+            />
           </Box>
           <Typography
             sx={{ fontSize: 11, color: "text.secondary", mx: "auto" }}>
-            {time} · 2026.05.14
+            {date} · {time}
           </Typography>
           <Box width={50} />
         </Stack>
@@ -145,10 +132,10 @@ export function MatchCardLive({
           justifyContent="center">
           {/* Player 1 side */}
           <MatchPlayerLive
-            player={player1}
+            player={playerA}
             isPlayer1={true}
-            throw={throw1}
-            isWinner={false}
+            throw={moveA}
+            isWinner={winner === Result.PlayerA}
           />
 
           {/* VS/DRAW Badge */}
@@ -173,14 +160,14 @@ export function MatchCardLive({
 
           {/* Player 2 side */}
           <MatchPlayerLive
-            player={player2}
+            player={playerB}
             isPlayer1={false}
-            throw={throw2}
-            isWinner={true}
+            throw={moveB}
+            isWinner={winner === Result.PlayerB}
           />
         </Stack>
         <Stack justifyContent="center" alignItems="center">
-          <WinnerBadge winnerName={player2}></WinnerBadge>
+          <WinnerBadge winnerName={playerB}></WinnerBadge>
         </Stack>
       </CardContent>
     </Card>

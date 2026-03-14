@@ -1,9 +1,12 @@
-import { Stack, Typography } from "@mui/material";
+import { Stack } from "@mui/material";
 import type { Route } from "./+types/home";
 import SectionHeader from "~/components/sectionHeader";
 import { MatchCard, MatchCardLive } from "~/components/matchCard";
 import { Move } from "~/constants/moves";
 import { LeaderboardCard } from "~/components/leaderboardCard";
+import { useStreamLiveGameResultsQuery } from "~/store/apiSlice";
+import { defaultPageSize } from "~/constants/pageSize";
+import type { GameResult } from "~/store/types";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -13,39 +16,42 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Home() {
+  const {
+    data: latestGameResults = [],
+    isLoading,
+    isError,
+    error,
+  } = useStreamLiveGameResultsQuery();
+
+  const liveResult: GameResult | undefined = latestGameResults[0];
+  const recent = latestGameResults.slice(1);
+
   return (
     <>
-      <SectionHeader
-        title="Latest Results"
-        subtitle="Streaming live match results"
-      />
+      <SectionHeader title="Latest Game Results" />
       <Stack gap={2}>
-        <MatchCardLive
-          time="14:32"
-          player1="ThunderFist"
-          player2="IronPalm"
-          throw1={Move.ROCK}
-          throw2={Move.SCISSORS}
-          winner="ThunderFist"
-          isDraw={false}
-        />
-        <MatchCard
-          time="14:32"
-          player1="ThunderFist"
-          player2="IronPalm"
-          throw2={Move.ROCK}
-          throw1={Move.SCISSORS}
-          winner="IronPalm"
-          isDraw={false}
-        />
-        <LeaderboardCard
-          rank={1}
-          player="ThunderFist"
-          wins={42}
-          losses={8}
-          draws={3}
-          matches={53}
-        />
+        {liveResult && (
+          <MatchCardLive
+            dateTime={new Date(liveResult.time)}
+            playerA={liveResult.playerAName}
+            moveA={liveResult.playerAMove}
+            playerB={liveResult.playerBName}
+            moveB={liveResult.playerBMove}
+            winner={liveResult.result}
+          />
+        )}
+
+        {recent.map((x, index) => (
+          <MatchCard
+            key={index}
+            dateTime={new Date(x.time)}
+            playerA={x.playerAName}
+            moveA={x.playerAMove}
+            playerB={x.playerBName}
+            moveB={x.playerBMove}
+            winner={x.result}
+          />
+        ))}
       </Stack>
     </>
   );
