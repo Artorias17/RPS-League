@@ -1,7 +1,7 @@
 import { Stack, Typography } from "@mui/material";
 import type { Route } from "./+types/home";
 import SectionHeader from "~/components/sectionHeader";
-import { MatchCard } from "~/components/matchCard";
+import { MatchCard, MatchCardLive } from "~/components/matchCard";
 import { Move } from "~/constants/moves";
 
 export function meta({}: Route.MetaArgs) {
@@ -19,7 +19,7 @@ export default function Home() {
         subtitle="Showing live match results and last 10 matches."
       />
       <Stack gap={2}>
-        <MatchCard
+        <MatchCardLive
           time="14:32"
           player1="ThunderFist"
           player2="IronPalm"

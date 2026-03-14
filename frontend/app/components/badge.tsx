@@ -1,13 +1,7 @@
 import { Chip, type ChipProps } from "@mui/material";
-import type { Move } from "~/constants/moves";
+import { moveIcon, type Move } from "~/constants/moves";
 
-const MOVE_EMOJI: Record<string, string> = {
-  ROCK: "🪨",
-  PAPER: "📄",
-  SCISSORS: "✂️",
-};
-
-const MOVE_COLOR: Record<string, string> = {
+const moveColor: Record<string, string> = {
   ROCK: "#e07b39",
   PAPER: "#5ba4e5",
   SCISSORS: "#e05b8a",
@@ -18,8 +12,8 @@ interface MoveBadgeProps extends Omit<ChipProps, "label"> {
 }
 
 export function MoveBadge({ throw: t, ...props }: MoveBadgeProps) {
-  const color = MOVE_COLOR[t];
-  const emoji = MOVE_EMOJI[t];
+  const color = moveColor[t];
+  const emoji = moveIcon[t];
 
   return (
     <Chip
@@ -46,11 +40,15 @@ export function MoveBadge({ throw: t, ...props }: MoveBadgeProps) {
   );
 }
 
-export function WinnerBadge({ sx, ...props }: ChipProps) {
+export function WinnerBadge({
+  sx,
+  winnerName,
+  ...props
+}: Omit<ChipProps, "label"> & { winnerName?: string }) {
   return (
     <Chip
       {...props}
-      label={`🏆 Winner`}
+      label={`🏆 Winner${winnerName ? ": " + winnerName : ""}`}
       size="medium"
       variant="outlined"
       color="success"
