@@ -3,6 +3,8 @@ import { isRouteErrorResponse, Outlet } from "react-router";
 import type { Route } from "./+types/root";
 import "./app.css";
 import Layout from "./components/layout";
+import { Provider } from "react-redux";
+import { store } from "./store";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -19,9 +21,11 @@ export const links: Route.LinksFunction = () => [
 
 export default function App() {
   return (
-    <Layout>
-      <Outlet />
-    </Layout>
+    <Provider store={store}>
+      <Layout>
+        <Outlet />
+      </Layout>
+    </Provider>
   );
 }
 
