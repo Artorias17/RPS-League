@@ -14,6 +14,7 @@ import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import {
   selectLeaderboardUI,
   setLeaderboardCurrentPage,
+  setLeaderboardEndDate,
   setLeaderboardPageMode,
   setLeaderboardStartDate,
 } from "~/store/uiSlice";
@@ -23,6 +24,7 @@ import dayjs from "dayjs";
 import { useAppDispatch } from "~/store";
 import Error from "~/components/error";
 import Loading from "~/components/loading";
+import { useState } from "react";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -33,12 +35,21 @@ export function meta({}: Route.MetaArgs) {
 
 export default function Leaderboard() {
   const dispatch = useAppDispatch();
+
   const { startDate, endDate, isSingleDayMode, currentPage } =
     useSelector(selectLeaderboardUI);
+
+  const [datePickerStartDate, setDatePickerStartDate] = useState(
+    dayjs(startDate).valueOf(),
+  );
+  const [datePickerEndDate, setDatePickerEndDate] = useState(
+    dayjs(endDate).valueOf(),
+  );
 
   const {
     data,
     isLoading,
+    isFetching,
     isError,
     isFetchingNextPage,
     hasNextPage,
@@ -54,16 +65,14 @@ export default function Leaderboard() {
       <SectionHeader title="Leaderboard" />
       <Stack direction="row">
         <DatePicker
-          value={dayjs(startDate)}
+          value={dayjs(datePickerStartDate)}
           onChange={(x) =>
-            x && dispatch(setLeaderboardStartDate(x.startOf("day").valueOf()))
+            x && setDatePickerStartDate(x.startOf("day").valueOf())
           }
         />
         <DatePicker
-          value={dayjs(endDate)}
-          onChange={(x) =>
-            x && dispatch(setLeaderboardStartDate(x.endOf("day").valueOf()))
-          }
+          value={dayjs(datePickerEndDate)}
+          onChange={(x) => x && setDatePickerEndDate(x.endOf("day").valueOf())}
         />
         <FormControlLabel
           label="Single Day"
@@ -77,14 +86,25 @@ export default function Leaderboard() {
             />
           }
         />
+        <Button
+          variant="outlined"
+          loading={isLoading || isFetching}
+          onClick={() => {
+            dispatch(setLeaderboardStartDate(datePickerStartDate));
+            dispatch(setLeaderboardEndDate(datePickerEndDate));
+            dispatch(setLeaderboardCurrentPage(1));
+          }}
+          sx={{ minWidth: 160 }}>
+          Load
+        </Button>
       </Stack>
-      {isLoading && <Loading />}
+      {(isLoading || isFetching) && <Loading />}
       {isError && <Error />}
-      {(!isLoading || !isError || !!data) && (
+      {!isLoading && !isFetching && !isError && !!data && (
         <>
           <Stack gap={1.5}>
             {data &&
-              data.pages[currentPage - 1].data.map((player, index) => (
+              data.pages[currentPage - 1]?.data.map((player) => (
                 <LeaderboardCard
                   key={player.name}
                   rank={player.rank}
@@ -109,14 +129,21 @@ export default function Leaderboard() {
             <Typography>{currentPage}</Typography>
             <Button
               variant="outlined"
-              onClick={() => {
-                if (currentPage === data?.pages.length) {
-                  fetchNextPage();
-                } else {
+              onClick={async () => {
+                if (currentPage < data.pages.length) {
                   dispatch(setLeaderboardCurrentPage(currentPage + 1));
                 }
+
+                if (currentPage === data.pages.length && hasNextPage) {
+                  await fetchNextPage();
+                  dispatch(setLeaderboardCurrentPage(currentPage + 1));
+                  return;
+                }
               }}
-              disabled={isFetchingNextPage || !hasNextPage}
+              disabled={
+                isFetchingNextPage ||
+                (currentPage === data?.pages.length && hasNextPage)
+              }
               sx={{ minWidth: 160 }}>
               {isFetchingNextPage ? "Loading..." : "Next"}
             </Button>
