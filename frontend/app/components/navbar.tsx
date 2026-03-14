@@ -1,7 +1,7 @@
 import { Box, Stack, Typography, type StackProps } from "@mui/material";
 import { useState } from "react";
 import NavItem from "./navlink";
-import { TABS } from "~/constants/tabs";
+import { navigations } from "~/constants/navigation";
 
 export default function Navbar({ sx, ...props }: StackProps) {
   const [activeTab, setActiveTab] = useState("latest");
@@ -47,40 +47,12 @@ export default function Navbar({ sx, ...props }: StackProps) {
         spacing={1}
         mt={1.5}
         sx={{ overflowX: "auto", pb: 0.5 }}>
-        <NavItem
-          to="/"
-          isActiveOverride={activeTab === "latest"}
-          onClick={() => setActiveTab("latest")}>
-          <Typography component="span" sx={{ fontSize: 12, fontWeight: 700 }}>
-            {TABS[0].icon} {TABS[0].label}
-          </Typography>
-        </NavItem>
-
-        {TABS.slice(1).map((tab) => (
-          <Box
-            key={tab.id}
-            component="button"
-            type="button"
-            onClick={() => setActiveTab(tab.id)}
-            sx={{
-              border: 0,
-              borderBottom: "2px solid",
-              borderBottomColor:
-                activeTab === tab.id ? "primary.main" : "transparent",
-              backgroundColor: "transparent",
-              color: activeTab === tab.id ? "text.primary" : "text.secondary",
-              py: 1.25,
-              px: 1.5,
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-              fontFamily: "inherit",
-              fontSize: 12,
-              fontWeight: activeTab === tab.id ? 800 : 500,
-              letterSpacing: "0.05em",
-              transition: "color 120ms ease, border-color 120ms ease",
-            }}>
-            {tab.icon} {tab.label}
-          </Box>
+        {navigations.map((x) => (
+          <NavItem key={x.label} to={x.to}>
+            <Typography component="span" sx={{ fontSize: 12, fontWeight: 700 }}>
+              {navigations[0].icon} {navigations[0].label}
+            </Typography>
+          </NavItem>
         ))}
       </Stack>
     </Stack>
