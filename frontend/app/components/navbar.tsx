@@ -1,11 +1,8 @@
 import { Box, Stack, Typography, type StackProps } from "@mui/material";
-import { useState } from "react";
 import NavItem from "./navlink";
 import { navigations } from "~/constants/navigation";
 
 export default function Navbar({ sx, ...props }: StackProps) {
-  const [activeTab, setActiveTab] = useState("latest");
-
   return (
     <Stack
       {...props}
@@ -50,7 +47,7 @@ export default function Navbar({ sx, ...props }: StackProps) {
         {navigations.map((x) => (
           <NavItem key={x.label} to={x.to}>
             <Typography component="span" sx={{ fontSize: 12, fontWeight: 700 }}>
-              {navigations[0].icon} {navigations[0].label}
+              {x.icon} {x.label}
             </Typography>
           </NavItem>
         ))}

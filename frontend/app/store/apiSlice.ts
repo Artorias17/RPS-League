@@ -1,7 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import {
   type GameResult,
-  type PaginatedData,
   type PaginatedGameResults,
   type PaginatedLeaderboard,
   type Player,

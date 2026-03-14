@@ -1,5 +1,6 @@
 import { isRouteErrorResponse, Outlet } from "react-router";
-
+import { LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import type { Route } from "./+types/root";
 import "./app.css";
 import Layout from "./components/layout";
@@ -21,11 +22,13 @@ export const links: Route.LinksFunction = () => [
 
 export default function App() {
   return (
-    <Provider store={store}>
-      <Layout>
-        <Outlet />
-      </Layout>
-    </Provider>
+    <LocalizationProvider dateAdapter={AdapterDayjs}>
+      <Provider store={store}>
+        <Layout>
+          <Outlet />
+        </Layout>
+      </Provider>
+    </LocalizationProvider>
   );
 }
 
