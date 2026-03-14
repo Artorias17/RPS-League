@@ -1,5 +1,8 @@
+import { Stack, Typography } from "@mui/material";
 import type { Route } from "./+types/home";
-import { Welcome } from "../welcome/welcome";
+import SectionHeader from "~/components/sectionHeader";
+import { MatchCard } from "~/components/matchCard";
+import { Move } from "~/constants/moves";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -9,5 +12,32 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Home() {
-  return <Welcome />;
+  return (
+    <>
+      <SectionHeader
+        title="Latest Results"
+        subtitle="Showing live match results and last 10 matches."
+      />
+      <Stack gap={2}>
+        <MatchCard
+          time="14:32"
+          player1="ThunderFist"
+          player2="IronPalm"
+          throw1={Move.ROCK}
+          throw2={Move.SCISSORS}
+          winner="ThunderFist"
+          isDraw={false}
+        />
+        <MatchCard
+          time="14:32"
+          player1="ThunderFist"
+          player2="IronPalm"
+          throw2={Move.ROCK}
+          throw1={Move.SCISSORS}
+          winner="IronPalm"
+          isDraw={false}
+        />
+      </Stack>
+    </>
+  );
 }
