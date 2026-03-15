@@ -10,6 +10,7 @@ type UIState = {
   };
   player: {
     currentPage: number;
+    searchedPlayer: string;
   };
   results: {
     startDate: number;
@@ -28,6 +29,7 @@ export const ui = createSlice({
     },
     player: {
       currentPage: 1,
+      searchedPlayer: "",
     },
     results: {
       currentPage: 1,
@@ -50,6 +52,9 @@ export const ui = createSlice({
     setPlayerCurrentPage: (state, action: PayloadAction<number>) => {
       state.player.currentPage = action.payload;
     },
+    setPlayerSearched: (state, action: PayloadAction<string>) => {
+      state.player.searchedPlayer = action.payload;
+    },
     setResultsCurrentPage: (state, action: PayloadAction<number>) => {
       state.results.currentPage = action.payload;
     },
@@ -65,6 +70,7 @@ export const {
   setLeaderboardCurrentPage,
   setLeaderboardPageMode,
   setPlayerCurrentPage,
+  setPlayerSearched,
   setResultsCurrentPage,
   setResultsStartDate,
 } = ui.actions;

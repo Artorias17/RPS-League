@@ -110,7 +110,7 @@ export default function Results() {
               }}
               disabled={
                 isFetchingNextPage ||
-                (currentPage === data?.pages.length && hasNextPage)
+                (currentPage === data?.pages.length && !hasNextPage)
               }
               sx={{ px: 4 }}>
               {isFetchingNextPage ? "Loading..." : "Next"}

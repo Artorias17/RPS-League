@@ -61,10 +61,15 @@ export const api = createApi({
         getNextPageParam: (results) => results.cursor ?? undefined,
       },
     }),
-    gamePlayerStats: builder.query<Player, string>({
+    getGamePlayers: builder.query<string[], string>({
       query: (name: string) => ({
         url: "/players",
         params: { name },
+      }),
+    }),
+    getGamePlayerStats: builder.query<Player, string>({
+      query: (name: string) => ({
+        url: `/players/${name}/stats`,
       }),
     }),
     getLeaderboard: builder.infiniteQuery<
@@ -90,6 +95,7 @@ export const api = createApi({
 export const {
   useStreamLiveGameResultsQuery,
   useGetGameResultsInfiniteQuery,
-  useGamePlayerStatsQuery,
+  useGetGamePlayerStatsQuery,
+  useGetGamePlayersQuery,
   useGetLeaderboardInfiniteQuery,
 } = api;
