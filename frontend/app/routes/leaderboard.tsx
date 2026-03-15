@@ -63,7 +63,7 @@ export default function Leaderboard() {
   return (
     <>
       <SectionHeader title="Leaderboard" />
-      <Stack direction="row">
+      <Stack direction="row" gap={3}>
         <DatePicker
           value={dayjs(datePickerStartDate)}
           onChange={(x) =>
@@ -71,6 +71,7 @@ export default function Leaderboard() {
           }
         />
         <DatePicker
+          disabled={isSingleDayMode}
           value={dayjs(datePickerEndDate)}
           onChange={(x) => x && setDatePickerEndDate(x.endOf("day").valueOf())}
         />
@@ -80,21 +81,24 @@ export default function Leaderboard() {
           control={
             <Switch
               checked={isSingleDayMode}
-              onChange={(_, checked) =>
-                dispatch(setLeaderboardPageMode(checked))
-              }
+              onChange={(_, checked) => {
+                dispatch(setLeaderboardPageMode(checked));
+                if (checked) {
+                  setDatePickerEndDate(datePickerStartDate);
+                }
+              }}
             />
           }
         />
         <Button
           variant="outlined"
+          sx={{ px: 4 }}
           loading={isLoading || isFetching}
           onClick={() => {
             dispatch(setLeaderboardStartDate(datePickerStartDate));
             dispatch(setLeaderboardEndDate(datePickerEndDate));
             dispatch(setLeaderboardCurrentPage(1));
-          }}
-          sx={{ minWidth: 160 }}>
+          }}>
           Load
         </Button>
       </Stack>
@@ -119,16 +123,17 @@ export default function Leaderboard() {
           <Box display="flex" justifyContent="center" mt={4}>
             <Button
               variant="outlined"
+              sx={{ px: 4 }}
               onClick={() =>
                 dispatch(setLeaderboardCurrentPage(currentPage - 1))
               }
-              disabled={currentPage === 1}
-              sx={{ minWidth: 160 }}>
+              disabled={currentPage === 1}>
               Previous
             </Button>
             <Typography>{currentPage}</Typography>
             <Button
               variant="outlined"
+              sx={{ px: 4 }}
               onClick={async () => {
                 if (currentPage < data.pages.length) {
                   dispatch(setLeaderboardCurrentPage(currentPage + 1));
@@ -143,8 +148,7 @@ export default function Leaderboard() {
               disabled={
                 isFetchingNextPage ||
                 (currentPage === data?.pages.length && hasNextPage)
-              }
-              sx={{ minWidth: 160 }}>
+              }>
               {isFetchingNextPage ? "Loading..." : "Next"}
             </Button>
           </Box>

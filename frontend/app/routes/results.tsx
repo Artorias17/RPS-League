@@ -50,7 +50,7 @@ export default function Results() {
   return (
     <>
       <SectionHeader title="Game Results" />
-      <Stack direction="row">
+      <Stack direction="row" gap={3}>
         <DatePicker
           value={dayjs(datePickerStartDate)}
           onChange={(x) =>
@@ -64,7 +64,7 @@ export default function Results() {
             dispatch(setResultsStartDate(datePickerStartDate));
             dispatch(setResultsCurrentPage(1));
           }}
-          sx={{ minWidth: 160 }}>
+          sx={{ px: 4 }}>
           Load
         </Button>
       </Stack>
@@ -91,7 +91,7 @@ export default function Results() {
               variant="outlined"
               onClick={() => dispatch(setResultsCurrentPage(currentPage - 1))}
               disabled={currentPage === 1}
-              sx={{ minWidth: 160 }}>
+              sx={{ px: 4 }}>
               Previous
             </Button>
             <Typography>{currentPage}</Typography>
@@ -112,7 +112,7 @@ export default function Results() {
                 isFetchingNextPage ||
                 (currentPage === data?.pages.length && hasNextPage)
               }
-              sx={{ minWidth: 160 }}>
+              sx={{ px: 4 }}>
               {isFetchingNextPage ? "Loading..." : "Next"}
             </Button>
           </Box>
