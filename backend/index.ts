@@ -3,6 +3,8 @@ import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import { subscribeLiveGameResults } from "./services/legacy-api-service";
 import { seedGameResultsFromHistory } from "./services/seed-game-data-service";
+import playerRouter from "./routers/player-router";
+import gameRouter from "./routers/game-router";
 
 export const intervalIds: NodeJS.Timeout[] = [];
 
@@ -18,6 +20,11 @@ app.use(express.urlencoded({ extended: true }));
 app.get("/", (req: Request, res: Response) => {
   res.json({ message: "Welcome to the RPS backend API." });
 });
+app.get("/metadata", (req: Request, res: Response) => {
+  res.json({ message: "Welcome to the RPS backend API." });
+});
+app.use("/api/games", gameRouter);
+app.use("/api/players", playerRouter);
 
 app.get("/health", (req: Request, res: Response) => {
   res.json({ status: "ok" });

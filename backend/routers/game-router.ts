@@ -13,7 +13,7 @@ import { MAX_PAGE_SIZE } from "../constants";
 import { validateQueryParams } from "../utils/route-validation";
 import { ValidationRules } from "../types/validation-rules";
 
-const router = Router();
+const gameRouter = Router();
 
 function toGameResultDTO(g: GameResult) {
   return {
@@ -28,7 +28,7 @@ function toGameResultDTO(g: GameResult) {
 }
 
 // GET /api/games/live  — SSE stream relay to frontend
-router.get("/live", (req: Request, res: Response) => {
+gameRouter.get("/live", (req: Request, res: Response) => {
   console.info("[SSE Relay Endpoint] Got a connection request.");
 
   res.setHeader("Content-Type", "text/event-stream");
@@ -40,7 +40,7 @@ router.get("/live", (req: Request, res: Response) => {
 });
 
 // GET /api/games?timeStart=<number>&timeEnd=<number>&pageSize=<number>&cursor=<id>&playerName=<string>
-router.get("/", async (req: Request, res: Response) => {
+gameRouter.get("/", async (req: Request, res: Response) => {
   console.info("[Get GameResults Endpoint] Got a connection request.");
   const { timeStart, timeEnd, pageSize, cursor, playerName } =
     req.query as Record<string, string | undefined>;
@@ -92,4 +92,4 @@ router.get("/", async (req: Request, res: Response) => {
   res.json(dto);
 });
 
-export default router;
+export default gameRouter;

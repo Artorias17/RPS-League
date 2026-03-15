@@ -11,16 +11,16 @@ import { decodeCursor } from "../utils/cursor";
 import { validateQueryParams } from "../utils/route-validation";
 import { ValidationRules } from "../types/validation-rules";
 
-const router = Router();
+const playerRouter = Router();
 
-router.get("/", async (req: Request, res: Response) => {
+playerRouter.get("/", async (req: Request, res: Response) => {
   console.info("[GET Player Names Endpoint] Got a connection.");
   const names = await getPlayerNames();
   return res.json(names);
 });
 
 // GET /api/players/:name/stats
-router.get("/:name/stats", async (req: Request, res: Response) => {
+playerRouter.get("/:name/stats", async (req: Request, res: Response) => {
   console.info("[GET Player Stats Endpoint] Got a connection.");
 
   const { name } = req.params;
@@ -50,7 +50,7 @@ router.get("/:name/stats", async (req: Request, res: Response) => {
 });
 
 // GET /api/players/leaderboard?timeStart=<number>&timeEnd=<number>&pageSize=<number>&cursor=<id>
-router.get("/leaderboard", async (req: Request, res: Response) => {
+playerRouter.get("/leaderboard", async (req: Request, res: Response) => {
   console.info("[GET Player Leaderboard Endpoint] Got a connection.");
 
   const { timeStart, timeEnd, pageSize, cursor } = req.query as Record<
@@ -98,4 +98,4 @@ router.get("/leaderboard", async (req: Request, res: Response) => {
   res.json(leaderboardPlayers);
 });
 
-export default router;
+export default playerRouter;
