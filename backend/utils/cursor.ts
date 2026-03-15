@@ -5,8 +5,15 @@ export function encodeAsCursor(nextId: string, createdBefore: number) {
 }
 
 export function decodeCursor(cursor: string) {
-  return JSON.parse(Buffer.from(cursor, "base64").toString()) satisfies {
+  const decode = JSON.parse(
+    Buffer.from(cursor, "base64").toString(),
+  ) satisfies {
     nextId: string;
     createdBefore: number;
+  };
+
+  return {
+    ...decode,
+    createdBefore: new Date(decode.createdBefore),
   };
 }
