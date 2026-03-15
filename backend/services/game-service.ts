@@ -87,17 +87,18 @@ export async function getGameResult(gameId: string) {
 
 export async function getGameResultsWithFilter(
   filter: GameResultsFilter,
-  itemCount?: number,
+  take?: number,
+  prismaClient: PrismaClient | PrismaClientTx = prisma,
 ) {
   try {
     let where: any = {};
     let cursor: any = {};
 
-    if (filter.startDate && filter.startDate.getTime() >= 0) {
+    if (filter.startDate) {
       where.time = { ...(where.time ?? {}), gte: filter.startDate };
     }
 
-    if (filter.endDate && filter.endDate.getTime() >= 0) {
+    if (filter.endDate) {
       where.time = { ...(where.time ?? {}), lt: filter.endDate };
     }
 
@@ -118,8 +119,8 @@ export async function getGameResultsWithFilter(
       ];
     }
 
-    const result = await prisma.gameResult.findMany({
-      take: itemCount && itemCount + 1,
+    const result = await prismaClient.gameResult.findMany({
+      take: take && take + 1,
       where,
       cursor,
       orderBy: {
@@ -128,9 +129,9 @@ export async function getGameResultsWithFilter(
     });
 
     let nextPageCursor: string | null = null;
-    if (itemCount) {
+    if (take) {
       const createdBefore = filter.cursor?.createdBefore || new Date();
-      if (result.length === itemCount + 1) {
+      if (result.length === take + 1) {
         nextPageCursor = encodeAsCursor(
           result.pop()!.gameId,
           createdBefore.getTime(),
@@ -142,7 +143,7 @@ export async function getGameResultsWithFilter(
       cursor: nextPageCursor,
     } as PaginatedData<GameResult>;
   } catch (error) {
-    console.error("[ERROR] Failed to get the game result:", error);
+    console.error("[ERROR] Failed to get the game results:", error);
     throw error;
   }
 }

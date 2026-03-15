@@ -66,8 +66,6 @@ export default function Player() {
   } = useGetGameResultsInfiniteQuery({
     playerName: searchedPlayer,
     pageSize: defaultPageSize,
-    timeStart: 0,
-    timeEnd: 0,
   });
 
   // Combine loading and error states

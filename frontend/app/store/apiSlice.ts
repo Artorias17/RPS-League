@@ -8,8 +8,8 @@ import {
 import { pageSizes } from "~/constants/pageSize";
 
 type ApiSearchParams = {
-  timeStart: number;
-  timeEnd: number;
+  timeStart?: number;
+  timeEnd?: number;
   pageSize: number;
 };
 
@@ -77,7 +77,7 @@ export const api = createApi({
       string | null
     >({
       query: ({ queryArg, pageParam }) => ({
-        url: "/leaderboard",
+        url: "/players/leaderboard",
         params: {
           ...queryArg,
           cursor: pageParam,

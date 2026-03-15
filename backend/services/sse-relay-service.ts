@@ -20,7 +20,7 @@ export function addSseClient(response: Response) {
 export function broadcastGameResult(gameResult: GameResultResponse) {
   const dto: GameResultDTO = {
     gameId: gameResult.gameId,
-    time: new Date(gameResult.time).toUTCString(),
+    time: new Date(gameResult.time).getTime(),
     playerAName: gameResult.playerA.name,
     playerAMove: gameResult.playerA.played,
     playerBName: gameResult.playerB.name,
