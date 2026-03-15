@@ -47,7 +47,7 @@ export default function Player() {
     data: players,
     isLoading: isLoadingPlayers,
     isError: isErrorPlayers,
-  } = useGetGamePlayersQuery(searchedPlayer);
+  } = useGetGamePlayersQuery();
 
   const {
     data: playerStats,

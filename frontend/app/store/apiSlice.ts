@@ -26,7 +26,7 @@ export const api = createApi({
       ) => {
         await cacheDataLoaded;
 
-        const es = new EventSource(`${BASE_API_URL}/live`);
+        const es = new EventSource(`${BASE_API_URL}/games/live`);
 
         es.onmessage = (event) => {
           const newGameResult = JSON.parse(event.data) as GameResult;
@@ -61,10 +61,9 @@ export const api = createApi({
         getNextPageParam: (results) => results.cursor ?? undefined,
       },
     }),
-    getGamePlayers: builder.query<string[], string>({
-      query: (name: string) => ({
+    getGamePlayers: builder.query<string[], void>({
+      query: () => ({
         url: "/players",
-        params: { name },
       }),
     }),
     getGamePlayerStats: builder.query<Player, string>({
