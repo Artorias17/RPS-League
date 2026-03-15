@@ -6,7 +6,6 @@ services:
     volumes:
       - ..:/workspace:cached
     command: sleep infinity
-    network_mode: service:db
     environment:
       NODE_ENV: development
 
@@ -20,6 +19,8 @@ services:
     environment:
       - PGTZ=UTC
       - TZ=UTC
+    ports:
+      - "5432:5432"
 
 volumes:
   postgres-data:
