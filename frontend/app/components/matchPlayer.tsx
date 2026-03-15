@@ -23,7 +23,7 @@ export function MatchPlayer({
       <Stack
         direction={isPlayer1 ? "row" : "row-reverse"}
         alignItems="center"
-        justifyContent="flex-end"
+        justifyContent="flex-start"
         gap={3}
         flex={1}
         {...props}>
@@ -36,10 +36,11 @@ export function MatchPlayer({
         </Box>
         <Typography
           sx={{
+            textAlign: isPlayer1 ? "start" : "end",
             fontWeight: isWinner ? 800 : 500,
             fontSize: 13,
             color: isWinner ? "primary.main" : "text.secondary",
-            whiteSpace: "nowrap",
+            whiteSpace: "break-spaces",
           }}>
           {player}
         </Typography>

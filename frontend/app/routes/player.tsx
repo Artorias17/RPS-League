@@ -27,6 +27,7 @@ import { defaultPageSize } from "~/constants/pageSize";
 import CircularStat from "~/components/circularStat";
 import { StatBox } from "~/components/statBox";
 import { calculateWinRate } from "~/constants/calculateWinRate";
+import dayjs from "dayjs";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -128,7 +129,7 @@ export default function Player() {
               gameResults.pages[currentPage - 1]?.data.map((x) => (
                 <MatchCard
                   key={x.gameId}
-                  dateTime={new Date(x.time)}
+                  dateTime={dayjs.tz(x.time)}
                   playerA={x.playerAName}
                   moveA={x.playerAMove}
                   playerB={x.playerBName}

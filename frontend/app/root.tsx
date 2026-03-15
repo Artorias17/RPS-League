@@ -7,6 +7,14 @@ import Layout from "./components/layout";
 import { Provider } from "react-redux";
 import { store } from "./store";
 
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+dayjs.tz.setDefault("UTC");
+
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
   {
@@ -22,7 +30,7 @@ export const links: Route.LinksFunction = () => [
 
 export default function App() {
   return (
-    <LocalizationProvider dateAdapter={AdapterDayjs}>
+    <LocalizationProvider dateAdapter={AdapterDayjs} dateLibInstance={dayjs.tz}>
       <Provider store={store}>
         <Layout>
           <Outlet />

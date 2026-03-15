@@ -6,6 +6,7 @@ import { useStreamLiveGameResultsQuery } from "~/store/apiSlice";
 import type { GameResult } from "~/store/types";
 import Loading from "~/components/loading";
 import Error from "~/components/error";
+import dayjs from "dayjs";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -23,13 +24,17 @@ export default function Home() {
   } = useStreamLiveGameResultsQuery();
 
   const liveResult: GameResult | undefined = latestGameResults[0];
-  const recent = latestGameResults.slice(1);
+  const recent = latestGameResults.slice(1, 5);
 
   return (
     <>
-      <SectionHeader title="Latest Game Results" />
-      {isError && <Loading />}
-      {isLoading && (
+      <SectionHeader
+        title="Latest Game Results"
+        subtitle="Streams top 5 results."
+      />
+      {isLoading ||
+        (!liveResult && <Loading message="Waiting for new matches... " />)}
+      {isError && (
         <Error message="Error Streaming Game Results. Please Refresh." />
       )}
       {!isError && !isLoading && (
@@ -37,7 +42,7 @@ export default function Home() {
           {liveResult && (
             <MatchCardLive
               key={liveResult.gameId}
-              dateTime={new Date(liveResult.time)}
+              dateTime={dayjs.tz(liveResult.time)}
               playerA={liveResult.playerAName}
               moveA={liveResult.playerAMove}
               playerB={liveResult.playerBName}
@@ -49,7 +54,7 @@ export default function Home() {
           {recent.map((x) => (
             <MatchCard
               key={x.gameId}
-              dateTime={new Date(x.time)}
+              dateTime={dayjs.tz(x.time)}
               playerA={x.playerAName}
               moveA={x.playerAMove}
               playerB={x.playerBName}

@@ -1,5 +1,12 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { RootState } from ".";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+dayjs.tz.setDefault("UTC");
 
 type UIState = {
   leaderboard: {
@@ -22,8 +29,8 @@ export const ui = createSlice({
   name: "ui",
   initialState: {
     leaderboard: {
-      startDate: new Date().getTime(),
-      endDate: new Date().getTime(),
+      startDate: dayjs.tz().valueOf(),
+      endDate: dayjs.tz().valueOf(),
       isSingleDayMode: true,
       currentPage: 1,
     },
@@ -33,7 +40,7 @@ export const ui = createSlice({
     },
     results: {
       currentPage: 1,
-      startDate: new Date().getTime(),
+      startDate: dayjs.tz().valueOf(),
     },
   } as UIState,
   reducers: {

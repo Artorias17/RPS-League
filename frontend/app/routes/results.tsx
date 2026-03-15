@@ -30,7 +30,7 @@ export default function Results() {
   const { startDate, currentPage } = useSelector(selectResultsUI);
 
   const [datePickerStartDate, setDatePickerStartDate] = useState(
-    dayjs(startDate).startOf("day").valueOf(),
+    dayjs.tz(startDate).startOf("day").valueOf(),
   );
 
   const {
@@ -44,7 +44,7 @@ export default function Results() {
   } = useGetGameResultsInfiniteQuery({
     pageSize: defaultPageSize,
     timeStart: startDate,
-    timeEnd: dayjs(startDate).endOf("day").valueOf(),
+    timeEnd: dayjs.tz(startDate).endOf("day").valueOf(),
   });
 
   return (
@@ -52,7 +52,7 @@ export default function Results() {
       <SectionHeader title="Game Results" />
       <Stack direction="row" gap={3}>
         <DatePicker
-          value={dayjs(datePickerStartDate)}
+          value={dayjs.tz(datePickerStartDate)}
           onChange={(x) =>
             x && setDatePickerStartDate(x.startOf("day").valueOf())
           }
@@ -79,7 +79,7 @@ export default function Results() {
               data.pages[currentPage - 1]?.data.map((x) => (
                 <MatchCard
                   key={x.gameId}
-                  dateTime={new Date(x.time)}
+                  dateTime={dayjs.tz(x.time)}
                   playerA={x.playerAName}
                   moveA={x.playerAMove}
                   playerB={x.playerBName}

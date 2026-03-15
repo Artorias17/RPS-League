@@ -5,9 +5,11 @@ import { MatchPlayer, MatchPlayerLive } from "./matchPlayer";
 import { WinnerBadge } from "./badge";
 import LiveIcon from "~/icons/live";
 import { Result } from "~/constants/result";
+import type { Dayjs } from "dayjs";
+import { dateFormat, timeFormat } from "~/constants/dayjsFormats";
 
 interface MatchCardProps {
-  dateTime: Date;
+  dateTime: Dayjs;
   playerA: string;
   playerB: string;
   moveA: Move;
@@ -23,8 +25,8 @@ export function MatchCard({
   moveB,
   winner,
 }: MatchCardProps) {
-  const date = dateTime.toLocaleDateString();
-  const time = dateTime.toLocaleTimeString();
+  const date = dateTime.format(dateFormat);
+  const time = dateTime.format(timeFormat);
   const isDraw = winner === Result.Draw;
   return (
     <Card variant="outlined" sx={{ backgroundColor: "background.paper" }}>
@@ -39,17 +41,16 @@ export function MatchCard({
             {date}
           </Typography>
         </Stack>
-        <MatchPlayer
-          player={playerA}
-          isPlayer1={true}
-          throw={moveA}
-          isWinner={winner === Result.PlayerA}
-        />
-        <Stack
-          direction="row"
-          justifyContent="center"
-          alignItems="center"
-          flex={1}>
+        <Stack flex={1} direction="row" justifyContent="space-between">
+          <MatchPlayer
+            sx={{
+              flex: 1,
+            }}
+            player={playerA}
+            isPlayer1={true}
+            throw={moveA}
+            isWinner={winner === Result.PlayerA}
+          />
           <Chip
             label={isDraw ? "DRAW" : "VS"}
             size="medium"
@@ -60,15 +61,19 @@ export function MatchCard({
               letterSpacing: "0.08em",
               whiteSpace: "nowrap",
               minWidth: 50,
+              marginX: "auto",
             }}
           />
+          <MatchPlayer
+            sx={{
+              flex: 1,
+            }}
+            player={playerB}
+            isPlayer1={false}
+            throw={moveB}
+            isWinner={winner === Result.PlayerB}
+          />
         </Stack>
-        <MatchPlayer
-          player={playerB}
-          isPlayer1={false}
-          throw={moveB}
-          isWinner={winner === Result.PlayerB}
-        />
       </CardContent>
     </Card>
   );
@@ -82,8 +87,8 @@ export function MatchCardLive({
   moveB,
   winner,
 }: MatchCardProps) {
-  const date = dateTime.toLocaleDateString();
-  const time = dateTime.toLocaleTimeString();
+  const date = dateTime.format(dateFormat);
+  const time = dateTime.format(timeFormat);
   const isDraw = winner === Result.Draw;
   return (
     <Card variant="outlined">

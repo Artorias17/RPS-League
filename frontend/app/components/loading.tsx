@@ -1,9 +1,18 @@
-import { Box, CircularProgress } from "@mui/material";
+import {
+  Stack,
+  CircularProgress,
+  Typography,
+  type CircularProgressProps,
+} from "@mui/material";
 
-export default function Loading() {
+export default function Loading({
+  message = "",
+  ...props
+}: { message?: string } & CircularProgressProps) {
   return (
-    <Box display="flex" justifyContent="center" py={8}>
-      <CircularProgress color="primary" />
-    </Box>
+    <Stack gap={3} direction="column" alignItems="center" py={8}>
+      <CircularProgress color="primary" {...props} />
+      {message && <Typography>{message}</Typography>}
+    </Stack>
   );
 }

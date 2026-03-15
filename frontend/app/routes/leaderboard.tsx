@@ -40,10 +40,10 @@ export default function Leaderboard() {
     useSelector(selectLeaderboardUI);
 
   const [datePickerStartDate, setDatePickerStartDate] = useState(
-    dayjs(startDate).startOf("day").valueOf(),
+    dayjs.tz(startDate).startOf("day").valueOf(),
   );
   const [datePickerEndDate, setDatePickerEndDate] = useState(
-    dayjs(endDate).endOf("day").valueOf(),
+    dayjs.tz(endDate).endOf("day").valueOf(),
   );
 
   const {
@@ -65,14 +65,14 @@ export default function Leaderboard() {
       <SectionHeader title="Leaderboard" />
       <Stack direction="row" gap={3}>
         <DatePicker
-          value={dayjs(datePickerStartDate)}
+          value={dayjs.tz(datePickerStartDate)}
           onChange={(x) =>
             x && setDatePickerStartDate(x.startOf("day").valueOf())
           }
         />
         <DatePicker
           disabled={isSingleDayMode}
-          value={dayjs(datePickerEndDate)}
+          value={dayjs.tz(datePickerEndDate)}
           onChange={(x) => x && setDatePickerEndDate(x.endOf("day").valueOf())}
         />
         <FormControlLabel
