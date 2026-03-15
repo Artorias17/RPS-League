@@ -29,7 +29,9 @@ export default function Home() {
     <>
       <SectionHeader title="Latest Game Results" />
       {isError && <Loading />}
-      {isLoading && <Error />}
+      {isLoading && (
+        <Error message="Error Streaming Game Results. Please Refresh." />
+      )}
       {!isError && !isLoading && (
         <Stack gap={2}>
           {liveResult && (

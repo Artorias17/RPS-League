@@ -1,9 +1,15 @@
-import { Typography } from "@mui/material";
+import { Typography, type TypographyProps } from "@mui/material";
 
-export default function Error() {
+export default function Error({
+  message,
+  ...props
+}: TypographyProps & { message: string }) {
   return (
-    <Typography color="error.main" sx={{ py: 4, textAlign: "center" }}>
-      Failed to load leaderboard.
+    <Typography
+      color="error.main"
+      sx={{ py: 4, textAlign: "center" }}
+      {...props}>
+      {message}
     </Typography>
   );
 }

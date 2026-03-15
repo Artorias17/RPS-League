@@ -69,7 +69,9 @@ export default function Results() {
         </Button>
       </Stack>
       {(isLoading || isFetching) && <Loading />}
-      {isError && <Error />}
+      {isError && (
+        <Error message="Error loading Game Results. Please Refresh." />
+      )}
       {!isLoading && !isFetching && !isError && !!data && (
         <>
           <Stack gap={1.5}>

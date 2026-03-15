@@ -70,6 +70,11 @@ export default function Player() {
     timeEnd: 0,
   });
 
+  // Combine loading and error states
+  const isLoadingCombined =
+    isLoadingPlayerStats || isLoadingGameResults || isFetchingGameResults;
+  const isErrorCombined = isErrorPlayerStats || isErrorGameResults;
+
   return (
     <>
       <SectionHeader title="Player" />
@@ -86,9 +91,11 @@ export default function Player() {
           />
         )}
       </Stack>
-      {isLoadingPlayerStats && <Loading />}
-      {isErrorPlayerStats && <Error />}
-      {!isLoadingPlayerStats && !isErrorPlayerStats && playerStats && (
+      {isLoadingCombined && <Loading />}
+      {isErrorCombined && (
+        <Error message="Error loading Player Details. Please Refresh." />
+      )}
+      {!isLoadingCombined && !isErrorCombined && playerStats && gameResults && (
         <>
           {/* Stats Grid */}
           <Stack direction="row" gap={4} alignItems="center">
@@ -118,65 +125,56 @@ export default function Player() {
               value={calculateWinRate(playerStats.wins, playerStats.matches)}
             />
           </Stack>
+          <Stack gap={1.5}>
+            {gameResults &&
+              gameResults.pages[currentPage - 1]?.data.map((x) => (
+                <MatchCard
+                  key={x.gameId}
+                  dateTime={new Date(x.time)}
+                  playerA={x.playerAName}
+                  moveA={x.playerAMove}
+                  playerB={x.playerBName}
+                  moveB={x.playerBMove}
+                  winner={x.result}
+                />
+              ))}
+          </Stack>
+          <Box display="flex" justifyContent="center" mt={4}>
+            <Button
+              variant="outlined"
+              onClick={() => dispatch(setPlayerCurrentPage(currentPage - 1))}
+              disabled={currentPage === 1}
+              sx={{ px: 4 }}>
+              Previous
+            </Button>
+            <Typography>{currentPage}</Typography>
+            <Button
+              variant="outlined"
+              onClick={async () => {
+                if (currentPage < gameResults.pages.length) {
+                  dispatch(setPlayerCurrentPage(currentPage + 1));
+                }
+
+                if (
+                  currentPage === gameResults.pages.length &&
+                  hasNextPageGameResults
+                ) {
+                  await fetchNextPage();
+                  dispatch(setPlayerCurrentPage(currentPage + 1));
+                  return;
+                }
+              }}
+              disabled={
+                isFetchingNextPageGameResults ||
+                (currentPage === gameResults.pages.length &&
+                  !hasNextPageGameResults)
+              }
+              sx={{ px: 4 }}>
+              {isFetchingNextPageGameResults ? "Loading..." : "Next"}
+            </Button>
+          </Box>
         </>
       )}
-      {(isLoadingGameResults || isFetchingGameResults) && <Loading />}
-      {isErrorGameResults && <Error />}
-      {!isLoadingGameResults &&
-        !isFetchingGameResults &&
-        !isErrorGameResults &&
-        !!gameResults && (
-          <>
-            <Stack gap={1.5}>
-              {gameResults &&
-                gameResults.pages[currentPage - 1]?.data.map((x) => (
-                  <MatchCard
-                    key={x.gameId}
-                    dateTime={new Date(x.time)}
-                    playerA={x.playerAName}
-                    moveA={x.playerAMove}
-                    playerB={x.playerBName}
-                    moveB={x.playerBMove}
-                    winner={x.result}
-                  />
-                ))}
-            </Stack>
-            <Box display="flex" justifyContent="center" mt={4}>
-              <Button
-                variant="outlined"
-                onClick={() => dispatch(setPlayerCurrentPage(currentPage - 1))}
-                disabled={currentPage === 1}
-                sx={{ px: 4 }}>
-                Previous
-              </Button>
-              <Typography>{currentPage}</Typography>
-              <Button
-                variant="outlined"
-                onClick={async () => {
-                  if (currentPage < gameResults.pages.length) {
-                    dispatch(setPlayerCurrentPage(currentPage + 1));
-                  }
-
-                  if (
-                    currentPage === gameResults.pages.length &&
-                    hasNextPageGameResults
-                  ) {
-                    await fetchNextPage();
-                    dispatch(setPlayerCurrentPage(currentPage + 1));
-                    return;
-                  }
-                }}
-                disabled={
-                  isFetchingNextPageGameResults ||
-                  (currentPage === gameResults.pages.length &&
-                    !hasNextPageGameResults)
-                }
-                sx={{ px: 4 }}>
-                {isFetchingNextPageGameResults ? "Loading..." : "Next"}
-              </Button>
-            </Box>
-          </>
-        )}
     </>
   );
 }
