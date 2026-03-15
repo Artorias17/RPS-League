@@ -22,7 +22,7 @@ export default function Navbar({ sx, ...props }: StackProps) {
           <Box>
             <Typography
               variant="h1"
-              sx={{ fontSize: { xs: 24, md: 28 }, color: "common.white" }}>
+              sx={{ fontSize: { xs: 24, md: 28 }, color: "text.primary" }}>
               RPS LEAGUE
             </Typography>
             <Typography

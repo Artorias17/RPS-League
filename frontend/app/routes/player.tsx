@@ -26,6 +26,7 @@ import type { Route } from "./+types/results";
 import { defaultPageSize } from "~/constants/pageSize";
 import CircularStat from "~/components/circularStat";
 import { StatBox } from "~/components/statBox";
+import { calculateWinRate } from "~/constants/calculateWinRate";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -114,11 +115,7 @@ export default function Player() {
             {/* Win Rate Circle */}
             <CircularStat
               variant="determinate"
-              value={
-                playerStats.matches
-                  ? (playerStats.wins / playerStats.matches) * 100
-                  : 0
-              }
+              value={calculateWinRate(playerStats.wins, playerStats.matches)}
             />
           </Stack>
         </>

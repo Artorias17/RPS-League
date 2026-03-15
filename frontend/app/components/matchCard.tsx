@@ -23,18 +23,12 @@ export function MatchCard({
   moveB,
   winner,
 }: MatchCardProps) {
-  const isDraw = winner === Result.Draw;
   const date = dateTime.toLocaleDateString();
   const time = dateTime.toLocaleTimeString();
-
+  const isDraw = winner === Result.Draw;
   return (
-    <Card
-      variant="outlined"
-      sx={{
-        backgroundColor: "background.paper",
-      }}>
+    <Card variant="outlined" sx={{ backgroundColor: "background.paper" }}>
       <CardContent sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-        {/* Time */}
         <Stack>
           <Typography
             sx={{ fontSize: 11, color: "text.secondary", minWidth: 44 }}>
@@ -45,16 +39,12 @@ export function MatchCard({
             {date}
           </Typography>
         </Stack>
-
-        {/* Player 1 */}
         <MatchPlayer
           player={playerA}
           isPlayer1={true}
           throw={moveA}
           isWinner={winner === Result.PlayerA}
         />
-
-        {/* VS/DRAW Badge */}
         <Stack
           direction="row"
           justifyContent="center"
@@ -64,8 +54,8 @@ export function MatchCard({
             label={isDraw ? "DRAW" : "VS"}
             size="medium"
             sx={{
-              backgroundColor: isDraw ? "#2a2a2a" : "#0d1a12",
-              color: isDraw ? "#888" : "#39e07b",
+              backgroundColor: isDraw ? "divider" : "secondary.dark",
+              color: isDraw ? "text.secondary" : "primary.main",
               fontWeight: 800,
               letterSpacing: "0.08em",
               whiteSpace: "nowrap",
@@ -73,8 +63,6 @@ export function MatchCard({
             }}
           />
         </Stack>
-
-        {/* Player 2 */}
         <MatchPlayer
           player={playerB}
           isPlayer1={false}

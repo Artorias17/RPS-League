@@ -27,6 +27,8 @@ export default function NavItem({
             textDecoration: "none",
             transition: "color 250ms ease-in-out, border-color 150ms ease",
             cursor: "pointer",
+            fontWeight: 700,
+            fontSize: 12,
           }}
           {...props}>
           {children}

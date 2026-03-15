@@ -27,7 +27,7 @@ export default function SectionHeader({
           fontSize: 22,
           fontWeight: 900,
           letterSpacing: "-0.02em",
-          color: "common.white",
+          color: "text.primary",
           m: 0,
         }}>
         {title}

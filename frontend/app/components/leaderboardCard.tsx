@@ -8,6 +8,7 @@ import {
 } from "@mui/material";
 import { StatBox } from "./statBox";
 import CircularStat from "./circularStat";
+import { calculateWinRate } from "../constants/calculateWinRate";
 
 interface LeaderboardCardProps extends CardProps {
   rank: number; // 1-based rank
@@ -19,11 +20,6 @@ interface LeaderboardCardProps extends CardProps {
 }
 
 const MEDALS = ["🥇", "🥈", "🥉"];
-
-function calculateWinRate(wins: number, matches: number): number {
-  if (matches === 0) return 0;
-  return Math.round((wins / matches) * 100);
-}
 
 export function LeaderboardCard({
   rank,
@@ -43,16 +39,15 @@ export function LeaderboardCard({
       variant="outlined"
       {...props}
       sx={{
-        background: isTopThree ? "background.paper" : "rgba(12, 14, 21, 0.6)",
-        border: `1px solid ${
-          isTopThree
-            ? rank === 1
-              ? "#f5c84255"
-              : rank === 2
-                ? "#aaa5"
-                : "#c8763355"
-            : "#1a1e2a"
-        }`,
+        backgroundColor: isTopThree ? "background.paper" : "cardBg",
+        border: isTopThree
+          ? rank === 1
+            ? "2px solid warning.main"
+            : rank === 2
+              ? "2px solid text.secondary"
+              : "2px solid secondary.main"
+          : "1px solid divider",
+        borderRadius: 2,
         ...props.sx,
       }}>
       <CardContent>
@@ -64,6 +59,8 @@ export function LeaderboardCard({
               minWidth: 28,
               textAlign: "center",
               filter: isTopThree ? "none" : "grayscale(0.5)",
+              color: isTopThree ? "warning.main" : "text.secondary",
+              fontWeight: 800,
             }}>
             {isTopThree ? medal : `#${rank}`}
           </Typography>
@@ -81,21 +78,18 @@ export function LeaderboardCard({
 
           {/* Stats Grid */}
           <Stack direction="row" gap={4} alignItems="center">
-            {/* Wins */}
             <StatBox stat={wins} statName="wins" />
-
-            {/* Losses */}
-            <StatBox stat={losses} statFontColor="error.main" statName="loss" />
-
-            {/* Draws */}
             <StatBox
-              stat={wins}
-              statFontColor="text.secondary"
-              statName="wins"
+              stat={losses}
+              statFontColor="error.main"
+              statName="losses"
             />
-
-            {/* Win Rate Circle */}
-            <CircularStat variant="determinate" value={25} />
+            <StatBox
+              stat={draws}
+              statFontColor="text.secondary"
+              statName="draws"
+            />
+            <CircularStat variant="determinate" value={winRate} />
           </Stack>
         </Stack>
       </CardContent>

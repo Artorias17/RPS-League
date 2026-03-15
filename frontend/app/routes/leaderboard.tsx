@@ -147,7 +147,7 @@ export default function Leaderboard() {
               }}
               disabled={
                 isFetchingNextPage ||
-                (currentPage === data?.pages.length && hasNextPage)
+                (currentPage === data?.pages.length && !hasNextPage)
               }>
               {isFetchingNextPage ? "Loading..." : "Next"}
             </Button>

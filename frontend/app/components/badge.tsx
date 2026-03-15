@@ -22,10 +22,10 @@ export function MoveBadge({ throw: t, ...props }: MoveBadgeProps) {
       variant="outlined"
       {...props}
       sx={{
-        backgroundColor: `${color}22`,
-        borderColor: `${color}55`,
-        color: color,
-        borderRadius: "8px",
+        backgroundColor: "background.paper",
+        borderColor: "divider",
+        color: "primary.main",
+        borderRadius: 1,
         fontWeight: 700,
         textTransform: "uppercase",
         letterSpacing: "0.05em",
@@ -35,6 +35,7 @@ export function MoveBadge({ throw: t, ...props }: MoveBadgeProps) {
           display: "flex",
           gap: 0.5,
         },
+        ...props.sx,
       }}
     />
   );

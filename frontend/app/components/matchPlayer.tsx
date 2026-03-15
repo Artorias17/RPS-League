@@ -38,7 +38,7 @@ export function MatchPlayer({
           sx={{
             fontWeight: isWinner ? 800 : 500,
             fontSize: 13,
-            color: isWinner ? "common.white" : "text.secondary",
+            color: isWinner ? "primary.main" : "text.secondary",
             whiteSpace: "nowrap",
           }}>
           {player}
