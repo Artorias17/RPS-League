@@ -1,18 +1,17 @@
 import { Router, Request, Response } from "express";
-import { GameResult } from "../generated/prisma/client.js";
-import { GameResultDTO } from "../types/game-result.js";
+import { GameResult } from "../generated/prisma/client";
+import { GameResultDTO } from "../types/game-result";
 import {
   getGameResultState,
   getGameResultsWithFilter,
-} from "../services/game-service.js";
-import { addSseClient } from "../services/sse-relay-service.js";
-import { GameResultsFilter } from "../types/filter.js";
-import { decodeCursor } from "../utils/cursor.js";
-import { PaginatedData } from "../types/paginated-data.js";
+} from "../services/game-service";
+import { addSseClient } from "../services/sse-relay-service";
+import { GameResultsFilter } from "../types/filter";
+import { decodeCursor } from "../utils/cursor";
+import { PaginatedData } from "../types/paginated-data";
+import { MAX_PAGE_SIZE } from "../constants";
 
 const router = Router();
-
-const MAX_PAGE_SIZE = 30;
 
 function toGameResultDTO(g: GameResult) {
   return {
@@ -42,39 +41,38 @@ router.get("/live", (req: Request, res: Response) => {
 router.get("/", async (req: Request, res: Response) => {
   console.info("[Get GameResults Endpoint] Got a connection request.");
   const { timeStart, timeEnd, pageSize, cursor, playerName } =
-    req.query as Record<string, string>;
+    req.query as Record<string, string | undefined>;
 
   const params = {
-    start: Number.parseInt(timeStart),
-    end: Number.parseInt(timeEnd),
-    pageSize: Number.parseInt(pageSize),
-    cursor,
+    start: timeStart ? Number.parseInt(timeStart) : undefined,
+    end: timeEnd ? Number.parseInt(timeEnd) : undefined,
+    pageSize: pageSize ? Number.parseInt(pageSize) : MAX_PAGE_SIZE,
+    cursor: cursor === "null" ? null : (cursor ?? ""),
     playerName,
   };
 
   if (
-    isNaN(params.start) ||
-    isNaN(params.end) ||
-    isNaN(params.pageSize) ||
-    params.pageSize > MAX_PAGE_SIZE ||
-    (params.cursor && typeof params.cursor !== "string") ||
-    (params.playerName && typeof params.playerName !== "string") ||
-    params.start < 0 ||
-    params.end < 0
+    (params.start && (isNaN(params.start) || params.start < 0)) ||
+    (params.end && (isNaN(params.end) || params.end < 0)) ||
+    (params.pageSize &&
+      (isNaN(params.pageSize) || params.pageSize > MAX_PAGE_SIZE)) ||
+    params.cursor === null
   ) {
     res.status(400).send("Bad Request!");
     return;
   }
 
   const filter: GameResultsFilter = {
-    pageSize: params.pageSize,
-    cursor: cursor ? decodeCursor(cursor) : undefined,
-    startDate: params.start > 0 ? new Date(params.start) : undefined,
-    endDate: params.end > 0 ? new Date(params.end) : undefined,
+    startDate: params.start !== undefined ? new Date(params.start) : undefined,
+    endDate: params.end !== undefined ? new Date(params.end) : undefined,
+    cursor: params.cursor ? decodeCursor(params.cursor) : undefined,
     player: params.playerName ?? undefined,
   };
 
-  const paginatedGameResults = await getGameResultsWithFilter(filter);
+  const paginatedGameResults = await getGameResultsWithFilter(
+    filter,
+    params.pageSize,
+  );
 
   const dto: PaginatedData<GameResultDTO> = {
     data: paginatedGameResults.data.map((x) => toGameResultDTO(x)),
