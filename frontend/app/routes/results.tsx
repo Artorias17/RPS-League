@@ -91,7 +91,7 @@ export default function Results() {
                 />
               ))}
           </Stack>
-          {data && data.pages[currentPage - 1]?.data.length && (
+          {data && data.pages[currentPage - 1]?.data.length > 0 && (
             <Stack
               direction="row"
               justifyContent="center"
