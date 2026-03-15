@@ -11,6 +11,9 @@ import {
   upsertPlayersFromGameResults,
 } from "./player-service";
 import { PrismaClientTx } from "../types/prisma-client";
+import { GameResultsFilter } from "../types/filter";
+import { encodeAsCursor } from "../utils/cursor";
+import { PaginatedData } from "../types/paginated-data";
 
 export function getGameResultState(
   playerAMove: Move,
@@ -76,6 +79,68 @@ export async function getGameResult(gameId: string) {
       where: { gameId: gameId },
     });
     return result;
+  } catch (error) {
+    console.error("[ERROR] Failed to get the game result:", error);
+    throw error;
+  }
+}
+
+export async function getGameResultsWithFilter(
+  filter: GameResultsFilter,
+  itemCount?: number,
+) {
+  try {
+    let where: any = {};
+    let cursor: any = {};
+
+    if (filter.startDate && filter.startDate.getTime() >= 0) {
+      where.time = { ...(where.time ?? {}), gte: filter.startDate };
+    }
+
+    if (filter.endDate && filter.endDate.getTime() >= 0) {
+      where.time = { ...(where.time ?? {}), lt: filter.endDate };
+    }
+
+    if (filter.cursor) {
+      where.createdAt = {
+        ...(where.createdAt ?? {}),
+        lt: filter.cursor.createdBefore,
+      };
+      cursor = {
+        gameId: filter.cursor.nextId,
+      };
+    }
+
+    if (filter.player) {
+      where.OR = [
+        { playerAName: filter.player },
+        { playerBName: filter.player },
+      ];
+    }
+
+    const result = await prisma.gameResult.findMany({
+      take: itemCount && itemCount + 1,
+      where,
+      cursor,
+      orderBy: {
+        time: "desc",
+      },
+    });
+
+    let nextPageCursor: string | null = null;
+    if (itemCount) {
+      const createdBefore = filter.cursor?.createdBefore || new Date();
+      if (result.length === itemCount + 1) {
+        nextPageCursor = encodeAsCursor(
+          result.pop()!.gameId,
+          createdBefore.getTime(),
+        );
+      }
+    }
+    return {
+      data: result,
+      cursor: nextPageCursor,
+    } as PaginatedData<GameResult>;
   } catch (error) {
     console.error("[ERROR] Failed to get the game result:", error);
     throw error;

@@ -23,5 +23,5 @@ export type GameResultDTO = Omit<
   GameResult,
   "time" | "createdAt" | "updatedAt"
 > & {
-  time: string;
+  time: number;
 };
