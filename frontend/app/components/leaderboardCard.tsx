@@ -39,7 +39,7 @@ export function LeaderboardCard({
       variant="outlined"
       {...props}
       sx={{
-        backgroundColor: isTopThree ? "background.paper" : "cardBg",
+        backgroundColor: "background.paper",
         border: isTopThree
           ? rank === 1
             ? "2px solid warning.main"

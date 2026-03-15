@@ -2,6 +2,7 @@ import {
   Box,
   Button,
   FormControlLabel,
+  IconButton,
   Stack,
   Switch,
   Typography,
@@ -25,6 +26,8 @@ import { useAppDispatch } from "~/store";
 import Error from "~/components/error";
 import Loading from "~/components/loading";
 import { useState } from "react";
+import { ArrowLeftIcon, ArrowRightIcon } from "@mui/x-date-pickers";
+import { dateFormat } from "~/constants/dayjsFormats";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -65,12 +68,14 @@ export default function Leaderboard() {
       <SectionHeader title="Leaderboard" />
       <Stack direction="row" gap={3}>
         <DatePicker
+          format={dateFormat}
           value={dayjs.tz(datePickerStartDate)}
           onChange={(x) =>
             x && setDatePickerStartDate(x.startOf("day").valueOf())
           }
         />
         <DatePicker
+          format={dateFormat}
           disabled={isSingleDayMode}
           value={dayjs.tz(datePickerEndDate)}
           onChange={(x) => x && setDatePickerEndDate(x.endOf("day").valueOf())}
@@ -106,9 +111,9 @@ export default function Leaderboard() {
       {isError && (
         <Error message="Error loading leaderboard. Please Refresh." />
       )}
-      {!isLoading && !isFetching && !isError && !!data && (
+      {!isLoading && !isFetching && !isError && (
         <>
-          <Stack gap={1.5}>
+          <Stack gap={1.5} mt={4}>
             {data &&
               data.pages[currentPage - 1]?.data.map((player) => (
                 <LeaderboardCard
@@ -122,38 +127,44 @@ export default function Leaderboard() {
                 />
               ))}
           </Stack>
-          <Box display="flex" justifyContent="center" mt={4}>
-            <Button
-              variant="outlined"
-              sx={{ px: 4 }}
-              onClick={() =>
-                dispatch(setLeaderboardCurrentPage(currentPage - 1))
-              }
-              disabled={currentPage === 1}>
-              Previous
-            </Button>
-            <Typography>{currentPage}</Typography>
-            <Button
-              variant="outlined"
-              sx={{ px: 4 }}
-              onClick={async () => {
-                if (currentPage < data.pages.length) {
-                  dispatch(setLeaderboardCurrentPage(currentPage + 1));
+          {data && data.pages[currentPage - 1]?.data.length > 0 && (
+            <Stack
+              direction="row"
+              justifyContent="center"
+              alignItems="center"
+              gap={2}
+              mt={4}>
+              <IconButton
+                sx={{ px: 4 }}
+                onClick={() =>
+                  dispatch(setLeaderboardCurrentPage(currentPage - 1))
                 }
+                disabled={currentPage === 1}>
+                <ArrowLeftIcon />
+              </IconButton>
+              <Typography>{currentPage}</Typography>
+              <IconButton
+                sx={{ px: 4 }}
+                onClick={async () => {
+                  if (currentPage < data.pages.length) {
+                    dispatch(setLeaderboardCurrentPage(currentPage + 1));
+                  }
 
-                if (currentPage === data.pages.length && hasNextPage) {
-                  await fetchNextPage();
-                  dispatch(setLeaderboardCurrentPage(currentPage + 1));
-                  return;
+                  if (currentPage === data.pages.length && hasNextPage) {
+                    await fetchNextPage();
+                    dispatch(setLeaderboardCurrentPage(currentPage + 1));
+                    return;
+                  }
+                }}
+                disabled={
+                  isFetchingNextPage ||
+                  (currentPage === data?.pages.length && !hasNextPage)
                 }
-              }}
-              disabled={
-                isFetchingNextPage ||
-                (currentPage === data?.pages.length && !hasNextPage)
-              }>
-              {isFetchingNextPage ? "Loading..." : "Next"}
-            </Button>
-          </Box>
+                loading={isFetchingNextPage}>
+                <ArrowRightIcon />
+              </IconButton>
+            </Stack>
+          )}
         </>
       )}
     </>

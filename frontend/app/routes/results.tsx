@@ -1,4 +1,4 @@
-import { Box, Button, Stack, Typography } from "@mui/material";
+import { Box, Button, IconButton, Stack, Typography } from "@mui/material";
 import SectionHeader from "~/components/sectionHeader";
 import { useGetGameResultsInfiniteQuery } from "~/store/apiSlice";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -16,6 +16,8 @@ import Loading from "~/components/loading";
 import { useState } from "react";
 import { MatchCard } from "~/components/matchCard";
 import type { Route } from "./+types/results";
+import { dateFormat } from "~/constants/dayjsFormats";
+import { ArrowLeftIcon, ArrowRightIcon } from "@mui/x-date-pickers";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -52,6 +54,7 @@ export default function Results() {
       <SectionHeader title="Game Results" />
       <Stack direction="row" gap={3}>
         <DatePicker
+          format={dateFormat}
           value={dayjs.tz(datePickerStartDate)}
           onChange={(x) =>
             x && setDatePickerStartDate(x.startOf("day").valueOf())
@@ -72,9 +75,9 @@ export default function Results() {
       {isError && (
         <Error message="Error loading Game Results. Please Refresh." />
       )}
-      {!isLoading && !isFetching && !isError && !!data && (
+      {!isLoading && !isFetching && !isError && (
         <>
-          <Stack gap={1.5}>
+          <Stack gap={2} my={4}>
             {data &&
               data.pages[currentPage - 1]?.data.map((x) => (
                 <MatchCard
@@ -88,36 +91,42 @@ export default function Results() {
                 />
               ))}
           </Stack>
-          <Box display="flex" justifyContent="center" mt={4}>
-            <Button
-              variant="outlined"
-              onClick={() => dispatch(setResultsCurrentPage(currentPage - 1))}
-              disabled={currentPage === 1}
-              sx={{ px: 4 }}>
-              Previous
-            </Button>
-            <Typography>{currentPage}</Typography>
-            <Button
-              variant="outlined"
-              onClick={async () => {
-                if (currentPage < data.pages.length) {
-                  dispatch(setResultsCurrentPage(currentPage + 1));
-                }
+          {data && data.pages[currentPage - 1]?.data.length && (
+            <Stack
+              direction="row"
+              justifyContent="center"
+              alignItems="center"
+              gap={2}
+              mt={4}>
+              <IconButton
+                onClick={() => dispatch(setResultsCurrentPage(currentPage - 1))}
+                disabled={currentPage === 1}
+                sx={{ px: 4 }}>
+                Previous
+              </IconButton>
+              <ArrowLeftIcon />
+              <IconButton
+                onClick={async () => {
+                  if (currentPage < data.pages.length) {
+                    dispatch(setResultsCurrentPage(currentPage + 1));
+                  }
 
-                if (currentPage === data.pages.length && hasNextPage) {
-                  await fetchNextPage();
-                  dispatch(setResultsCurrentPage(currentPage + 1));
-                  return;
+                  if (currentPage === data.pages.length && hasNextPage) {
+                    await fetchNextPage();
+                    dispatch(setResultsCurrentPage(currentPage + 1));
+                    return;
+                  }
+                }}
+                disabled={
+                  isFetchingNextPage ||
+                  (currentPage === data?.pages.length && !hasNextPage)
                 }
-              }}
-              disabled={
-                isFetchingNextPage ||
-                (currentPage === data?.pages.length && !hasNextPage)
-              }
-              sx={{ px: 4 }}>
-              {isFetchingNextPage ? "Loading..." : "Next"}
-            </Button>
-          </Box>
+                sx={{ px: 4 }}
+                loading={isFetchingNextPage}>
+                <ArrowRightIcon />
+              </IconButton>
+            </Stack>
+          )}
         </>
       )}
     </>

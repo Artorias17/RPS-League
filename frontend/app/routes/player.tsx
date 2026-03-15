@@ -2,6 +2,7 @@ import {
   Autocomplete,
   Box,
   Button,
+  IconButton,
   Stack,
   TextField,
   Typography,
@@ -28,6 +29,7 @@ import CircularStat from "~/components/circularStat";
 import { StatBox } from "~/components/statBox";
 import { calculateWinRate } from "~/constants/calculateWinRate";
 import dayjs from "dayjs";
+import { ArrowLeftIcon, ArrowRightIcon } from "@mui/x-date-pickers";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -96,33 +98,42 @@ export default function Player() {
       )}
       {!isLoadingCombined && !isErrorCombined && playerStats && gameResults && (
         <>
-          {/* Stats Grid */}
-          <Stack direction="row" gap={4} alignItems="center">
-            {/* Matches */}
-            <StatBox stat={playerStats.matches} statName="matches" />
+          <Stack gap={2} my={4}>
+            <Typography
+              variant="h4"
+              color="primary"
+              fontWeight="bold"
+              sx={{ letterSpacing: 1 }}>
+              {searchedPlayer}
+            </Typography>
+            {/* Stats Grid */}
+            <Stack direction="row" gap={4} alignItems="center">
+              {/* Matches */}
+              <StatBox stat={playerStats.matches} statName="matches" />
 
-            {/* Wins */}
-            <StatBox stat={playerStats.wins} statName="wins" />
+              {/* Wins */}
+              <StatBox stat={playerStats.wins} statName="wins" />
 
-            {/* Losses */}
-            <StatBox
-              stat={playerStats.losses}
-              statFontColor="error.main"
-              statName="losses"
-            />
+              {/* Losses */}
+              <StatBox
+                stat={playerStats.losses}
+                statFontColor="error.main"
+                statName="losses"
+              />
 
-            {/* Draws */}
-            <StatBox
-              stat={playerStats.draws}
-              statFontColor="text.secondary"
-              statName="draws"
-            />
+              {/* Draws */}
+              <StatBox
+                stat={playerStats.draws}
+                statFontColor="text.secondary"
+                statName="draws"
+              />
 
-            {/* Win Rate Circle */}
-            <CircularStat
-              variant="determinate"
-              value={calculateWinRate(playerStats.wins, playerStats.matches)}
-            />
+              {/* Win Rate Circle */}
+              <CircularStat
+                variant="determinate"
+                value={calculateWinRate(playerStats.wins, playerStats.matches)}
+              />
+            </Stack>
           </Stack>
           <Stack gap={1.5}>
             {gameResults &&
@@ -138,17 +149,19 @@ export default function Player() {
                 />
               ))}
           </Stack>
-          <Box display="flex" justifyContent="center" mt={4}>
-            <Button
-              variant="outlined"
+          <Stack
+            direction="row"
+            gap={2}
+            justifyContent="center"
+            alignItems="center"
+            mt={4}>
+            <IconButton
               onClick={() => dispatch(setPlayerCurrentPage(currentPage - 1))}
-              disabled={currentPage === 1}
-              sx={{ px: 4 }}>
-              Previous
-            </Button>
+              disabled={currentPage === 1}>
+              <ArrowLeftIcon />
+            </IconButton>
             <Typography>{currentPage}</Typography>
-            <Button
-              variant="outlined"
+            <IconButton
               onClick={async () => {
                 if (currentPage < gameResults.pages.length) {
                   dispatch(setPlayerCurrentPage(currentPage + 1));
@@ -168,10 +181,10 @@ export default function Player() {
                 (currentPage === gameResults.pages.length &&
                   !hasNextPageGameResults)
               }
-              sx={{ px: 4 }}>
-              {isFetchingNextPageGameResults ? "Loading..." : "Next"}
-            </Button>
-          </Box>
+              loading={isFetchingNextPageGameResults}>
+              <ArrowRightIcon />
+            </IconButton>
+          </Stack>
         </>
       )}
     </>
