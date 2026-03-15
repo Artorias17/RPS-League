@@ -10,6 +10,8 @@ import { GameResultsFilter } from "../types/filter";
 import { decodeCursor } from "../utils/cursor";
 import { PaginatedData } from "../types/paginated-data";
 import { MAX_PAGE_SIZE } from "../constants";
+import { validateQueryParams } from "../utils/route-validation";
+import { ValidationRules } from "../types/validation-rules";
 
 const router = Router();
 
@@ -51,22 +53,30 @@ router.get("/", async (req: Request, res: Response) => {
     playerName,
   };
 
-  if (
-    (params.start && (isNaN(params.start) || params.start < 0)) ||
-    (params.end && (isNaN(params.end) || params.end < 0)) ||
-    (params.pageSize &&
-      (isNaN(params.pageSize) || params.pageSize > MAX_PAGE_SIZE)) ||
-    params.cursor === null
-  ) {
-    res.status(400).send("Bad Request!");
-    return;
-  }
+  const rules: ValidationRules<
+    Omit<GameResultsFilter, "StartDate" | "EndDate"> & {
+      pageSize: number;
+      start: number | undefined;
+      end: number | undefined;
+    }
+  > = {
+    start: (v) => v === undefined || (!isNaN(v) && v >= 0),
+    end: (v) => v === undefined || (!isNaN(v) && v >= 0),
+    pageSize: (v) => !isNaN(v) && v > 0 && v <= MAX_PAGE_SIZE,
+    cursor: (v) => v !== null,
+  };
+
+  const validated = validateQueryParams(params, rules, (msg) =>
+    res.status(400).send(msg),
+  );
+  if (Object.keys(validated).length === 0) return;
 
   const filter: GameResultsFilter = {
-    startDate: params.start !== undefined ? new Date(params.start) : undefined,
-    endDate: params.end !== undefined ? new Date(params.end) : undefined,
-    cursor: params.cursor ? decodeCursor(params.cursor) : undefined,
-    player: params.playerName ?? undefined,
+    startDate:
+      validated.start !== undefined ? new Date(validated.start) : undefined,
+    endDate: validated.end !== undefined ? new Date(validated.end) : undefined,
+    cursor: validated.cursor ? decodeCursor(validated.cursor) : undefined,
+    player: validated.playerName ?? undefined,
   };
 
   const paginatedGameResults = await getGameResultsWithFilter(
