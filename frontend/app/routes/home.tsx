@@ -34,7 +34,7 @@ export default function Home() {
         <Stack gap={2}>
           {liveResult && (
             <MatchCardLive
-              key={liveResult.id}
+              key={liveResult.gameId}
               dateTime={new Date(liveResult.time)}
               playerA={liveResult.playerAName}
               moveA={liveResult.playerAMove}
@@ -46,7 +46,7 @@ export default function Home() {
 
           {recent.map((x) => (
             <MatchCard
-              key={x.id}
+              key={x.gameId}
               dateTime={new Date(x.time)}
               playerA={x.playerAName}
               moveA={x.playerAMove}

@@ -40,10 +40,10 @@ export default function Leaderboard() {
     useSelector(selectLeaderboardUI);
 
   const [datePickerStartDate, setDatePickerStartDate] = useState(
-    dayjs(startDate).valueOf(),
+    dayjs(startDate).startOf("day").valueOf(),
   );
   const [datePickerEndDate, setDatePickerEndDate] = useState(
-    dayjs(endDate).valueOf(),
+    dayjs(endDate).endOf("day").valueOf(),
   );
 
   const {

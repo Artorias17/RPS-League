@@ -7,9 +7,8 @@ export interface PaginatedData<T> {
 }
 
 export type GameResult = {
-  id: string;
-  result: Result;
   gameId: string;
+  result: Result;
   time: string;
   playerAMove: Move;
   playerBMove: Move;
