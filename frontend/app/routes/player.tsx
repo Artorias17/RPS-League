@@ -53,7 +53,7 @@ export default function Player() {
     data: playerStats,
     isLoading: isLoadingPlayerStats,
     isError: isErrorPlayerStats,
-  } = useGetGamePlayerStatsQuery(searchedPlayer);
+  } = useGetGamePlayerStatsQuery(searchedPlayer, { skip: !searchedPlayer });
 
   const {
     data: gameResults,

@@ -92,7 +92,7 @@ export async function getGameResultsWithFilter(
 ) {
   try {
     let where: any = {};
-    let cursor: any = {};
+    let cursor: any = undefined;
 
     if (filter.startDate) {
       where.time = { ...(where.time ?? {}), gte: filter.startDate };

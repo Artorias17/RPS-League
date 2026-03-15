@@ -114,8 +114,15 @@ export async function addPlayersFromGameResults(
 
 export async function getPlayerNames() {
   try {
-    const names = await prisma.player.findMany();
-    return names;
+    const names = await prisma.player.findMany({
+      select: {
+        name: true,
+      },
+      orderBy: {
+        name: "asc",
+      },
+    });
+    return names.map((x) => x.name);
   } catch (error) {
     console.error("[Error] Failed to get player names:", error);
     throw error;
@@ -130,6 +137,7 @@ export async function getPlayerStatsByName(name: string) {
     FROM "Player" ) ranked
     WHERE name = ${name}`;
 
+    results.forEach((x) => (x.rank = Number(x.rank)));
     if (results && results[0]) {
       return results[0];
     }
@@ -144,7 +152,10 @@ export async function getPlayersForLeaderboardWithFilter(
   take?: number,
 ) {
   try {
-    const gameResults = await getGameResultsWithFilter(filter);
+    const gameResults = await getGameResultsWithFilter({
+      ...filter,
+      cursor: undefined,
+    });
     const playerNames = new Set<string>(
       gameResults.data.map((x) => [x.playerAName, x.playerBName]).flat(),
     );
@@ -221,7 +232,7 @@ export async function getPlayersForLeaderboardWithFilter(
         losses: x.losses,
         matches: x.wins + x.losses + x.draws,
         name: x.name,
-        rank: index + startIndex,
+        rank: index + startIndex + 1,
       })),
       cursor: nextCursor,
     };
