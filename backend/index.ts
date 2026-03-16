@@ -24,7 +24,7 @@ app.get("/", (req: Request, res: Response) => {
   res.json({ message: "Welcome to the RPS backend API." });
 });
 
-app.get("/metadata", async (req: Request, res: Response) => {
+app.get("/api/metadata", async (req: Request, res: Response) => {
   const metadata = await getMetaData();
   res.json(metadata);
 });

@@ -1,5 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import {
+  type Metadata,
   type GameResult,
   type PaginatedGameResults,
   type PaginatedLeaderboard,
@@ -17,6 +18,7 @@ const BASE_API_URL = import.meta.env.VITE_BASE_API_URL;
 
 export const api = createApi({
   baseQuery: fetchBaseQuery({ baseUrl: BASE_API_URL }),
+  tagTypes: ["MetaData"],
   endpoints: (builder) => ({
     streamLiveGameResults: builder.query<GameResult[], void>({
       queryFn: () => ({ data: [] }),
@@ -88,6 +90,31 @@ export const api = createApi({
         getNextPageParam: (results) => results.cursor ?? undefined,
       },
     }),
+    getMetaData: builder.query<Metadata, void>({
+      query: () => ({
+        url: "/metadata",
+      }),
+      providesTags: (data) => {
+        return data
+          ? [{ type: "MetaData" as const, id: data.nextFetchAt }]
+          : [{ type: "MetaData" as const }];
+      },
+      onCacheEntryAdded: async (
+        arg,
+        { cacheDataLoaded, cacheEntryRemoved, dispatch },
+      ) => {
+        const { data } = await cacheDataLoaded;
+        const timeoutId = setTimeout(() => {
+          dispatch(
+            api.util.invalidateTags([
+              { type: "MetaData" as const, id: data.nextFetchAt },
+            ]),
+          );
+        }, data.nextFetchAt - Date.now());
+        await cacheEntryRemoved;
+        clearTimeout(timeoutId);
+      },
+    }),
   }),
 });
 
@@ -97,4 +124,5 @@ export const {
   useGetGamePlayerStatsQuery,
   useGetGamePlayersQuery,
   useGetLeaderboardInfiniteQuery,
+  useGetMetaDataQuery,
 } = api;
