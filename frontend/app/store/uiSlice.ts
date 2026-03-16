@@ -18,6 +18,9 @@ type UIState = {
   player: {
     currentPage: number;
     searchedPlayer: string;
+    startDate: number;
+    endDate: number;
+    isSingleDayMode: boolean;
   };
   results: {
     startDate: number;
@@ -37,6 +40,9 @@ export const ui = createSlice({
     player: {
       currentPage: 1,
       searchedPlayer: "",
+      isSingleDayMode: true,
+      startDate: dayjs.tz().valueOf(),
+      endDate: dayjs.tz().valueOf(),
     },
     results: {
       currentPage: 1,
@@ -56,8 +62,17 @@ export const ui = createSlice({
     setLeaderboardPageMode: (state, action: PayloadAction<boolean>) => {
       state.leaderboard.isSingleDayMode = action.payload;
     },
+    setPlayerStartDate: (state, action: PayloadAction<number>) => {
+      state.player.startDate = action.payload;
+    },
+    setPlayerEndDate: (state, action: PayloadAction<number>) => {
+      state.player.endDate = action.payload;
+    },
     setPlayerCurrentPage: (state, action: PayloadAction<number>) => {
       state.player.currentPage = action.payload;
+    },
+    setPlayerPageMode: (state, action: PayloadAction<boolean>) => {
+      state.player.isSingleDayMode = action.payload;
     },
     setPlayerSearched: (state, action: PayloadAction<string>) => {
       state.player.searchedPlayer = action.payload;
@@ -76,7 +91,10 @@ export const {
   setLeaderboardEndDate,
   setLeaderboardCurrentPage,
   setLeaderboardPageMode,
+  setPlayerStartDate,
+  setPlayerEndDate,
   setPlayerCurrentPage,
+  setPlayerPageMode,
   setPlayerSearched,
   setResultsCurrentPage,
   setResultsStartDate,

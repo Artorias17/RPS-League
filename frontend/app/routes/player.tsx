@@ -1,4 +1,12 @@
-import { Autocomplete, Stack, TextField, Typography } from "@mui/material";
+import {
+  Autocomplete,
+  Button,
+  FormControlLabel,
+  Stack,
+  Switch,
+  TextField,
+  Typography,
+} from "@mui/material";
 import SectionHeader from "~/components/sectionHeader";
 import {
   useGetGamePlayersQuery,
@@ -8,7 +16,10 @@ import {
 import {
   selectPlayerUI,
   setPlayerCurrentPage,
+  setPlayerEndDate,
+  setPlayerPageMode,
   setPlayerSearched,
+  setPlayerStartDate,
 } from "~/store/uiSlice";
 import { useSelector } from "react-redux";
 import { useAppDispatch } from "~/store";
@@ -23,6 +34,9 @@ import { calculateWinRate } from "~/constants/calculateWinRate";
 import dayjs from "dayjs";
 import { withLeagueTitle } from "~/constants/meta";
 import { PageNavigation } from "~/components/pageNavigation";
+import { useState } from "react";
+import { dateFormat } from "~/constants/dayjsFormats";
+import { DatePicker } from "@mui/x-date-pickers";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -37,8 +51,17 @@ export function meta({}: Route.MetaArgs) {
 export default function Player() {
   const dispatch = useAppDispatch();
 
-  const { currentPage, searchedPlayer, startDate, endDate } =
+  const { currentPage, searchedPlayer, startDate, endDate, isSingleDayMode } =
     useSelector(selectPlayerUI);
+
+  const [datePickerStartDate, setDatePickerStartDate] = useState(
+    dayjs.tz(startDate).startOf("day").valueOf(),
+  );
+  const [datePickerEndDate, setDatePickerEndDate] = useState(
+    dayjs.tz(endDate).endOf("day").valueOf(),
+  );
+
+  const [autoCompletePlayer, setAutoCompletePlayer] = useState(searchedPlayer);
 
   const {
     data: players,
@@ -60,36 +83,83 @@ export default function Player() {
     isFetchingNextPage: isFetchingNextPageGameResults,
     hasNextPage: hasNextPageGameResults,
     fetchNextPage,
-  } = useGetGameResultsInfiniteQuery({
-    playerName: searchedPlayer,
-    pageSize: defaultPageSize,
-  });
+  } = useGetGameResultsInfiniteQuery(
+    {
+      playerName: searchedPlayer,
+      pageSize: defaultPageSize,
+      timeStart: startDate,
+      timeEnd: endDate,
+    },
+    { skip: !searchedPlayer },
+  );
 
   // Combine loading and error states
-  const isLoadingCombined =
-    isLoadingPlayerStats || isLoadingGameResults || isFetchingGameResults;
+  const isLoadingCombined = isLoadingPlayerStats || isLoadingGameResults;
   const isErrorCombined = isErrorPlayerStats || isErrorGameResults;
 
   return (
     <>
       <SectionHeader title="Player" />
       <Stack direction="row" gap={3}>
-        {(!isLoadingPlayers || !isErrorPlayers) && players && (
-          <Autocomplete
-            disablePortal
-            options={players}
-            onChange={(_, value) => value && dispatch(setPlayerSearched(value))}
-            sx={{ width: 300 }}
-            renderInput={(params) => (
-              <TextField {...params} label="Search for players" />
-            )}
-          />
-        )}
+        <Autocomplete
+          disablePortal
+          options={players ?? []}
+          disabled={!players}
+          value={autoCompletePlayer}
+          onChange={(_, value) => value && setAutoCompletePlayer(value)}
+          loading={isLoadingPlayers}
+          sx={{ width: 300 }}
+          renderInput={(params) => (
+            <TextField {...params} label="Search for players" />
+          )}
+        />
+        <DatePicker
+          format={dateFormat}
+          disabled={!players}
+          value={dayjs.tz(datePickerStartDate)}
+          onChange={(x) =>
+            x && setDatePickerStartDate(x.startOf("day").valueOf())
+          }
+        />
+        <DatePicker
+          format={dateFormat}
+          disabled={isSingleDayMode || !players}
+          value={dayjs.tz(datePickerEndDate)}
+          onChange={(x) => x && setDatePickerEndDate(x.endOf("day").valueOf())}
+        />
+        <FormControlLabel
+          label="Single Day"
+          labelPlacement="start"
+          disabled={!players}
+          control={
+            <Switch
+              checked={isSingleDayMode}
+              onChange={(_, checked) => {
+                dispatch(setPlayerPageMode(checked));
+                if (checked) {
+                  setDatePickerEndDate(datePickerStartDate);
+                }
+              }}
+            />
+          }
+        />
+        <Button
+          variant="outlined"
+          sx={{ px: 4 }}
+          disabled={!players}
+          loading={isLoadingPlayerStats || isLoadingGameResults}
+          onClick={() => {
+            dispatch(setPlayerSearched(autoCompletePlayer));
+            dispatch(setPlayerStartDate(datePickerStartDate));
+            dispatch(setPlayerEndDate(datePickerEndDate));
+            dispatch(setPlayerCurrentPage(1));
+          }}>
+          Load
+        </Button>
       </Stack>
+
       {isLoadingCombined && <Loading />}
-      {isErrorCombined && (
-        <Error message="Error loading Player Details. Please Refresh." />
-      )}
+      {isErrorCombined && <Error message="Error loading Player Details." />}
       {!isLoadingCombined && !isErrorCombined && playerStats && gameResults && (
         <>
           <Stack gap={2} my={4}>
@@ -100,35 +170,26 @@ export default function Player() {
               sx={{ letterSpacing: 1 }}>
               {searchedPlayer}
             </Typography>
-            {/* Stats Grid */}
             <Stack direction="row" gap={4} alignItems="center">
-              {/* Matches */}
               <StatBox stat={playerStats.matches} statName="matches" />
-
-              {/* Wins */}
               <StatBox stat={playerStats.wins} statName="wins" />
-
-              {/* Losses */}
               <StatBox
                 stat={playerStats.losses}
                 statFontColor="error.main"
                 statName="losses"
               />
-
-              {/* Draws */}
               <StatBox
                 stat={playerStats.draws}
                 statFontColor="text.secondary"
                 statName="draws"
               />
-
-              {/* Win Rate Circle */}
               <CircularStat
                 variant="determinate"
                 value={calculateWinRate(playerStats.wins, playerStats.matches)}
               />
             </Stack>
           </Stack>
+
           <Stack gap={1.5}>
             {gameResults &&
               gameResults.pages[currentPage - 1]?.data.map((x) => (
