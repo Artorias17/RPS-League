@@ -1,12 +1,4 @@
-import {
-  Autocomplete,
-  Box,
-  Button,
-  IconButton,
-  Stack,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Autocomplete, Stack, TextField, Typography } from "@mui/material";
 import SectionHeader from "~/components/sectionHeader";
 import {
   useGetGamePlayersQuery,
@@ -29,8 +21,8 @@ import CircularStat from "~/components/circularStat";
 import { StatBox } from "~/components/statBox";
 import { calculateWinRate } from "~/constants/calculateWinRate";
 import dayjs from "dayjs";
-import { ArrowLeftIcon, ArrowRightIcon } from "@mui/x-date-pickers";
 import { withLeagueTitle } from "~/constants/meta";
+import { PageNavigation } from "~/components/pageNavigation";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -45,7 +37,8 @@ export function meta({}: Route.MetaArgs) {
 export default function Player() {
   const dispatch = useAppDispatch();
 
-  const { currentPage, searchedPlayer } = useSelector(selectPlayerUI);
+  const { currentPage, searchedPlayer, startDate, endDate } =
+    useSelector(selectPlayerUI);
 
   const {
     data: players,
@@ -150,42 +143,27 @@ export default function Player() {
                 />
               ))}
           </Stack>
-          <Stack
-            direction="row"
-            gap={2}
-            justifyContent="center"
-            alignItems="center"
-            mt={4}>
-            <IconButton
-              onClick={() => dispatch(setPlayerCurrentPage(currentPage - 1))}
-              disabled={currentPage === 1}>
-              <ArrowLeftIcon />
-            </IconButton>
-            <Typography>{currentPage}</Typography>
-            <IconButton
-              onClick={async () => {
-                if (currentPage < gameResults.pages.length) {
-                  dispatch(setPlayerCurrentPage(currentPage + 1));
-                }
-
-                if (
-                  currentPage === gameResults.pages.length &&
-                  hasNextPageGameResults
-                ) {
-                  await fetchNextPage();
-                  dispatch(setPlayerCurrentPage(currentPage + 1));
-                  return;
-                }
-              }}
-              disabled={
-                isFetchingNextPageGameResults ||
-                (currentPage === gameResults.pages.length &&
-                  !hasNextPageGameResults)
+          <PageNavigation
+            currentPage={currentPage}
+            dataPagesLength={gameResults.pages.length}
+            hasNextPage={hasNextPageGameResults}
+            isFetchingNextPage={isFetchingNextPageGameResults}
+            onPrev={() => dispatch(setPlayerCurrentPage(currentPage - 1))}
+            onNext={async () => {
+              if (currentPage < gameResults.pages.length) {
+                dispatch(setPlayerCurrentPage(currentPage + 1));
               }
-              loading={isFetchingNextPageGameResults}>
-              <ArrowRightIcon />
-            </IconButton>
-          </Stack>
+
+              if (
+                currentPage === gameResults.pages.length &&
+                hasNextPageGameResults
+              ) {
+                await fetchNextPage();
+                dispatch(setPlayerCurrentPage(currentPage + 1));
+                return;
+              }
+            }}
+          />
         </>
       )}
     </>

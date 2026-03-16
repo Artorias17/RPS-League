@@ -1,12 +1,4 @@
-import {
-  Box,
-  Button,
-  FormControlLabel,
-  IconButton,
-  Stack,
-  Switch,
-  Typography,
-} from "@mui/material";
+import { Button, FormControlLabel, Stack, Switch } from "@mui/material";
 import SectionHeader from "~/components/sectionHeader";
 import { LeaderboardCard } from "~/components/leaderboardCard";
 import { useGetLeaderboardInfiniteQuery } from "~/store/apiSlice";
@@ -26,7 +18,7 @@ import { useAppDispatch } from "~/store";
 import Error from "~/components/error";
 import Loading from "~/components/loading";
 import { useState } from "react";
-import { ArrowLeftIcon, ArrowRightIcon } from "@mui/x-date-pickers";
+import { PageNavigation } from "../components/pageNavigation";
 import { dateFormat } from "~/constants/dayjsFormats";
 import { withLeagueTitle } from "~/constants/meta";
 
@@ -129,42 +121,25 @@ export default function Leaderboard() {
               ))}
           </Stack>
           {data && data.pages[currentPage - 1]?.data.length > 0 && (
-            <Stack
-              direction="row"
-              justifyContent="center"
-              alignItems="center"
-              gap={2}
-              mt={4}>
-              <IconButton
-                sx={{ px: 4 }}
-                onClick={() =>
-                  dispatch(setLeaderboardCurrentPage(currentPage - 1))
+            <PageNavigation
+              currentPage={currentPage}
+              dataPagesLength={data.pages.length}
+              hasNextPage={hasNextPage}
+              isFetchingNextPage={isFetchingNextPage}
+              onPrev={() =>
+                dispatch(setLeaderboardCurrentPage(currentPage - 1))
+              }
+              onNext={async () => {
+                if (currentPage < data.pages.length) {
+                  dispatch(setLeaderboardCurrentPage(currentPage + 1));
                 }
-                disabled={currentPage === 1}>
-                <ArrowLeftIcon />
-              </IconButton>
-              <Typography>{currentPage}</Typography>
-              <IconButton
-                sx={{ px: 4 }}
-                onClick={async () => {
-                  if (currentPage < data.pages.length) {
-                    dispatch(setLeaderboardCurrentPage(currentPage + 1));
-                  }
-
-                  if (currentPage === data.pages.length && hasNextPage) {
-                    await fetchNextPage();
-                    dispatch(setLeaderboardCurrentPage(currentPage + 1));
-                    return;
-                  }
-                }}
-                disabled={
-                  isFetchingNextPage ||
-                  (currentPage === data?.pages.length && !hasNextPage)
+                if (currentPage === data.pages.length && hasNextPage) {
+                  await fetchNextPage();
+                  dispatch(setLeaderboardCurrentPage(currentPage + 1));
+                  return;
                 }
-                loading={isFetchingNextPage}>
-                <ArrowRightIcon />
-              </IconButton>
-            </Stack>
+              }}
+            />
           )}
         </>
       )}

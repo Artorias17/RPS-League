@@ -1,4 +1,4 @@
-import { Box, Button, IconButton, Stack, Typography } from "@mui/material";
+import { Button, Stack } from "@mui/material";
 import SectionHeader from "~/components/sectionHeader";
 import { useGetGameResultsInfiniteQuery } from "~/store/apiSlice";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -17,8 +17,8 @@ import { useState } from "react";
 import { MatchCard } from "~/components/matchCard";
 import type { Route } from "./+types/results";
 import { dateFormat } from "~/constants/dayjsFormats";
-import { ArrowLeftIcon, ArrowRightIcon } from "@mui/x-date-pickers";
 import { withLeagueTitle } from "~/constants/meta";
+import { PageNavigation } from "~/components/pageNavigation";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -93,40 +93,24 @@ export default function Results() {
               ))}
           </Stack>
           {data && data.pages[currentPage - 1]?.data.length > 0 && (
-            <Stack
-              direction="row"
-              justifyContent="center"
-              alignItems="center"
-              gap={2}
-              mt={4}>
-              <IconButton
-                onClick={() => dispatch(setResultsCurrentPage(currentPage - 1))}
-                disabled={currentPage === 1}
-                sx={{ px: 4 }}>
-                Previous
-              </IconButton>
-              <ArrowLeftIcon />
-              <IconButton
-                onClick={async () => {
-                  if (currentPage < data.pages.length) {
-                    dispatch(setResultsCurrentPage(currentPage + 1));
-                  }
-
-                  if (currentPage === data.pages.length && hasNextPage) {
-                    await fetchNextPage();
-                    dispatch(setResultsCurrentPage(currentPage + 1));
-                    return;
-                  }
-                }}
-                disabled={
-                  isFetchingNextPage ||
-                  (currentPage === data?.pages.length && !hasNextPage)
+            <PageNavigation
+              currentPage={currentPage}
+              dataPagesLength={data.pages.length}
+              hasNextPage={hasNextPage}
+              isFetchingNextPage={isFetchingNextPage}
+              onPrev={() => dispatch(setResultsCurrentPage(currentPage - 1))}
+              onNext={async () => {
+                if (currentPage < data.pages.length) {
+                  dispatch(setResultsCurrentPage(currentPage + 1));
                 }
-                sx={{ px: 4 }}
-                loading={isFetchingNextPage}>
-                <ArrowRightIcon />
-              </IconButton>
-            </Stack>
+
+                if (currentPage === data.pages.length && hasNextPage) {
+                  await fetchNextPage();
+                  dispatch(setResultsCurrentPage(currentPage + 1));
+                  return;
+                }
+              }}
+            />
           )}
         </>
       )}
