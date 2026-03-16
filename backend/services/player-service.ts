@@ -152,92 +152,77 @@ export async function getPlayersForLeaderboardWithFilter(
   take?: number,
 ) {
   try {
-    const gameResults = await getGameResultsWithFilter({
-      ...filter,
-      cursor: undefined,
-    });
-    const playerNames = new Set<string>(
-      gameResults.data.map((x) => [x.playerAName, x.playerBName]).flat(),
-    );
+    const createdBefore = filter.cursor
+      ? new Date(filter.cursor.createdBefore)
+      : new Date();
 
-    const leaderboardPlayers: Record<
-      string,
-      { wins: number; draws: number; losses: number }
-    > = Object.fromEntries(
-      Array.from(playerNames.values()).map((name) => [
-        name,
-        { wins: 0, draws: 0, losses: 0 },
-      ]),
-    );
+    const whereClauses: Prisma.Sql[] = [];
 
-    gameResults.data.forEach((x) => {
-      if (x.result === Result.PlayerA) {
-        leaderboardPlayers[x.playerAName].wins++;
-        leaderboardPlayers[x.playerBName].losses++;
-      }
-      if (x.result === Result.PlayerB) {
-        leaderboardPlayers[x.playerAName].losses++;
-        leaderboardPlayers[x.playerBName].wins++;
-      }
-      if (x.result === Result.Draw) {
-        leaderboardPlayers[x.playerAName].draws++;
-        leaderboardPlayers[x.playerBName].draws++;
-      }
-    });
+    whereClauses.push(Prisma.sql`"createdAt" < ${createdBefore}`);
 
-    let historicalLeaderboard = Object.entries(leaderboardPlayers).map(
-      ([name, stats]) => ({
-        name,
-        ...stats,
-      }),
-    );
+    if (filter.startDate) {
+      whereClauses.push(Prisma.sql`"time" >= ${filter.startDate}`);
+    }
+    if (filter.endDate) {
+      whereClauses.push(Prisma.sql`"time" < ${filter.endDate}`);
+    }
 
-    historicalLeaderboard.sort((a, b) => {
-      let x = b.wins - a.wins; // More wins first
-      if (x === 0) x = b.draws - a.draws; // More draws next
-      if (x === 0) x = a.losses - b.losses; // Fewer losses next
-      return x;
-    });
+    let fromRank = 1;
+    if (filter.cursor) {
+      const parsed = Number.parseInt(filter.cursor.nextId.split(":").pop() ?? "");
+      if (isNaN(parsed)) throw new Error("Wrong cursor data");
+      fromRank = parsed;
+    }
 
-    const startIndex = filter.cursor
-      ? Math.max(
-          historicalLeaderboard.findIndex(
-            (player) => player.name === filter.cursor?.nextId,
-          ),
-          0,
-        )
-      : 0;
+    const whereClauseSql = whereClauses.length
+      ? Prisma.sql`WHERE ${Prisma.join(whereClauses, " AND ")}`
+      : Prisma.empty;
 
-    const slicedLeaderboard = take
-      ? historicalLeaderboard.slice(startIndex, startIndex + take + 1)
-      : historicalLeaderboard.slice(startIndex);
+    const leaderboardPlayers = await prisma.$queryRaw<PlayerDTO[]>`
+      SELECT * FROM (
+        SELECT
+          "playerName" AS "name",
+          SUM(w) AS "wins",
+          SUM(l) AS "losses",
+          SUM(d) AS "draws",
+          SUM(w) + SUM(l) + SUM(d) AS "matches",
+          ROW_NUMBER() OVER (
+            ORDER BY SUM(w) DESC, SUM(d) DESC, SUM(l) ASC, "playerName" ASC
+          ) AS "rank"
+        FROM (
+          SELECT "playerAName" AS "playerName",
+            CASE WHEN "result" = ${Result.PlayerA} THEN 1 ELSE 0 END AS w,
+            CASE WHEN "result" = ${Result.PlayerB} THEN 1 ELSE 0 END AS l,
+            CASE WHEN "result" = ${Result.Draw}    THEN 1 ELSE 0 END AS d
+          FROM "GameResult" ${whereClauseSql}
+          UNION ALL
+          SELECT "playerBName" AS "playerName",
+            CASE WHEN "result" = ${Result.PlayerB} THEN 1 ELSE 0 END AS w,
+            CASE WHEN "result" = ${Result.PlayerA} THEN 1 ELSE 0 END AS l,
+            CASE WHEN "result" = ${Result.Draw}    THEN 1 ELSE 0 END AS d
+          FROM "GameResult" ${whereClauseSql}
+        ) stats
+        GROUP BY "playerName"
+      ) "finalStats"
+      WHERE "finalStats"."rank" >= ${fromRank}
+      ${take != null && take > 0 ? Prisma.sql`LIMIT ${take + 1}` : Prisma.empty}
+    `;
 
-    const nextCursorId =
-      take && startIndex + take + 1 < historicalLeaderboard.length
-        ? slicedLeaderboard.pop()!.name
+    const nextCursorPlayer =
+      take && take + 1 === leaderboardPlayers.length
+        ? leaderboardPlayers.pop()
         : null;
 
-    const createdBefore = filter.cursor
-      ? new Date(filter.cursor.createdBefore).getTime()
-      : new Date().getTime();
-
-    const nextCursor = nextCursorId
-      ? encodeAsCursor(nextCursorId, createdBefore)
+    const nextCursorId = nextCursorPlayer
+      ? `${nextCursorPlayer.name}:${nextCursorPlayer.rank}`
       : null;
 
-    const paginatedData: PaginatedData<PlayerDTO> = {
-      data: slicedLeaderboard.map((x, index) => ({
-        wins: x.wins,
-        draws: x.draws,
-        losses: x.losses,
-        matches: x.wins + x.losses + x.draws,
-        name: x.name,
-        rank: index + startIndex + 1,
-      })),
-      cursor: nextCursor,
-    };
+    const nextCursor = nextCursorId
+      ? encodeAsCursor(nextCursorId, createdBefore.getTime())
+      : null;
 
-    return paginatedData;
+    return { data: leaderboardPlayers, cursor: nextCursor } satisfies PaginatedData<PlayerDTO>;
+
   } catch (error) {
     console.error("[Error] Failed to get player for leaderboard:", error);
     throw error;
