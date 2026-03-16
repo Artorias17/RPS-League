@@ -1,15 +1,18 @@
 import "dotenv/config";
 import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
-import { subscribeLiveGameResults } from "./services/legacy-api-service";
 import { seedGameResultsFromHistory } from "./services/seed-game-data-service";
 import playerRouter from "./routers/player-router";
 import gameRouter from "./routers/game-router";
+import { getMetaData } from "./services/metadata-service";
 
 export const intervalIds: NodeJS.Timeout[] = [];
+export const serverStartedAt = new Date();
+export const fetchHistoryEveryMs = 10000;
+export const fetchLatestHistoryEveryMs = 3600000;
 
 const app = express();
-const PORT = process.env.BACKEND_PORT || 3000;
+const port = process.env.BACKEND_PORT || 3000;
 
 // Middleware
 app.use(cors());
@@ -20,9 +23,12 @@ app.use(express.urlencoded({ extended: true }));
 app.get("/", (req: Request, res: Response) => {
   res.json({ message: "Welcome to the RPS backend API." });
 });
-app.get("/metadata", (req: Request, res: Response) => {
-  res.json({ message: "Welcome to the RPS backend API." });
+
+app.get("/metadata", async (req: Request, res: Response) => {
+  const metadata = await getMetaData();
+  res.json(metadata);
 });
+
 app.use("/api/games", gameRouter);
 app.use("/api/players", playerRouter);
 
@@ -37,14 +43,18 @@ app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
 });
 
 // Start server
-const server = app.listen(PORT, async () => {
-  console.log(`Server is running on port ${PORT}`);
-  const seedIntervalId = await seedGameResultsFromHistory(10000);
-  const seedLatestIntervalId = await seedGameResultsFromHistory(3600000, true);
+const server = app.listen(port, async () => {
+  serverStartedAt.setTime(Date.now());
+  console.log(
+    `[Server] Server started at ${serverStartedAt} and is running on port ${port}`,
+  );
+  const seedIntervalId = await seedGameResultsFromHistory(fetchHistoryEveryMs);
+  const seedLatestIntervalId = await seedGameResultsFromHistory(
+    fetchLatestHistoryEveryMs,
+    true,
+  );
 
   intervalIds.push(seedIntervalId, seedLatestIntervalId);
-
-  subscribeLiveGameResults();
 });
 
 // Cleanup function to clear all intervals and close server

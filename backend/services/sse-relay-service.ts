@@ -1,19 +1,32 @@
 import { Response } from "express";
 import { GameResultDTO, GameResultResponse } from "../types/game-result";
 import { getGameResultState } from "./game-service";
+import { subscribeLiveGameResults } from "./legacy-api-service";
+import { EventSource } from "eventsource";
 
 const sseClients = new Set<Response>();
+let eventSource: null | EventSource;
 
 function removeSseClient(response: Response) {
   sseClients.delete(response);
+
+  if (!sseClients.size) {
+    eventSource?.close();
+    eventSource = null;
+  }
+
   if (!response.writableEnded) {
     response.end();
   }
 }
 
 export function addSseClient(response: Response) {
+  if (!sseClients.size) {
+    eventSource = subscribeLiveGameResults();
+  }
+
   sseClients.add(response);
-  response.on("close", () => sseClients.delete(response));
+  response.on("close", () => removeSseClient(response));
   response.on("error", () => removeSseClient(response));
 }
 

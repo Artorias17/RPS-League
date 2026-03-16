@@ -1,0 +1,30 @@
+import { serverStartedAt } from "..";
+import { prisma } from "../lib/prisma";
+import { Metadata } from "../types/metadata";
+
+export function getMetaData() {
+  return prisma.$transaction(async (tx) => {
+    const [timeAgg, latestFetched, totalPlayers] = await Promise.all([
+      tx.gameResult.aggregate({
+        _min: { time: true },
+        _max: { time: true },
+        _count: { gameId: true },
+      }),
+      tx.gameResult.findFirst({
+        orderBy: { createdAt: "desc" },
+        select: { createdAt: true },
+      }),
+      tx.player.count(),
+    ]);
+    return {
+      earliestTime: timeAgg._min.time,
+      latestTime: timeAgg._max.time,
+      totalGames: timeAgg._count.gameId,
+      totalPlayers,
+      latestFetchedAt: latestFetched?.createdAt.getTime() || null,
+      nextFetchAt: new Date(serverStartedAt).setHours(
+        serverStartedAt.getHours() + 1,
+      ),
+    } as Metadata;
+  });
+}
