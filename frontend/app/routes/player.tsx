@@ -78,7 +78,6 @@ export default function Player() {
   const {
     data: gameResults,
     isLoading: isLoadingGameResults,
-    isFetching: isFetchingGameResults,
     isError: isErrorGameResults,
     isFetchingNextPage: isFetchingNextPageGameResults,
     hasNextPage: hasNextPageGameResults,
@@ -157,6 +156,7 @@ export default function Player() {
           Load
         </Button>
       </Stack>
+      {isErrorPlayers && <Error message="Error loading Player List" />}
 
       {isLoadingCombined && <Loading />}
       {isErrorCombined && <Error message="Error loading Player Details." />}
