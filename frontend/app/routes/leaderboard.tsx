@@ -101,9 +101,7 @@ export default function Leaderboard() {
         </Button>
       </Stack>
       {isLoading && <Loading />}
-      {isError && (
-        <Error message="Error loading leaderboard. Please Refresh." />
-      )}
+      {isError && <Error message="Error loading leaderboard." />}
       {!isLoading && !isError && (
         <>
           <Stack gap={1.5} mt={4}>

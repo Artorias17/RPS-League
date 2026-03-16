@@ -35,9 +35,7 @@ export default function Home() {
       />
       {isLoading ||
         (!liveResult && <Loading message="Waiting for new matches... " />)}
-      {isError && (
-        <Error message="Error Streaming Game Results. Please Refresh." />
-      )}
+      {isError && <Error message="Error Streaming Game Results." />}
       {!isError && !isLoading && (
         <Stack gap={2}>
           {liveResult && (
