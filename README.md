@@ -1,3 +1,5 @@
+![Deploy on Render](https://img.shields.io/badge/Deployed%20on-Render-blue?logo=render)
+
 # 🪨✂️📄 RPS League
 
 Rock-Paper-Scissors web app for match tracking, leaderboards, and player stats. The backend consumes an external API to populate database periodically. The frontend provides a responsive interface for users to view live and historical game results, explore leaderboards and analyze player statistics.
@@ -48,16 +50,8 @@ frontend/
 
 ### Prerequisites
 
-<ul>
-  <li>
-    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" alt="Docker" width="30" height="30" style="vertical-align:text-bottom; margin-right:8px;" />
-    <span style="vertical-align:text-bottom; margin-left:4px; font-size:16px;">Docker</span>
-  </li>
-  <li>
-    <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" alt="VS Code" width="24" height="24" style="vertical-align:text-bottom; margin-right:8px;" />
-    <span style="vertical-align:text-bottom; margin-left:4px; font-size:16px;">VS Code with Dev Containers extension enabled</span>
-  </li>
-</ul>
+- Docker
+- VS Code with Dev Containers extension enabled
 
 ### 🛠️ Setup Steps
 
@@ -105,56 +99,10 @@ By default, the frontend app runs at: http://localhost:7000
 
 ## 🧑‍💻 Tech Stack
 
-<div style="margin-bottom:16px; text-align:left;">
-  <strong>Backend</strong><br>
-  <div style="display:flex; gap:24px; align-items:flex-start;margin-top:8px">
-    <div style="text-align:center;">
-      <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" alt="Node.js" width="32" /><br>Node.js
-    </div>
-    <div style="text-align:center;">
-      <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/express/express-original.svg" alt="Express" width="32" /><br>Express
-    </div>
-    <div style="text-align:center;">
-      <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/prisma/prisma-original.svg" alt="Prisma" width="32" /><br>Prisma
-    </div>
-  </div>
-</div>
-
-<div style="margin-bottom:16px; text-align:left;">
-  <strong>Frontend</strong><br>
-  <div style="display:flex; gap:24px;align-items:flex-start;margin-top:8px">
-    <div style="text-align:center;">
-      <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" alt="React" width="32" /><br>React
-    </div>
-    <div style="text-align:center;">
-      <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vitejs/vitejs-original.svg" alt="Vite" width="32" /><br>Vite
-    </div>
-    <div style="text-align:center;">
-      <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redux/redux-original.svg" alt="Redux" width="32" /><br>Redux
-    </div>
-    <div style="text-align:center;">
-      <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/materialui/materialui-original.svg" alt="MUI" width="32" /><br>MUI
-    </div>
-  </div>
-</div>
-
-<div style="margin-bottom:16px; text-align:left;">
-  <strong>Database</strong><br>
-  <div style="display:flex; gap:24px;align-items:flex-start;margin-top:8px">
-    <div style="text-align:center;">
-      <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg" alt="PostgreSQL" width="32" /><br>PostgreSQL
-    </div>
-  </div>
-</div>
-
-<div style="margin-bottom:16px; text-align:left;">
-  <strong>Container</strong><br>
-  <div style="display:flex; gap:24px;align-items:flex-start;margin-top:8px">
-    <div style="text-align:center;">
-      <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" alt="Docker" width="32" /><br>Docker
-    </div>
-  </div>
-</div>
+- **Backend**: Node.js, Express, Prisma
+- **Frontend**: React, Vite, Redux, MUI
+- **Database**: PostgreSQL
+- **Container**: Docker
 
 ---
 
