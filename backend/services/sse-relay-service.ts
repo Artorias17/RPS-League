@@ -13,6 +13,9 @@ function removeSseClient(response: Response) {
   if (!sseClients.size) {
     eventSource?.close();
     eventSource = null;
+    console.info(
+      `[SSE Relay] Closed SSE connection to the live endpoint at ${new Date().toISOString()}.`,
+    );
   }
 
   if (!response.writableEnded) {
@@ -23,6 +26,9 @@ function removeSseClient(response: Response) {
 export function addSseClient(response: Response) {
   if (!sseClients.size) {
     eventSource = subscribeLiveGameResults();
+    console.info(
+      `[SSE Relay] Started an SSE connection to the live endpoint at ${new Date().toISOString()}.`,
+    );
   }
 
   sseClients.add(response);

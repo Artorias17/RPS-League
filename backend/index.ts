@@ -46,7 +46,7 @@ app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
 const server = app.listen(port, async () => {
   serverStartedAt.setTime(Date.now());
   console.log(
-    `[Server] Server started at ${serverStartedAt} and is running on port ${port}`,
+    `[Server] Server started at ${serverStartedAt.toISOString()} and is running on port ${port}`,
   );
   const seedIntervalId = await seedGameResultsFromHistory(fetchHistoryEveryMs);
   const seedLatestIntervalId = await seedGameResultsFromHistory(
