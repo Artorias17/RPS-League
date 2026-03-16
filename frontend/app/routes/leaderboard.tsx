@@ -28,10 +28,11 @@ import Loading from "~/components/loading";
 import { useState } from "react";
 import { ArrowLeftIcon, ArrowRightIcon } from "@mui/x-date-pickers";
 import { dateFormat } from "~/constants/dayjsFormats";
+import { withLeagueTitle } from "~/constants/meta";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Leaderboard — RPS League" },
+    { title: withLeagueTitle("Leaderboard") },
     { name: "description", content: "Top players ranked by win rate" },
   ];
 }

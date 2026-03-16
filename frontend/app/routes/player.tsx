@@ -30,10 +30,11 @@ import { StatBox } from "~/components/statBox";
 import { calculateWinRate } from "~/constants/calculateWinRate";
 import dayjs from "dayjs";
 import { ArrowLeftIcon, ArrowRightIcon } from "@mui/x-date-pickers";
+import { withLeagueTitle } from "~/constants/meta";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Player — RPS League" },
+    { title: withLeagueTitle("Player") },
     {
       name: "description",
       content: "Search for a player to view their stats.",

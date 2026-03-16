@@ -18,10 +18,11 @@ import { MatchCard } from "~/components/matchCard";
 import type { Route } from "./+types/results";
 import { dateFormat } from "~/constants/dayjsFormats";
 import { ArrowLeftIcon, ArrowRightIcon } from "@mui/x-date-pickers";
+import { withLeagueTitle } from "~/constants/meta";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Results — RPS League" },
+    { title: withLeagueTitle("Results") },
     { name: "description", content: "Browse match history by date." },
   ];
 }

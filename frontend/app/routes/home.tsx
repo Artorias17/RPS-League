@@ -7,11 +7,12 @@ import type { GameResult } from "~/store/types";
 import Loading from "~/components/loading";
 import Error from "~/components/error";
 import dayjs from "dayjs";
+import { withLeagueTitle } from "~/constants/meta";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "New React Router App" },
-    { name: "description", content: "Welcome to React Router!" },
+    { title: withLeagueTitle("Latest") },
+    { name: "description", content: "Live stream RPS matches" },
   ];
 }
 
