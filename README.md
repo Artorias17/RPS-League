@@ -155,3 +155,15 @@ By default, the frontend app runs at: http://localhost:7000
     </div>
   </div>
 </div>
+
+---
+
+## 💡 Thoughts & Challenges
+
+- The `/history` endpoint of Bad API only returned paginated data. The pages were time-based with 1 hour window. New pages were generated every 1 hour away. At the same time `/live` streamed a result at random interval. To record data consistently and not to have any gaps between backend server downtimes, I decided to only commit data from history to the backend database. `/live` only relayed data to the frontend.
+
+- Data fetching always started with empty string cursor whenever the server started, it runs two instances of the same function. One set at 10s interval walk from the empty string cursor till the end until either a null cursor is found or the 1st element of the fetched data was already in the database. Since the cursor-based pagination are stable, this was a safe assumption. The second instance runs every 1 hour to only get the latest page.
+
+- One of the challenges was figuring out the validation logic to discard invalid data. The moves initially assumed to be string constants of `ROCK`, `PAPER`, `SCISSORS`, weren't the only ones as any case characters and different words were frequent. Timestamp also wasn't consistent as majority of time came in as milliseconds but there were numbers that represented seconds instead. A significant portion also came in as Date strings.
+
+- There were also game results that had the same player as both playerA and playerB. As there was no playerId provided by the backend, the player names were considered unique and used as primary key.
