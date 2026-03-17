@@ -18,7 +18,7 @@ const BASE_API_URL = import.meta.env.VITE_BASE_API_URL;
 
 export const api = createApi({
   baseQuery: fetchBaseQuery({ baseUrl: BASE_API_URL }),
-  tagTypes: ["MetaData"],
+  tagTypes: ["MetaData", "Leaderboard"],
   endpoints: (builder) => ({
     streamLiveGameResults: builder.query<GameResult[], void>({
       queryFn: () => ({ data: [] }),
@@ -89,6 +89,7 @@ export const api = createApi({
         initialPageParam: "",
         getNextPageParam: (results) => results.cursor ?? undefined,
       },
+      providesTags: (data) => [{ type: "Leaderboard" as const, id: "LIST" }],
     }),
     getMetaData: builder.query<Metadata, void>({
       query: () => ({

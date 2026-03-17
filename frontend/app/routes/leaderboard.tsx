@@ -1,9 +1,8 @@
-import { Button, FormControlLabel, Stack, Switch } from "@mui/material";
+import { Stack } from "@mui/material";
 import SectionHeader from "~/components/sectionHeader";
 import { LeaderboardCard } from "~/components/leaderboardCard";
-import { useGetLeaderboardInfiniteQuery } from "~/store/apiSlice";
+import { api, useGetLeaderboardInfiniteQuery } from "~/store/apiSlice";
 import type { Route } from "./+types/leaderboard";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import {
   selectLeaderboardUI,
   setLeaderboardCurrentPage,
@@ -13,14 +12,12 @@ import {
 } from "~/store/uiSlice";
 import { useSelector } from "react-redux";
 import { defaultPageSize } from "~/constants/pageSize";
-import dayjs from "dayjs";
 import { useAppDispatch } from "~/store";
 import Error from "~/components/error";
 import Loading from "~/components/loading";
-import { useState } from "react";
 import { PageNavigation } from "../components/pageNavigation";
-import { dateFormat } from "~/constants/dayjsFormats";
 import { withLeagueTitle } from "~/constants/meta";
+import { FilterForm } from "~/components/filter";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -34,13 +31,6 @@ export default function Leaderboard() {
 
   const { startDate, endDate, isSingleDayMode, currentPage } =
     useSelector(selectLeaderboardUI);
-
-  const [datePickerStartDate, setDatePickerStartDate] = useState(
-    dayjs.tz(startDate).startOf("day").valueOf(),
-  );
-  const [datePickerEndDate, setDatePickerEndDate] = useState(
-    dayjs.tz(endDate).endOf("day").valueOf(),
-  );
 
   const {
     data,
@@ -59,47 +49,25 @@ export default function Leaderboard() {
   return (
     <>
       <SectionHeader title="Leaderboard" />
-      <Stack direction="row" gap={3}>
-        <DatePicker
-          format={dateFormat}
-          value={dayjs.tz(datePickerStartDate)}
-          onChange={(x) =>
-            x && setDatePickerStartDate(x.startOf("day").valueOf())
-          }
-        />
-        <DatePicker
-          format={dateFormat}
-          disabled={isSingleDayMode}
-          value={dayjs.tz(datePickerEndDate)}
-          onChange={(x) => x && setDatePickerEndDate(x.endOf("day").valueOf())}
-        />
-        <FormControlLabel
-          label="Single Day"
-          labelPlacement="start"
-          control={
-            <Switch
-              checked={isSingleDayMode}
-              onChange={(_, checked) => {
-                dispatch(setLeaderboardPageMode(checked));
-                if (checked) {
-                  setDatePickerEndDate(datePickerStartDate);
-                }
-              }}
-            />
-          }
-        />
-        <Button
-          variant="outlined"
-          sx={{ px: 4 }}
-          loading={isLoading || isFetching}
-          onClick={() => {
-            dispatch(setLeaderboardStartDate(datePickerStartDate));
-            dispatch(setLeaderboardEndDate(datePickerEndDate));
-            dispatch(setLeaderboardCurrentPage(1));
-          }}>
-          Load
-        </Button>
-      </Stack>
+      <FilterForm
+        showAutocomplete={false}
+        startDate={startDate}
+        endDate={endDate}
+        showEndDate={true}
+        disableEndDate={isSingleDayMode}
+        loadLoading={isLoading || isFetching}
+        onLoadClick={({ startDate, endDate, isSingleDay }) => {
+          dispatch(setLeaderboardStartDate(startDate));
+          dispatch(setLeaderboardEndDate(endDate));
+          dispatch(setLeaderboardPageMode(isSingleDay));
+          dispatch(setLeaderboardCurrentPage(1));
+          dispatch(
+            api.util.invalidateTags([
+              { type: "Leaderboard" as const, id: "LIST" },
+            ]),
+          );
+        }}
+      />
       {isLoading && <Loading />}
       {isError && <Error message="Error loading leaderboard." />}
       {!isLoading && !isError && (
