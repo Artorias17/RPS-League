@@ -32,8 +32,8 @@ export const ui = createSlice({
   name: "ui",
   initialState: {
     leaderboard: {
-      startDate: dayjs.tz().valueOf(),
-      endDate: dayjs.tz().valueOf(),
+      startDate: dayjs.tz().startOf("day").valueOf(),
+      endDate: dayjs.tz().endOf("day").valueOf(),
       isSingleDayMode: true,
       currentPage: 1,
     },
@@ -41,12 +41,12 @@ export const ui = createSlice({
       currentPage: 1,
       searchedPlayer: "",
       isSingleDayMode: true,
-      startDate: dayjs.tz().valueOf(),
-      endDate: dayjs.tz().valueOf(),
+      startDate: dayjs.tz().startOf("day").valueOf(),
+      endDate: dayjs.tz().endOf("day").valueOf(),
     },
     results: {
       currentPage: 1,
-      startDate: dayjs.tz().valueOf(),
+      startDate: dayjs.tz().startOf("day").valueOf(),
     },
   } as UIState,
   reducers: {

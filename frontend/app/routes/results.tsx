@@ -1,7 +1,11 @@
-import { Button, Stack } from "@mui/material";
+import { Stack } from "@mui/material";
 import SectionHeader from "~/components/sectionHeader";
-import { useGetGameResultsInfiniteQuery } from "~/store/apiSlice";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import {
+  api,
+  ApiSearchParamsKeys,
+  useGetGameResultsInfiniteQuery,
+  type ApiSearchParams,
+} from "~/store/apiSlice";
 import {
   selectResultsUI,
   setResultsCurrentPage,
@@ -13,12 +17,12 @@ import dayjs from "dayjs";
 import { useAppDispatch } from "~/store";
 import Error from "~/components/error";
 import Loading from "~/components/loading";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MatchCard } from "~/components/matchCard";
 import type { Route } from "./+types/results";
-import { dateFormat } from "~/constants/dayjsFormats";
 import { withLeagueTitle } from "~/constants/meta";
 import { PageNavigation } from "~/components/pageNavigation";
+import { FilterForm } from "~/components/filter";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -32,9 +36,13 @@ export default function Results() {
 
   const { startDate, currentPage } = useSelector(selectResultsUI);
 
-  const [datePickerStartDate, setDatePickerStartDate] = useState(
-    dayjs.tz(startDate).startOf("day").valueOf(),
+  const [endDate, setEndDate] = useState(
+    dayjs.tz(startDate).endOf("day").valueOf(),
   );
+
+  useEffect(() => {
+    setEndDate(dayjs.tz(startDate).endOf("day").valueOf());
+  }, [startDate]);
 
   const {
     data,
@@ -53,25 +61,31 @@ export default function Results() {
   return (
     <>
       <SectionHeader title="Game Results" />
-      <Stack direction="row" gap={3}>
-        <DatePicker
-          format={dateFormat}
-          value={dayjs.tz(datePickerStartDate)}
-          onChange={(x) =>
-            x && setDatePickerStartDate(x.startOf("day").valueOf())
-          }
-        />
-        <Button
-          variant="outlined"
-          loading={isLoading || isFetching}
-          onClick={() => {
-            dispatch(setResultsStartDate(datePickerStartDate));
-            dispatch(setResultsCurrentPage(1));
-          }}
-          sx={{ px: 4 }}>
-          Load
-        </Button>
-      </Stack>
+      <FilterForm
+        showAutocomplete={false}
+        showEndDate={false}
+        startDate={startDate}
+        loadLoading={isLoading || isFetching}
+        onLoadClick={({ startDate: newStartDate }) => {
+          dispatch(setResultsStartDate(newStartDate));
+          dispatch(setResultsCurrentPage(1));
+          dispatch(
+            api.util.invalidateTags([
+              {
+                type: "GameResults",
+                id: JSON.stringify(
+                  {
+                    pageSize: defaultPageSize,
+                    timeStart: startDate,
+                    timeEnd: endDate,
+                  } as ApiSearchParams,
+                  ApiSearchParamsKeys,
+                ),
+              },
+            ]),
+          );
+        }}
+      />
       {(isLoading || isFetching) && <Loading />}
       {isError && <Error message="Error loading Game Results." />}
       {!isLoading && !isFetching && !isError && (

@@ -26,8 +26,8 @@ export interface FilterFormProps {
   // Dates
   startDate: number;
   showEndDate: boolean;
-  endDate: number;
-  disableEndDate: boolean;
+  endDate?: number;
+  disableEndDate?: boolean;
   // Load
   onLoadClick: (x: {
     autocompleteValue: string;
