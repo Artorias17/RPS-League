@@ -1,5 +1,6 @@
 import {
   Autocomplete,
+  Box,
   Button,
   FormControlLabel,
   FormGroup,
@@ -21,6 +22,7 @@ export interface FilterFormProps {
   autocompleteValue?: string;
   autocompleteLabel?: string;
   autocompleteDisabled?: boolean;
+  autocompleteLoading?: boolean;
   // Dates
   startDate: number;
   showEndDate: boolean;
@@ -43,6 +45,7 @@ export function FilterForm({
   autocompleteValue = "",
   autocompleteLabel = "",
   autocompleteDisabled = false,
+  autocompleteLoading = false,
   startDate,
   showEndDate = true,
   endDate,
@@ -64,72 +67,75 @@ export function FilterForm({
   const { data } = useGetMetaDataQuery();
 
   return (
-    <FormGroup>
-      <Stack direction="row" gap={3}>
-        {showAutocomplete && (
-          <Autocomplete
-            disablePortal
-            options={autocompleteOptions}
-            disabled={autocompleteDisabled}
-            value={autoCompleteValue}
-            onChange={(_, value) => setAutoCompletePlayer(value ?? "")}
-            sx={{ width: 300 }}
-            renderInput={(params) => (
-              <TextField {...params} label={autocompleteLabel} />
-            )}
+    <Box>
+      <FormGroup>
+        <Stack direction="row" gap={3} width="100%">
+          {showAutocomplete && (
+            <Autocomplete
+              disablePortal
+              options={autocompleteOptions}
+              disabled={autocompleteDisabled}
+              loading={autocompleteLoading}
+              value={autoCompleteValue}
+              onChange={(_, value) => setAutoCompletePlayer(value ?? "")}
+              sx={{ width: 300 }}
+              renderInput={(params) => (
+                <TextField {...params} label={autocompleteLabel} />
+              )}
+            />
+          )}
+          <DatePicker
+            format={dateFormat}
+            value={datePickerStartDate}
+            minDate={data && dayjs.tz(data.earliestTime)}
+            maxDate={datePickerEndDate}
+            onChange={(x) => x && setDatePickerStartDate(x.startOf("day"))}
           />
-        )}
-        <DatePicker
-          format={dateFormat}
-          value={datePickerStartDate}
-          minDate={data && dayjs.tz(data.earliestTime)}
-          maxDate={datePickerEndDate}
-          onChange={(x) => x && setDatePickerStartDate(x.startOf("day"))}
-        />
-        {showEndDate && (
-          <>
-            <DatePicker
-              format={dateFormat}
-              disabled={isSingleDayMode}
-              value={datePickerEndDate}
-              minDate={datePickerStartDate}
-              maxDate={data && dayjs.tz(data.latestTime)}
-              onChange={(x) => x && setDatePickerEndDate(x.endOf("day"))}
-            />
-            <FormControlLabel
-              label="Single Day"
-              labelPlacement="start"
-              control={
-                <Switch
-                  checked={isSingleDayMode}
-                  onChange={(_, checked) => {
-                    setIsSingleDayMode(checked);
-                    if (checked) {
-                      setDatePickerEndDate(datePickerStartDate.endOf("day"));
-                    }
-                  }}
-                />
-              }
-            />
-          </>
-        )}
-        <Button
-          variant="outlined"
-          sx={{ px: 4 }}
-          disabled={loadDisabled}
-          loading={loadLoading}
-          onClick={() => {
-            console.log("sdsd");
-            onLoadClick({
-              autocompleteValue: autoCompleteValue,
-              startDate: datePickerStartDate.valueOf(),
-              endDate: datePickerEndDate.valueOf(),
-              isSingleDay: isSingleDayMode,
-            });
-          }}>
-          Load
-        </Button>
-      </Stack>
-    </FormGroup>
+          {showEndDate && (
+            <>
+              <DatePicker
+                format={dateFormat}
+                disabled={isSingleDayMode}
+                value={datePickerEndDate}
+                minDate={datePickerStartDate}
+                maxDate={data && dayjs.tz(data.latestTime)}
+                onChange={(x) => x && setDatePickerEndDate(x.endOf("day"))}
+              />
+              <FormControlLabel
+                label="Single Day"
+                labelPlacement="start"
+                control={
+                  <Switch
+                    checked={isSingleDayMode}
+                    onChange={(_, checked) => {
+                      setIsSingleDayMode(checked);
+                      if (checked) {
+                        setDatePickerEndDate(datePickerStartDate.endOf("day"));
+                      }
+                    }}
+                  />
+                }
+              />
+            </>
+          )}
+          <Button
+            variant="outlined"
+            sx={{ px: 4 }}
+            disabled={loadDisabled}
+            loading={loadLoading}
+            onClick={() => {
+              console.log("sdsd");
+              onLoadClick({
+                autocompleteValue: autoCompleteValue,
+                startDate: datePickerStartDate.valueOf(),
+                endDate: datePickerEndDate.valueOf(),
+                isSingleDay: isSingleDayMode,
+              });
+            }}>
+            Load
+          </Button>
+        </Stack>
+      </FormGroup>
+    </Box>
   );
 }

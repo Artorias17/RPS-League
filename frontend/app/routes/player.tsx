@@ -1,17 +1,12 @@
-import {
-  Autocomplete,
-  Button,
-  FormControlLabel,
-  Stack,
-  Switch,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Stack, Typography } from "@mui/material";
 import SectionHeader from "~/components/sectionHeader";
 import {
+  api,
+  ApiSearchParamsKeys,
   useGetGamePlayersQuery,
   useGetGamePlayerStatsQuery,
   useGetGameResultsInfiniteQuery,
+  type ApiSearchParams,
 } from "~/store/apiSlice";
 import {
   selectPlayerUI,
@@ -34,9 +29,7 @@ import { calculateWinRate } from "~/constants/calculateWinRate";
 import dayjs from "dayjs";
 import { withLeagueTitle } from "~/constants/meta";
 import { PageNavigation } from "~/components/pageNavigation";
-import { useState } from "react";
-import { dateFormat } from "~/constants/dayjsFormats";
-import { DatePicker } from "@mui/x-date-pickers";
+import { FilterForm } from "~/components/filter";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -53,15 +46,6 @@ export default function Player() {
 
   const { currentPage, searchedPlayer, startDate, endDate, isSingleDayMode } =
     useSelector(selectPlayerUI);
-
-  const [datePickerStartDate, setDatePickerStartDate] = useState(
-    dayjs.tz(startDate).startOf("day").valueOf(),
-  );
-  const [datePickerEndDate, setDatePickerEndDate] = useState(
-    dayjs.tz(endDate).endOf("day").valueOf(),
-  );
-
-  const [autoCompletePlayer, setAutoCompletePlayer] = useState(searchedPlayer);
 
   const {
     data: players,
@@ -99,63 +83,48 @@ export default function Player() {
   return (
     <>
       <SectionHeader title="Player" />
-      <Stack direction="row" gap={3}>
-        <Autocomplete
-          disablePortal
-          options={players ?? []}
-          disabled={!players}
-          value={autoCompletePlayer}
-          onChange={(_, value) => value && setAutoCompletePlayer(value)}
-          loading={isLoadingPlayers}
-          sx={{ width: 300 }}
-          renderInput={(params) => (
-            <TextField {...params} label="Search for players" />
-          )}
-        />
-        <DatePicker
-          format={dateFormat}
-          disabled={!players}
-          value={dayjs.tz(datePickerStartDate)}
-          onChange={(x) =>
-            x && setDatePickerStartDate(x.startOf("day").valueOf())
-          }
-        />
-        <DatePicker
-          format={dateFormat}
-          disabled={isSingleDayMode || !players}
-          value={dayjs.tz(datePickerEndDate)}
-          onChange={(x) => x && setDatePickerEndDate(x.endOf("day").valueOf())}
-        />
-        <FormControlLabel
-          label="Single Day"
-          labelPlacement="start"
-          disabled={!players}
-          control={
-            <Switch
-              checked={isSingleDayMode}
-              onChange={(_, checked) => {
-                dispatch(setPlayerPageMode(checked));
-                if (checked) {
-                  setDatePickerEndDate(datePickerStartDate);
-                }
-              }}
-            />
-          }
-        />
-        <Button
-          variant="outlined"
-          sx={{ px: 4 }}
-          disabled={!players}
-          loading={isLoadingPlayerStats || isLoadingGameResults}
-          onClick={() => {
-            dispatch(setPlayerSearched(autoCompletePlayer));
-            dispatch(setPlayerStartDate(datePickerStartDate));
-            dispatch(setPlayerEndDate(datePickerEndDate));
-            dispatch(setPlayerCurrentPage(1));
-          }}>
-          Load
-        </Button>
-      </Stack>
+      <FilterForm
+        showAutocomplete={true}
+        autocompleteOptions={players ?? []}
+        autocompleteDisabled={!players}
+        autocompleteLoading={isLoadingPlayers}
+        autocompleteValue={searchedPlayer}
+        autocompleteLabel="Search for players"
+        startDate={startDate}
+        showEndDate={true}
+        endDate={endDate}
+        disableEndDate={isSingleDayMode}
+        loadLoading={isLoadingPlayerStats || isLoadingGameResults}
+        onLoadClick={({
+          autocompleteValue,
+          startDate: datePickerStartDate,
+          endDate: datePickerEndDate,
+          isSingleDay,
+        }) => {
+          dispatch(setPlayerSearched(autocompleteValue));
+          dispatch(setPlayerStartDate(datePickerStartDate));
+          dispatch(setPlayerEndDate(datePickerEndDate));
+          dispatch(setPlayerPageMode(isSingleDay));
+          dispatch(setPlayerCurrentPage(1));
+          dispatch(
+            api.util.invalidateTags([
+              { type: "PlayerStats", id: "LIST" },
+              {
+                type: "GameResults",
+                id: JSON.stringify(
+                  {
+                    playerName: searchedPlayer,
+                    pageSize: defaultPageSize,
+                    timeStart: startDate,
+                    timeEnd: endDate,
+                  } as ApiSearchParams,
+                  ApiSearchParamsKeys,
+                ),
+              },
+            ]),
+          );
+        }}
+      />
       {isErrorPlayers && <Error message="Error loading Player List" />}
 
       {isLoadingCombined && <Loading />}

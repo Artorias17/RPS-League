@@ -6,19 +6,33 @@ import {
   type PaginatedLeaderboard,
   type Player,
 } from "./types";
-import { pageSizes } from "~/constants/pageSize";
+import { defaultPageSize, pageSizes } from "~/constants/pageSize";
 
-type ApiSearchParams = {
+export type ApiSearchParams = {
   timeStart?: number;
   timeEnd?: number;
   pageSize: number;
+  playerName?: string;
 };
+
+export const ApiSearchParamsKeys = Object.keys({
+  timeStart: undefined,
+  timeEnd: undefined,
+  pageSize: defaultPageSize,
+  playerName: undefined,
+} as ApiSearchParams);
 
 const BASE_API_URL = import.meta.env.VITE_BASE_API_URL;
 
 export const api = createApi({
   baseQuery: fetchBaseQuery({ baseUrl: BASE_API_URL }),
-  tagTypes: ["MetaData", "Leaderboard"],
+  tagTypes: [
+    "MetaData",
+    "Leaderboard",
+    "PlayerNames",
+    "PlayerStats",
+    "GameResults",
+  ],
   endpoints: (builder) => ({
     streamLiveGameResults: builder.query<GameResult[], void>({
       queryFn: () => ({ data: [] }),
@@ -48,7 +62,7 @@ export const api = createApi({
     }),
     getGameResults: builder.infiniteQuery<
       PaginatedGameResults,
-      ApiSearchParams & { playerName?: string },
+      ApiSearchParams,
       string | null
     >({
       query: ({ queryArg, pageParam }) => ({
@@ -62,16 +76,24 @@ export const api = createApi({
         initialPageParam: "",
         getNextPageParam: (results) => results.cursor ?? undefined,
       },
+      providesTags: (result, error, arg) => [
+        {
+          type: "GameResults" as const,
+          id: JSON.stringify(arg, ApiSearchParamsKeys),
+        },
+      ],
     }),
     getGamePlayers: builder.query<string[], void>({
       query: () => ({
         url: "/players",
       }),
+      providesTags: () => [{ type: "PlayerNames" as const, id: "LIST" }],
     }),
     getGamePlayerStats: builder.query<Player, string>({
       query: (name: string) => ({
         url: `/players/${name}/stats`,
       }),
+      providesTags: () => [{ type: "PlayerStats", id: "LIST" }],
     }),
     getLeaderboard: builder.infiniteQuery<
       PaginatedLeaderboard,
@@ -109,6 +131,7 @@ export const api = createApi({
           dispatch(
             api.util.invalidateTags([
               { type: "MetaData" as const, id: data.nextFetchAt },
+              { type: "PlayerNames" as const, id: "LIST" },
             ]),
           );
         }, data.nextFetchAt - Date.now());
