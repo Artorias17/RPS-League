@@ -1,8 +1,8 @@
 export type Metadata = {
-  earliestTime: Date | null;
-  latestTime: Date | null;
+  earliestTime: number;
+  latestTime: number;
   totalGames: number;
   totalPlayers: number;
-  latestFetchedAt: number | null;
+  latestFetchedAt: number;
   nextFetchAt: number;
 };

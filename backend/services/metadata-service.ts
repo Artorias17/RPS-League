@@ -1,4 +1,4 @@
-import { serverStartedAt } from "..";
+import { fetchLatestHistoryEveryMs, serverStartedAt } from "..";
 import { prisma } from "../lib/prisma";
 import { Metadata } from "../types/metadata";
 
@@ -17,14 +17,14 @@ export function getMetaData() {
       tx.player.count(),
     ]);
     return {
-      earliestTime: timeAgg._min.time,
-      latestTime: timeAgg._max.time,
+      earliestTime: timeAgg._min.time?.getTime(),
+      latestTime: timeAgg._max.time?.getTime(),
       totalGames: timeAgg._count.gameId,
       totalPlayers,
       latestFetchedAt: latestFetched?.createdAt.getTime() || null,
-      nextFetchAt: new Date(serverStartedAt).setHours(
-        serverStartedAt.getHours() + 1,
-      ),
+      nextFetchAt: new Date(
+        serverStartedAt.getTime() + fetchLatestHistoryEveryMs,
+      ).getTime(),
     } as Metadata;
   });
 }
