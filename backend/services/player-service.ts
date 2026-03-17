@@ -169,7 +169,9 @@ export async function getPlayersForLeaderboardWithFilter(
 
     let fromRank = 1;
     if (filter.cursor) {
-      const parsed = Number.parseInt(filter.cursor.nextId.split(":").pop() ?? "");
+      const parsed = Number.parseInt(
+        filter.cursor.nextId.split(":").pop() ?? "",
+      );
       if (isNaN(parsed)) throw new Error("Wrong cursor data");
       fromRank = parsed;
     }
@@ -208,6 +210,14 @@ export async function getPlayersForLeaderboardWithFilter(
       ${take != null && take > 0 ? Prisma.sql`LIMIT ${take + 1}` : Prisma.empty}
     `;
 
+    leaderboardPlayers.forEach((x) => {
+      x.wins = Number(x.wins);
+      x.losses = Number(x.losses);
+      x.draws = Number(x.draws);
+      x.rank = Number(x.rank);
+      x.matches = Number(x.matches);
+    });
+
     const nextCursorPlayer =
       take && take + 1 === leaderboardPlayers.length
         ? leaderboardPlayers.pop()
@@ -221,8 +231,10 @@ export async function getPlayersForLeaderboardWithFilter(
       ? encodeAsCursor(nextCursorId, createdBefore.getTime())
       : null;
 
-    return { data: leaderboardPlayers, cursor: nextCursor } satisfies PaginatedData<PlayerDTO>;
-
+    return {
+      data: leaderboardPlayers,
+      cursor: nextCursor,
+    } satisfies PaginatedData<PlayerDTO>;
   } catch (error) {
     console.error("[Error] Failed to get player for leaderboard:", error);
     throw error;

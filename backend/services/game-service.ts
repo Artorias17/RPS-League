@@ -103,14 +103,17 @@ export async function getGameResultsWithFilter(
     }
 
     if (filter.cursor) {
-      where.createdAt = {
-        ...(where.createdAt ?? {}),
-        lt: filter.cursor.createdBefore,
-      };
       cursor = {
         gameId: filter.cursor.nextId,
       };
     }
+
+    const createdBefore = filter.cursor?.createdBefore ?? new Date();
+
+    where.createdAt = {
+      ...(where.createdAt ?? {}),
+      lt: createdBefore,
+    };
 
     if (filter.player) {
       where.OR = [
@@ -130,7 +133,6 @@ export async function getGameResultsWithFilter(
 
     let nextPageCursor: string | null = null;
     if (take) {
-      const createdBefore = filter.cursor?.createdBefore || new Date();
       if (result.length === take + 1) {
         nextPageCursor = encodeAsCursor(
           result.pop()!.gameId,
@@ -138,6 +140,7 @@ export async function getGameResultsWithFilter(
         );
       }
     }
+
     return {
       data: result,
       cursor: nextPageCursor,
