@@ -12,7 +12,7 @@ export const fetchHistoryEveryMs = 10000;
 export const fetchLatestHistoryEveryMs = 3600000;
 
 const app = express();
-const port = process.env.BACKEND_PORT || 3000;
+const port = process.env.PORT || 3000;
 
 // Middleware
 app.use(cors());
