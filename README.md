@@ -55,7 +55,9 @@ frontend/
 
 ### 🛠️ Setup Steps
 
-1. Copy and save `.env.example` as `.env` in both the `backend` and `frontend` folders. Edit the files as needed.
+1. Copy and save `.env.example` as `.env` in the `.devcontainer`, `backend` and `frontend` folders. Edit the files as needed:
+   - The `POSTGRES_*` values in `.devcontainer/.env` must match the user, password and database in `DATABASE_URL` in `backend/.env`.
+   - `API_PAT` must be the same in `backend/.env` and `frontend/.env`. Generate one with `openssl rand -hex 32`.
 2. Open VS Code and reopen with devcontainer.
 3. From the project root, open a terminal and run the following commands:
 

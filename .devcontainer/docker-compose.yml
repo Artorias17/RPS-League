@@ -15,7 +15,7 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql
     env_file:
-      - ../backend/.env
+      - .env
     environment:
       - PGTZ=UTC
       - TZ=UTC
