@@ -5,4 +5,5 @@ export default [
   route("results", "routes/results.tsx"),
   route("player", "routes/player.tsx"),
   route("leaderboard", "routes/leaderboard.tsx"),
+  route("api/*", "routes/apiProxy.ts"),
 ] satisfies RouteConfig;

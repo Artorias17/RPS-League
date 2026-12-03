@@ -22,7 +22,8 @@ export const ApiSearchParamsKeys = Object.keys({
   playerName: undefined,
 } as ApiSearchParams);
 
-const BASE_API_URL = import.meta.env.VITE_BASE_API_URL;
+// Same-origin proxy route
+const BASE_API_URL = "/api";
 
 export const api = createApi({
   baseQuery: fetchBaseQuery({ baseUrl: BASE_API_URL }),
