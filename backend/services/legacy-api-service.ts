@@ -5,7 +5,7 @@ import { broadcastGameResult } from "./sse-relay-service";
 import { sanitizeGameResults } from "../utils/game-result-sanitizer";
 
 const headers: HeadersInit = {
-  Authorization: `Bearer ${process.env.PAT ?? ""}`,
+  Authorization: `Bearer ${process.env.LEGACY_API_PAT ?? ""}`,
 };
 
 export async function getGameResultsFromHistory(cursor: string = "") {

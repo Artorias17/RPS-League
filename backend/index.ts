@@ -5,6 +5,7 @@ import { seedGameResultsFromHistory } from "./services/seed-game-data-service";
 import playerRouter from "./routers/player-router";
 import gameRouter from "./routers/game-router";
 import { getMetaData } from "./services/metadata-service";
+import { requireApiPat } from "./utils/api-pat-middleware";
 
 export const intervalIds: NodeJS.Timeout[] = [];
 export const serverStartedAt = new Date();
@@ -14,10 +15,22 @@ export const fetchLatestHistoryEveryMs = 3600000;
 const app = express();
 const port = process.env.PORT || 3000;
 
+const allowedOrigins = (process.env.CORS_ALLOWED_ORIGINS ?? "")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+if (!allowedOrigins.length) {
+  console.warn(
+    "[Server] CORS_ALLOWED_ORIGINS is not set; allowing requests from any origin",
+  );
+}
+
 // Middleware
-app.use(cors());
+app.use(cors({ origin: allowedOrigins.length > 0 ? allowedOrigins : "*" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use("/api", requireApiPat);
 
 // Routes
 app.get("/", (req: Request, res: Response) => {
