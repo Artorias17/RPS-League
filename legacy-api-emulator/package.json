@@ -1,0 +1,27 @@
+{
+  "name": "rps-legacy-api-emulator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch index.ts",
+    "build": "tsup-node",
+    "start": "node build/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "author": "Abhishek Roy",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.3.0",
+    "nanoid": "^6.0.2",
+    "pure-rand": "^8.4.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^25.9.12",
+    "tsup": "^8.5.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}
