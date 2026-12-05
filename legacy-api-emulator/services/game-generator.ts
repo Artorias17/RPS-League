@@ -4,7 +4,7 @@ import { customRandom, urlAlphabet } from "nanoid";
 import { GameResult } from "../types/game-result";
 import { HOUR_MS, INVALID_MOVES, PLAYERS, VALID_MOVES } from "../constants";
 
-const SEED = Number(process.env.SEED) ?? 42;
+const SEED = Number(process.env.SEED) || 42;
 const GAMES_PER_HOUR = Number(process.env.GAMES_PER_HOUR) || 300;
 
 const GAME_INTERVAL_MS = HOUR_MS / GAMES_PER_HOUR;
