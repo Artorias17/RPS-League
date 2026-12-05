@@ -31,7 +31,9 @@ export function getMetaData() {
     const totalGames = ((wins ?? 0) + (losses ?? 0) + (draws ?? 0)) / 2;
 
     return {
-      earliestTime: earliestTimes.length ? Math.min(...earliestTimes) : null,
+      earliestTime: earliestTimes.length
+        ? Math.min(...earliestTimes)
+        : undefined,
       latestTime: timeAgg._max.time?.getTime(),
       totalGames,
       totalPlayers,
