@@ -7,7 +7,7 @@ import {
 } from "../services/player-service";
 import { MAX_PAGE_SIZE } from "../constants";
 import { PlayerLeaderboardFilter } from "../types/filter";
-import { decodeCursor } from "../utils/cursor";
+import { decodeCursor, isValidCursor } from "../utils/cursor";
 import { validateQueryParams } from "../utils/route-validation";
 import { ValidationRules } from "../types/validation-rules";
 
@@ -65,17 +65,12 @@ playerRouter.get("/leaderboard", async (req: Request, res: Response) => {
     cursor: cursor === "null" ? null : (cursor ?? ""),
   };
 
-  const rules: ValidationRules<
-    Omit<PlayerLeaderboardFilter, "StartDate" | "EndDate"> & {
-      pageSize: number;
-      start: number | undefined;
-      end: number | undefined;
-    }
-  > = {
+  const rules: ValidationRules<typeof params> = {
     start: (v) => v === undefined || (!isNaN(v) && v >= 0),
     end: (v) => v === undefined || (!isNaN(v) && v >= 0),
     pageSize: (v) => !isNaN(v) && v > 0 && v <= MAX_PAGE_SIZE,
-    cursor: (v) => v !== null,
+    // "" means first page
+    cursor: (v) => v !== null && (v === "" || isValidCursor(v)),
   };
 
   const validated = validateQueryParams(params, rules, (msg) =>
