@@ -133,7 +133,9 @@ export async function getPlayerStatsByName(name: string) {
   try {
     const results: (Player & { rank: number })[] = await prisma.$queryRaw`
     SELECT * FROM (
-    SELECT *, ROW_NUMBER() OVER (ORDER BY wins DESC) AS rank
+    SELECT *, ROW_NUMBER() OVER (
+      ORDER BY wins DESC, draws DESC, losses ASC, name ASC
+    ) AS rank
     FROM "Player" ) ranked
     WHERE name = ${name}`;
 
