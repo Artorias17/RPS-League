@@ -125,19 +125,22 @@ export const api = createApi({
       },
       // Runs after every fetch, so each refresh schedules the next
       onQueryStarted: async (arg, { queryFulfilled, dispatch }) => {
-        const { data } = await queryFulfilled;
-        setTimeout(
-          () => {
-            dispatch(
-              api.util.invalidateTags([
-                { type: "MetaData" as const, id: data.nextFetchAt },
-                { type: "PlayerNames" as const, id: "LIST" },
-              ]),
-            );
-          },
-          // Add delay of a minute
-          data.nextFetchAt - Date.now() + 60000,
-        );
+        // A failed fetch retries in a minute, so the refresh cycle never stops
+        let delay = 60000;
+        try {
+          const { data } = await queryFulfilled;
+          // A minute after the backend's next fetch
+          delay += data.nextFetchAt - Date.now();
+        } catch {}
+
+        setTimeout(() => {
+          dispatch(
+            api.util.invalidateTags([
+              "MetaData",
+              { type: "PlayerNames" as const, id: "LIST" },
+            ]),
+          );
+        }, delay);
       },
     }),
   }),
