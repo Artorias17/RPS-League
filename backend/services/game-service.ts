@@ -99,7 +99,7 @@ export async function getGameResultsWithFilter(
     }
 
     if (filter.endDate) {
-      where.time = { ...(where.time ?? {}), lt: filter.endDate };
+      where.time = { ...(where.time ?? {}), lte: filter.endDate };
     }
 
     if (filter.cursor) {

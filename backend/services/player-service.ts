@@ -11,7 +11,7 @@ import { PaginatedData } from "../types/paginated-data";
 import { PlayerDTO } from "../types/player";
 import { PrismaClientTx } from "../types/prisma-client";
 import { encodeAsCursor } from "../utils/cursor";
-import { getGameResultsWithFilter } from "./game-service";
+import { toUtcDay } from "../utils";
 
 export async function upsertPlayersFromGameResults(
   results: GameResult[],
@@ -164,7 +164,7 @@ export async function getPlayersForLeaderboardWithFilter(
       whereClauses.push(Prisma.sql`"time" >= ${filter.startDate}`);
     }
     if (filter.endDate) {
-      whereClauses.push(Prisma.sql`"time" < ${filter.endDate}`);
+      whereClauses.push(Prisma.sql`"time" <= ${filter.endDate}`);
     }
 
     let fromRank = 1;
@@ -178,6 +178,19 @@ export async function getPlayersForLeaderboardWithFilter(
 
     const whereClauseSql = whereClauses.length
       ? Prisma.sql`WHERE ${Prisma.join(whereClauses, " AND ")}`
+      : Prisma.empty;
+
+    const dailyClauses: Prisma.Sql[] = [];
+    if (filter.startDate) {
+      dailyClauses.push(
+        Prisma.sql`"day" >= ${toUtcDay(filter.startDate)}::date`,
+      );
+    }
+    if (filter.endDate) {
+      dailyClauses.push(Prisma.sql`"day" <= ${toUtcDay(filter.endDate)}::date`);
+    }
+    const dailyWhereSql = dailyClauses.length
+      ? Prisma.sql`WHERE ${Prisma.join(dailyClauses, " AND ")}`
       : Prisma.empty;
 
     const leaderboardPlayers = await prisma.$queryRaw<PlayerDTO[]>`
@@ -203,6 +216,9 @@ export async function getPlayersForLeaderboardWithFilter(
             CASE WHEN "result" = ${Result.PlayerA} THEN 1 ELSE 0 END AS l,
             CASE WHEN "result" = ${Result.Draw}    THEN 1 ELSE 0 END AS d
           FROM "GameResult" ${whereClauseSql}
+          UNION ALL
+          SELECT "playerName", wins AS w, losses AS l, draws AS d
+          FROM "PlayerDailyStats" ${dailyWhereSql}
         ) stats
         GROUP BY "playerName"
       ) "finalStats"

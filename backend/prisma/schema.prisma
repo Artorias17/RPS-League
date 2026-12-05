@@ -27,17 +27,37 @@ model GameResult {
   playerBName String
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  // Retention cleanup and date-filtered queries both select by time
+  @@index([time])
 }
 
 model Player {
-  name           String       @id @unique
+  name           String             @id @unique
   wins           Int
   losses         Int
   draws          Int
-  gamesAsPlayerA GameResult[] @relation("PlayerAGames")
-  gamesAsPlayerB GameResult[] @relation("PlayerBGames")
-  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
+  gamesAsPlayerA GameResult[]       @relation("PlayerAGames")
+  gamesAsPlayerB GameResult[]       @relation("PlayerBGames")
+  dailyStats     PlayerDailyStats[]
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime           @updatedAt @db.Timestamptz(3)
+}
+
+// Per-player totals for each UTC day whose games were deleted by the
+// retention cleanup. Holds only deleted games.
+model PlayerDailyStats {
+  player     Player   @relation(fields: [playerName], references: [name])
+  playerName String
+  day        DateTime @db.Date
+  wins       Int
+  losses     Int
+  draws      Int
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@id([playerName, day])
+  @@index([day])
 }
 
 model DataCoverage {

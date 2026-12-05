@@ -123,21 +123,21 @@ export const api = createApi({
           ? [{ type: "MetaData" as const, id: data.nextFetchAt }]
           : [{ type: "MetaData" as const }];
       },
-      onCacheEntryAdded: async (
-        arg,
-        { cacheDataLoaded, cacheEntryRemoved, dispatch },
-      ) => {
-        const { data } = await cacheDataLoaded;
-        const timeoutId = setTimeout(() => {
-          dispatch(
-            api.util.invalidateTags([
-              { type: "MetaData" as const, id: data.nextFetchAt },
-              { type: "PlayerNames" as const, id: "LIST" },
-            ]),
-          );
-        }, data.nextFetchAt - Date.now());
-        await cacheEntryRemoved;
-        clearTimeout(timeoutId);
+      // Runs after every fetch, so each refresh schedules the next
+      onQueryStarted: async (arg, { queryFulfilled, dispatch }) => {
+        const { data } = await queryFulfilled;
+        setTimeout(
+          () => {
+            dispatch(
+              api.util.invalidateTags([
+                { type: "MetaData" as const, id: data.nextFetchAt },
+                { type: "PlayerNames" as const, id: "LIST" },
+              ]),
+            );
+          },
+          // Add delay of a minute
+          data.nextFetchAt - Date.now() + 60000,
+        );
       },
     }),
   }),

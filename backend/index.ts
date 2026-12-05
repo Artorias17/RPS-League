@@ -6,6 +6,7 @@ import playerRouter from "./routers/player-router";
 import gameRouter from "./routers/game-router";
 import { getMetaData } from "./services/metadata-service";
 import { requireApiPat } from "./utils/api-pat-middleware";
+import { startRetentionCleanup } from "./services/retention-service";
 
 export const intervalIds: NodeJS.Timeout[] = [];
 export const serverStartedAt = new Date();
@@ -67,7 +68,11 @@ const server = app.listen(port, async () => {
     true,
   );
 
-  intervalIds.push(seedIntervalId, seedLatestIntervalId);
+  intervalIds.push(
+    seedIntervalId,
+    seedLatestIntervalId,
+    startRetentionCleanup(),
+  );
 });
 
 // Cleanup function to clear all intervals and close server

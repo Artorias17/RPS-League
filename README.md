@@ -14,6 +14,7 @@ Made for the Reaktor Summer Internship 2026 Assignment
 - Player statistics, leaderboards and past game result
 - Filtering and cursor-based pagination
 - Periodic syncing with external API
+- Data retention: games older than `RETENTION_DAYS` are summarised per player per day and deleted, so stats and leaderboards stay complete while storage stays bounded
 - Responsive UI made with React, MUI & Redux
 - REST API made with Node.js, Express and Prisma with PostgreSQL for the database.
 

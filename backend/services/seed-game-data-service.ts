@@ -14,6 +14,7 @@ import {
   moveToNextDataWindow,
   skipToEarliestAvailable,
 } from "../utils/seed-state-helper";
+import { getRetentionCutoff } from "../utils/retention";
 
 export async function seedGameResultsFromHistory(
   interval: number,
@@ -26,6 +27,17 @@ export async function seedGameResultsFromHistory(
     try {
       if (seedState.cursor === null) {
         console.info("[Seed Data] Historical seeding complete.");
+        clearInterval(seedIntervalId);
+        return;
+      }
+
+      if (
+        !onlyLatest &&
+        seedState.startTimeForCursor.getTime() < getRetentionCutoff().getTime()
+      ) {
+        console.info(
+          "[Seed Data] Reached the retention cutoff. Historical seeding complete.",
+        );
         clearInterval(seedIntervalId);
         return;
       }
