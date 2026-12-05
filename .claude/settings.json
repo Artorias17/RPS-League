@@ -1,0 +1,10 @@
+{
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "haiku"
+  },
+  "model": "sonnet",
+  "advisorModel": "opus",
+  "enabledPlugins": {
+    "ponytail@ponytail": true
+  }
+}
