@@ -23,7 +23,12 @@ export async function seedGameResultsFromHistory(
   let dataCoverage = await getEarliestDataCoverage();
   const seedState = createInitialSeedState(dataCoverage);
 
+  let isRunning = false;
+
   const seedIntervalId = setInterval(async function () {
+    if (isRunning) return;
+    isRunning = true;
+
     try {
       if (seedState.cursor === null) {
         console.info("[Seed Data] Historical seeding complete.");
@@ -106,6 +111,8 @@ export async function seedGameResultsFromHistory(
       }
     } catch (error) {
       console.error("[ERROR] Failed to seed historical data:", error);
+    } finally {
+      isRunning = false;
     }
   }, interval);
 
