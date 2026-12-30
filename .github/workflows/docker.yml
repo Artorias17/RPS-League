@@ -25,6 +25,9 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       # pinned to master as of 2026-12-30, reviewed
       - uses: iloveitaly/github-action-railpack@f4c3d22446c5bda92261727f3dbb352eadeab7a3
+        env:
+          # skips the install script's unauthenticated GitHub API lookup, which gets rate-limited (403)
+          RAILPACK_VERSION: 0.46.2
         with:
           context: ${{ matrix.dir }}
           push: ${{ github.event_name == 'push' }}
