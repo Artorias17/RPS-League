@@ -1,168 +1,144 @@
 import { createTheme } from "@mui/material/styles";
+import type {} from "@mui/x-date-pickers/themeAugmentation";
+import { Move } from "./moves";
 
-const COLORS = {
-  green: "#39e07b",
-  blue: "#5ba4e5",
-  pink: "#e05b8a",
-  yellow: "#f5c842",
-  darkBg: "#080a10",
-  paperBg: "#12151e",
-  cardBg: "#0c0e15",
-  border: "#1e2535",
-  borderHover: "#2b3550",
-  textPrimary: "#ccd4e3",
-  textSecondary: "#778",
-  textMuted: "#445",
-  textDark: "#446",
-  draw: "#555",
+export const colors = {
+  ink: "#231942",
+  page: "#f1edff",
+  violet: "#5b3fd6",
+  violetDeep: "#4a30bd",
+  lilac: "#bbadf0",
+  gold: "#ffd02e",
+  live: "#e0245e",
+  white: "#ffffff",
+};
+
+export const moveColors = {
+  [Move.ROCK]: { full: "#ff9142", pale: "#ffdfc8" },
+  [Move.PAPER]: { full: "#4db5ff", pale: "#cde9ff" },
+  [Move.SCISSORS]: { full: "#ff7aa8", pale: "#ffd6e4" },
+};
+
+export const displayFont = "'Bagel Fat One', sans-serif";
+const bodyFont = "'Figtree Variable', sans-serif";
+
+const focusRing = {
+  outline: `4px solid ${colors.violet}`,
+  outlineOffset: 3,
+};
+
+const field = {
+  background: colors.white,
+  color: colors.ink,
+  borderRadius: 16,
+  minHeight: 52,
+  fontWeight: 700,
+  fontSize: 17,
+  "& fieldset": { border: 0 },
+  "&.Mui-focused": focusRing,
+};
+
+const display = {
+  fontFamily: displayFont,
+  fontWeight: 400,
+  lineHeight: 1.05,
 };
 
 const theme = createTheme({
   palette: {
-    mode: "dark",
-    primary: { main: COLORS.green },
-    secondary: { main: COLORS.blue },
-    error: { main: COLORS.pink },
-    warning: { main: COLORS.yellow },
-    background: {
-      default: COLORS.darkBg,
-      paper: COLORS.paperBg,
-    },
-    text: {
-      primary: COLORS.textPrimary,
-      secondary: COLORS.textSecondary,
-    },
-    divider: COLORS.border,
-  },
-  shape: {
-    borderRadius: 12,
+    mode: "light",
+    primary: { main: colors.ink },
+    secondary: { main: colors.violet },
+    error: { main: colors.live },
+    background: { default: colors.page, paper: colors.white },
+    text: { primary: colors.ink, secondary: colors.ink },
+    divider: colors.page,
   },
   typography: {
-    fontFamily: "'IBM Plex Mono', 'Courier New', monospace",
-    h1: {
-      fontFamily: "'Bebas Neue', sans-serif",
-      letterSpacing: "0.08em",
-      lineHeight: 1,
-      color: COLORS.textPrimary,
-    },
-    h2: {
-      fontWeight: 800,
-      letterSpacing: "-0.02em",
-      color: COLORS.textPrimary,
-    },
-    h3: {
-      fontWeight: 700,
-      fontSize: 18,
-      color: COLORS.textSecondary,
-      letterSpacing: "0.15em",
-      textTransform: "uppercase",
-    },
-    button: {
-      letterSpacing: "0.05em",
-      textTransform: "none",
-      fontWeight: 800,
-      color: COLORS.textPrimary,
-    },
-    subtitle1: {
-      fontSize: 13,
-      color: COLORS.textDark,
-    },
-    body1: {
-      fontSize: 14,
-      color: COLORS.textPrimary,
-    },
-    body2: {
-      fontSize: 12,
-      color: COLORS.textSecondary,
-    },
+    fontFamily: bodyFont,
+    h1: { ...display, fontSize: "clamp(40px, 7vw, 84px)" },
+    h2: { ...display, fontSize: 34 },
+    button: { textTransform: "none", fontWeight: 800, fontSize: 17 },
+    body1: { fontSize: 16, fontWeight: 500 },
   },
   components: {
     MuiCssBaseline: {
       styleOverrides: {
-        "*": { boxSizing: "border-box" },
-        body: {
-          margin: 0,
-          backgroundColor: COLORS.darkBg,
-          color: COLORS.textPrimary,
-          fontFamily: "'IBM Plex Mono', 'Courier New', monospace",
-          backgroundImage:
-            "radial-gradient(circle at 10% 0%, rgba(57, 224, 123, 0.08) 0%, rgba(8, 10, 16, 0) 32%), radial-gradient(circle at 90% 10%, rgba(91, 164, 229, 0.08) 0%, rgba(8, 10, 16, 0) 35%)",
+        "a:focus-visible, button:focus-visible": focusRing,
+        "@keyframes livedot": {
+          "0%": { boxShadow: "0 0 0 0 rgba(224,36,94,.6)" },
+          "80%, 100%": { boxShadow: "0 0 0 10px rgba(224,36,94,0)" },
         },
-        "::-webkit-scrollbar": {
-          width: 6,
-          backgroundColor: COLORS.cardBg,
+        "@keyframes bob": {
+          "0%, 100%": { transform: "none" },
+          "45%": { transform: "translateY(-22%) rotate(-7deg)" },
         },
-        "::-webkit-scrollbar-thumb": {
-          backgroundColor: COLORS.border,
-          borderRadius: 3,
+        "@keyframes hop": {
+          "0%, 60%, 100%": { transform: "none" },
+          "70%": { transform: "scale(1.08,.88)" },
+          "82%": { transform: "translateY(-22%) rotate(6deg)" },
+          "92%": { transform: "scale(1.06,.92)" },
         },
-        "select:focus, input:focus": {
-          outline: `1px solid ${COLORS.green}55 !important`,
+        "@keyframes pop": {
+          from: { transform: "scale(.6) rotate(-3deg)" },
         },
-      },
-    },
-    MuiPaper: {
-      styleOverrides: {
-        root: {
-          border: `1px solid ${COLORS.border}`,
-          background: COLORS.paperBg,
-          borderRadius: 12,
-        },
-      },
-    },
-    MuiOutlinedInput: {
-      styleOverrides: {
-        root: {
-          background: COLORS.paperBg,
-          borderRadius: 8,
-          fontFamily: "inherit",
-          color: COLORS.textPrimary,
-          "& .MuiOutlinedInput-notchedOutline": {
-            borderColor: COLORS.border,
-          },
-          "&:hover .MuiOutlinedInput-notchedOutline": {
-            borderColor: COLORS.borderHover,
-          },
-          "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-            borderColor: COLORS.green,
+        "@keyframes shove": { from: { flexGrow: 1.3 } },
+        "@keyframes grow": { from: { width: 0 } },
+        "@keyframes rise": { from: { transform: "translateY(90%)" } },
+        "@media (prefers-reduced-motion: reduce)": {
+          "*": {
+            animation: "none !important",
+            transition: "none !important",
           },
         },
       },
     },
     MuiButton: {
+      defaultProps: { variant: "contained", disableElevation: true },
       styleOverrides: {
         root: {
-          borderRadius: 8,
-          fontWeight: 800,
-          fontFamily: "inherit",
-          color: COLORS.textPrimary,
-          background: COLORS.cardBg,
-          border: `1px solid ${COLORS.border}`,
-          textTransform: "none",
-          letterSpacing: "0.05em",
-          transition: "background 0.2s, color 0.2s",
-          "&:hover": {
-            background: COLORS.paperBg,
-            color: COLORS.green,
-            borderColor: COLORS.green,
+          borderRadius: 999,
+          minHeight: 52,
+          paddingInline: 24,
+          "&.Mui-disabled": {
+            background: colors.ink,
+            color: colors.white,
+            opacity: 0.4,
           },
         },
       },
     },
-    MuiCard: {
+    MuiInputLabel: {
       styleOverrides: {
+        // The label sits above its field instead of floating inside it
         root: {
-          background: COLORS.cardBg,
-          borderRadius: 12,
-          border: `1px solid ${COLORS.border}`,
+          position: "static",
+          transform: "none",
+          maxWidth: "none",
+          marginBottom: 6,
+          fontSize: 15,
+          fontWeight: 700,
+          color: colors.ink,
+          "&.Mui-focused, &.Mui-disabled": { color: colors.ink },
         },
       },
     },
-    MuiDivider: {
+    MuiOutlinedInput: { styleOverrides: { root: field } },
+    MuiPickersOutlinedInput: {
+      styleOverrides: { root: field },
+    },
+    MuiTableCell: {
       styleOverrides: {
         root: {
-          borderColor: COLORS.border,
+          padding: "14px 12px",
+          borderBottom: `3px solid ${colors.page}`,
+          fontSize: 18,
+          fontWeight: 700,
+          fontVariantNumeric: "tabular-nums",
+          "&:first-child": { paddingLeft: 22 },
+          "&:last-child": { paddingRight: 22 },
         },
+        head: { fontSize: 15 },
       },
     },
   },

@@ -1,43 +1,56 @@
-import { Stack, IconButton, Typography } from "@mui/material";
-import { ArrowLeftIcon, ArrowRightIcon } from "@mui/x-date-pickers";
+import { Button, Stack, Typography } from "@mui/material";
 
 interface PageNavigationProps {
   currentPage: number;
-  dataPagesLength: number;
+  /** How many pages have been fetched so far */
+  loadedPages: number;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
-  onPrev: () => void;
-  onNext: () => void | Promise<void>;
+  fetchNextPage: () => Promise<unknown>;
+  onPageChange: (page: number) => void;
 }
 
 export function PageNavigation({
   currentPage,
-  dataPagesLength,
+  loadedPages,
   hasNextPage,
   isFetchingNextPage,
-  onPrev,
-  onNext,
+  fetchNextPage,
+  onPageChange,
 }: PageNavigationProps) {
+  const next = async () => {
+    if (currentPage === loadedPages) await fetchNextPage();
+    onPageChange(currentPage + 1);
+  };
+
   return (
     <Stack
       direction="row"
-      justifyContent="center"
-      alignItems="center"
-      gap={2}
-      mt={4}>
-      <IconButton onClick={onPrev} disabled={currentPage === 1}>
-        <ArrowLeftIcon />
-      </IconButton>
-      <Typography>{currentPage}</Typography>
-      <IconButton
-        onClick={onNext}
+      sx={{
+        justifyContent: "center",
+        alignItems: "center",
+        gap: "18px",
+        mt: "28px",
+      }}
+    >
+      <Button
+        onClick={() => onPageChange(currentPage - 1)}
+        disabled={currentPage === 1}
+      >
+        Previous
+      </Button>
+      <Typography sx={{ fontSize: 17, fontWeight: 700 }}>
+        Page {currentPage}
+      </Typography>
+      <Button
+        onClick={next}
         disabled={
-          isFetchingNextPage ||
-          (currentPage === dataPagesLength && !hasNextPage)
+          isFetchingNextPage || (currentPage === loadedPages && !hasNextPage)
         }
-        loading={isFetchingNextPage}>
-        <ArrowRightIcon />
-      </IconButton>
+        loading={isFetchingNextPage}
+      >
+        Next
+      </Button>
     </Stack>
   );
 }

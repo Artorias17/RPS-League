@@ -1,4 +1,4 @@
-import { Box, Container, CssBaseline, Stack } from "@mui/material";
+import { Box, CssBaseline, Stack } from "@mui/material";
 import { ThemeProvider } from "@mui/material/styles";
 import { Links, Meta, Scripts, ScrollRestoration } from "react-router";
 import theme from "../constants/theme";
@@ -22,23 +22,22 @@ export default function Layout({
       </head>
       <body>
         <ThemeProvider theme={theme}>
-          <CssBaseline enableColorScheme />
-          <Stack minHeight="100dvh">
-            {!hideNav && (
-              <Box
-                sx={{
-                  backdropFilter: "blur(20px)",
-                  position: "sticky",
-                  top: 0,
-                  zIndex: 1,
-                }}>
-                <Navbar />
-              </Box>
-            )}
-            <Container maxWidth="lg" sx={{ flex: 1, my: 4 }}>
+          <CssBaseline />
+          <Stack
+            sx={{
+              minHeight: "100dvh",
+            }}
+          >
+            {!hideNav && <Navbar />}
+            <Box
+              component="main"
+              sx={{
+                flex: 1,
+              }}
+            >
               {children}
-            </Container>
-            <Footer mx="auto" my={2} alignItems="center" />
+            </Box>
+            <Footer sx={{ p: "12px 20px 28px" }} />
           </Stack>
         </ThemeProvider>
         <ScrollRestoration />

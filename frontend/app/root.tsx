@@ -1,4 +1,6 @@
 import { isRouteErrorResponse, Outlet } from "react-router";
+import "@fontsource/bagel-fat-one";
+import "@fontsource-variable/figtree";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import type { Route } from "./+types/root";
@@ -16,23 +18,17 @@ dayjs.extend(timezone);
 dayjs.tz.setDefault("UTC");
 
 export const links: Route.LinksFunction = () => [
-  { rel: "preconnect", href: "https://fonts.googleapis.com" },
-  {
-    rel: "preconnect",
-    href: "https://fonts.gstatic.com",
-    crossOrigin: "anonymous",
-  },
-  {
-    rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700;800&family=Bebas+Neue&display=swap",
-  },
-
   {
     rel: "icon",
     type: "image/svg+xml",
     href: "/favicon.svg",
   },
 ];
+
+// Varies how players look in the arena from one deployment to another
+export function loader() {
+  return { lookSeed: process.env.CHARACTER_LOOK_SEED ?? "" };
+}
 
 export default function App() {
   return (

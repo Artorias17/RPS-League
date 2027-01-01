@@ -1,75 +1,71 @@
-import { Box, Stack, Typography, type StackProps } from "@mui/material";
-import NavItem from "./navlink";
-import { navigations } from "~/constants/navigation";
-import { useGetMetaDataQuery } from "~/store/apiSlice";
+import { Box, Stack, Typography } from "@mui/material";
 import dayjs from "dayjs";
-import { dateFormat, timeFormat } from "~/constants/dayjsFormats";
+import { Link } from "react-router";
+import { Move } from "~/constants/moves";
+import { navigations } from "~/constants/navigation";
+import { colors, displayFont } from "~/constants/theme";
+import { useGetMetaDataQuery } from "~/store/apiSlice";
+import NavItem from "./navlink";
+import PixelMoveAsset from "./pixelMoveAsset";
 
-export default function Navbar({ sx, ...props }: StackProps) {
+export default function Navbar() {
   const { data } = useGetMetaDataQuery();
+
   return (
     <Stack
-      {...props}
-      sx={[
-        {
-          borderBottom: "2px solid",
-          borderColor: "divider",
-          background: "linear-gradient(135deg, #0d1117 0%, #0a0d15 100%)",
-          px: { xs: 2, md: 3 },
-          pt: 3,
-        },
-        ...(Array.isArray(sx) ? sx : [sx]),
-      ]}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between">
-        <Stack direction="row" alignItems="center" spacing={1.25}>
-          <Typography fontSize={28}>🪨📄✂️</Typography>
-          <Box>
-            <Typography
-              variant="h1"
-              sx={{ fontSize: { xs: 24, md: 28 }, color: "text.primary" }}>
-              RPS LEAGUE
-            </Typography>
-            <Typography
-              sx={{
-                fontSize: 10,
-                color: "primary.main",
-                letterSpacing: "0.2em",
-                textTransform: "uppercase",
-              }}>
-              Rock · Paper · Scissors
-            </Typography>
-          </Box>
-        </Stack>
-        <Stack alignItems="flex-end" spacing={1}>
-          <Typography
-            component={"span"}
-            sx={{ fontSize: 12, fontWeight: 600, ml: 0.5 }}>
-            🔄 Last Synced with External API
-          </Typography>
-          <Typography
-            sx={{ fontSize: 12, color: "text.secondary", fontWeight: 400 }}>
-            {data && data.latestFetchedAt
-              ? dayjs
-                  .tz(data.latestFetchedAt)
-                  .format(`${dateFormat} ${timeFormat}`)
-              : "Fetching..."}
-          </Typography>
-        </Stack>
-      </Stack>
+      component="header"
+      direction="row"
+      sx={{
+        flexWrap: "wrap",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: "12px 28px",
+        width: "100%",
+        maxWidth: 1280,
+        mx: "auto",
+        p: "18px clamp(16px, 4vw, 40px)",
+      }}
+    >
+      <Box
+        component={Link}
+        to="/"
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: "10px",
+          color: colors.ink,
+          textDecoration: "none",
+          fontFamily: displayFont,
+          fontSize: 30,
+          lineHeight: 1,
+        }}
+      >
+        <PixelMoveAsset move={Move.ROCK} sx={{ width: 48 }} />
+        <span>RPS League</span>
+      </Box>
       <Stack
-        direction="row"
         component="nav"
-        spacing={1}
-        mt={1.5}
-        sx={{ overflowX: "auto", pb: 0.5 }}>
+        aria-label="Main"
+        direction="row"
+        sx={{
+          flexWrap: "wrap",
+          gap: "4px",
+          fontSize: "clamp(15px, 1.4vw, 17px)",
+          fontWeight: 700,
+          lineHeight: 1.2,
+        }}
+      >
         {navigations.map((x) => (
-          <NavItem key={x.label} to={x.to}>
-            <Typography component="span" sx={{ fontWeight: 700 }}>
-              {x.icon} {x.label}
-            </Typography>
+          <NavItem key={x.to} to={x.to}>
+            {x.label}
           </NavItem>
         ))}
       </Stack>
+      <Typography sx={{ fontSize: 14 }}>
+        {data?.latestFetchedAt
+          ? `Last synced ${dayjs.tz(data.latestFetchedAt).format("D MMM, HH:mm")} UTC`
+          : "Syncing…"}
+      </Typography>
     </Stack>
   );
 }

@@ -6,9 +6,10 @@ export default function Error({
 }: TypographyProps & { message: string }) {
   return (
     <Typography
-      color="error.main"
-      sx={{ py: 4, textAlign: "center" }}
-      {...props}>
+      role="alert"
+      sx={{ py: 4, textAlign: "center", fontSize: 17, fontWeight: 700 }}
+      {...props}
+    >
       {message}
     </Typography>
   );
