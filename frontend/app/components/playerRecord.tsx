@@ -56,7 +56,9 @@ export default function PlayerRecord({ stats }: { stats: PlayerStats }) {
           }))}
           sx={{ gap: "8px 22px", mt: "14px", fontSize: 18 }}
         />
-        <Typography sx={{ mt: "8px" }}>{stats.matches} matches</Typography>
+        <Typography sx={{ mt: "8px" }}>
+          {stats.matches} matches · Ranked #{stats.rank} all-time
+        </Typography>
       </Box>
     </Stack>
   );
