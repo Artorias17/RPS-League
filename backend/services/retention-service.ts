@@ -57,7 +57,7 @@ export async function archiveOldGameResults(cutoff = getRetentionCutoff()) {
 
 /** Archives once now, then every hour. Returns the interval for cleanup. */
 export function startRetentionCleanup() {
-  const interval = setInterval(async () => {
+  const run = async () => {
     try {
       const cutoff = getRetentionCutoff();
       const archived = await archiveOldGameResults(cutoff);
@@ -70,7 +70,8 @@ export function startRetentionCleanup() {
     } catch (error) {
       console.error("[Retention] Failed to archive old game results:", error);
     }
-  }, RUN_EVERY_MS);
+  };
 
-  return interval;
+  void run();
+  return setInterval(run, RUN_EVERY_MS);
 }
