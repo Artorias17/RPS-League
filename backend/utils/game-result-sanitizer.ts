@@ -41,8 +41,10 @@ export function sanitizeGameResults(results: GameResultResponse[]) {
     }
 
     // Normalize and validate moves
-    const playerAMove = result.playerA.played?.toUpperCase();
-    const playerBMove = result.playerB.played?.toUpperCase();
+    const toMove = (played: unknown) =>
+      typeof played === "string" ? played.toUpperCase() : undefined;
+    const playerAMove = toMove(result.playerA.played);
+    const playerBMove = toMove(result.playerB.played);
 
     if (!playerAMove || !validMoves.includes(playerAMove)) {
       console.warn(
