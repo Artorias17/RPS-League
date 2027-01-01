@@ -69,6 +69,7 @@ model PlayerDailyStats {
   @@index([day])
 }
 
+// No longer used; the table is kept
 model DataCoverage {
   id        Int      @id @default(1)
   since     DateTime @db.Timestamptz(3)

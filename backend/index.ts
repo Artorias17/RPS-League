@@ -1,7 +1,7 @@
 import "dotenv/config";
 import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
-import { seedGameResultsFromHistory } from "./services/seed-game-data-service";
+import { startHistorySync } from "./services/seed-game-data-service";
 import playerRouter from "./routers/player-router";
 import gameRouter from "./routers/game-router";
 import { getMetaData } from "./services/metadata-service";
@@ -10,7 +10,6 @@ import { startRetentionCleanup } from "./services/retention-service";
 
 export const intervalIds: NodeJS.Timeout[] = [];
 export const serverStartedAt = new Date();
-export const fetchHistoryEveryMs = 10000;
 export const fetchLatestHistoryEveryMs = 3600000;
 
 const app = express();
@@ -57,20 +56,13 @@ app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
 });
 
 // Start server
-const server = app.listen(port, async () => {
+const server = app.listen(port, () => {
   serverStartedAt.setTime(Date.now());
   console.log(
     `[Server] Server started at ${serverStartedAt.toISOString()} and is running on port ${port}`,
   );
-  const seedIntervalId = await seedGameResultsFromHistory(fetchHistoryEveryMs);
-  const seedLatestIntervalId = await seedGameResultsFromHistory(
-    fetchLatestHistoryEveryMs,
-    true,
-  );
-
   intervalIds.push(
-    seedIntervalId,
-    seedLatestIntervalId,
+    startHistorySync(fetchLatestHistoryEveryMs),
     startRetentionCleanup(),
   );
 });
