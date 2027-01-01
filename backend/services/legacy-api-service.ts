@@ -27,11 +27,12 @@ export async function getGameResultsFromHistory(cursor: string = "") {
 
 export function subscribeLiveGameResults() {
   const es = new EventSource(endpoints.live, {
-    fetch: (input, init) =>
-      fetch(input, {
-        ...init,
-        headers: headers,
-      }),
+    fetch: async (input, init) => {
+      const response = await fetch(input, { ...init, headers: headers });
+      // EventSource gives up for good on an error status, but retries a failed fetch
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response;
+    },
   });
 
   es.onopen = () => console.info("[Live API] Live streaming game results...");
