@@ -39,8 +39,7 @@ frontend/
 │   ├── routes/      # Pages, plus apiProxy.ts (the /api proxy to the backend)
 │   ├── lib/         # Server-only code (backend URL and token)
 │   ├── store/       # State management (Redux)
-│   ├── constants/   # Shared constants
-│   └── icons/       # SVG/icon components
+│   └── constants/   # Shared constants
 ├── public/          # Static assets
 └── build/           # Production build output (client/ and server/)
 
