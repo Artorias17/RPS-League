@@ -30,6 +30,11 @@ model GameResult {
 
   // Retention cleanup and date-filtered queries both select by time
   @@index([time])
+  // One player's games, newest first
+  @@index([playerAName, time])
+  @@index([playerBName, time])
+  // Pagination snapshot and "last synced"
+  @@index([createdAt])
 }
 
 model Player {
