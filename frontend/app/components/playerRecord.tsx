@@ -1,4 +1,4 @@
-import { Box, Stack, Typography } from "@mui/material";
+import { Typography } from "@mui/material";
 import Legend from "~/components/legend";
 import { calculateWinRate } from "~/constants/calculateWinRate";
 import { colors } from "~/constants/theme";
@@ -13,53 +13,31 @@ export default function PlayerRecord({ stats }: { stats: PlayerStats }) {
   ];
 
   return (
-    <Stack
-      component="section"
-      sx={{
-        justifyContent: "space-between",
-        gap: "24px",
-        flex: "1 1 320px",
-        minWidth: 0,
-        p: "28px",
-        borderRadius: "28px",
-        background: colors.violet,
-        color: colors.white,
-      }}
-    >
-      <Typography variant="h2" sx={{ fontSize: "clamp(38px, 5vw, 58px)" }}>
+    <section className="flex min-w-0 flex-[1_1_320px] flex-col justify-between gap-6 rounded-[28px] bg-violet p-7 text-white">
+      <Typography variant="h2" className="text-[length:clamp(38px,5vw,58px)]">
         Wins {calculateWinRate(stats.wins, stats.matches)}% of matches
       </Typography>
-      <Box>
-        <Box
-          sx={{
-            display: "flex",
-            height: 36,
-            borderRadius: "12px",
-            overflow: "hidden",
-          }}
-        >
+      <div>
+        <div className="flex h-9 overflow-hidden rounded-xl">
           {parts.map((x) => (
-            <Box
+            <div
               key={x.label}
-              sx={{
-                flex: `${x.value} 1 0`,
-                background: x.color,
-                transition: "flex-grow .7s cubic-bezier(.3,1.6,.5,1)",
-              }}
+              className="[transition:flex-grow_.7s_cubic-bezier(.3,1.6,.5,1)]"
+              style={{ flex: `${x.value} 1 0`, background: x.color }}
             />
           ))}
-        </Box>
+        </div>
         <Legend
           items={parts.map((x) => ({
             label: `${x.value} ${x.label}`,
             color: x.color,
           }))}
-          sx={{ gap: "8px 22px", mt: "14px", fontSize: 18 }}
+          className="mt-3.5 gap-x-[22px] gap-y-2 text-[18px]"
         />
-        <Typography sx={{ mt: "8px" }}>
+        <Typography className="mt-2">
           {stats.matches} matches · Ranked #{stats.rank} all-time
         </Typography>
-      </Box>
-    </Stack>
+      </div>
+    </section>
   );
 }

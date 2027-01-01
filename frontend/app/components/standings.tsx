@@ -1,5 +1,4 @@
 import {
-  Box,
   Table,
   TableBody,
   TableCell,
@@ -9,7 +8,6 @@ import {
 } from "@mui/material";
 import { calculateWinRate } from "~/constants/calculateWinRate";
 import { PARTS } from "~/constants/leaderboard";
-import { colors, displayFont } from "~/constants/theme";
 import type { Player } from "~/store/types";
 
 /** The leaderboard table. */
@@ -21,9 +19,9 @@ export default function Standings({ players }: { players: Player[] }) {
     <TableContainer
       tabIndex={0}
       aria-label="Standings"
-      sx={{ borderRadius: "24px", background: colors.white }}
+      className="rounded-3xl bg-white"
     >
-      <Table sx={{ minWidth: 700 }}>
+      <Table className="min-w-[700px]">
         <TableHead>
           <TableRow>
             <TableCell width="8%">Rank</TableCell>
@@ -39,42 +37,39 @@ export default function Standings({ players }: { players: Player[] }) {
             </TableCell>
           </TableRow>
         </TableHead>
-        <TableBody sx={{ "& tr:last-of-type > *": { borderBottom: 0 } }}>
+        <TableBody className="[&_tr:last-of-type>*]:border-b-0">
           {players.map((player, i) => (
             <TableRow key={player.name}>
-              <TableCell sx={{ fontFamily: displayFont, fontSize: 24 }}>
+              <TableCell className="font-display text-[24px]">
                 {player.rank}
               </TableCell>
               <TableCell component="th" scope="row">
                 {player.name}
               </TableCell>
               <TableCell aria-hidden>
-                <Box
-                  sx={{
-                    display: "flex",
-                    height: 20,
-                    borderRadius: "10px",
-                    overflow: "hidden",
+                <div
+                  className="flex h-5 overflow-hidden rounded-[10px]"
+                  style={{
                     width: `${(player.matches / most) * 100}%`,
                     animation: `grow .8s cubic-bezier(.3,1.3,.5,1) ${i * 0.03}s backwards`,
                   }}
                 >
                   {PARTS.map((x) => (
-                    <Box
+                    <div
                       key={x.key}
-                      sx={{
+                      style={{
                         flex: `${player[x.key]} 1 0`,
                         background: x.color,
                       }}
                     />
                   ))}
-                </Box>
+                </div>
               </TableCell>
               {PARTS.map((x) => (
                 <TableCell
                   key={x.key}
                   align="right"
-                  sx={{ fontWeight: x.key === "wins" ? 700 : 500 }}
+                  className={x.key === "wins" ? "font-bold" : "font-medium"}
                 >
                   {player[x.key]}
                 </TableCell>

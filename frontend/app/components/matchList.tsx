@@ -1,4 +1,4 @@
-import { Stack, Typography } from "@mui/material";
+import { Typography } from "@mui/material";
 import type { ComponentProps } from "react";
 import MatchRow from "~/components/matchRow";
 import { PageNavigation } from "~/components/pageNavigation";
@@ -17,16 +17,12 @@ export default function MatchList({
   pagination: ComponentProps<typeof PageNavigation>;
 }) {
   if (!matches.length) {
-    return (
-      <Typography sx={{ py: 4, textAlign: "center" }}>
-        {emptyMessage}
-      </Typography>
-    );
+    return <Typography className="py-8 text-center">{emptyMessage}</Typography>;
   }
 
   return (
     <>
-      <Stack sx={{ gap: "12px" }}>
+      <div className="flex flex-col gap-3">
         {matches.map((x, i) => (
           <MatchRow
             key={x.gameId}
@@ -35,7 +31,7 @@ export default function MatchList({
             delay={`${(i % 10) * 0.06}s`}
           />
         ))}
-      </Stack>
+      </div>
       <PageNavigation {...pagination} />
     </>
   );

@@ -1,4 +1,4 @@
-import { Autocomplete, Stack, TextField, Typography } from "@mui/material";
+import { Autocomplete, TextField, Typography } from "@mui/material";
 import {
   useGetGamePlayersQuery,
   useGetGamePlayerStatsQuery,
@@ -113,7 +113,7 @@ export default function Player() {
             dispatch(setPlayerSearched(value ?? ""));
             dispatch(setPlayerCurrentPage(1));
           }}
-          sx={{ maxWidth: 320, mb: "24px" }}
+          className="mb-6 max-w-80"
           renderInput={(params) => (
             <TextField {...params} label="Find a player" />
           )}
@@ -133,7 +133,7 @@ export default function Player() {
       <PageBody>
         {isErrorPlayers && <Error message="Error loading Player List" />}
         {!searchedPlayer && (
-          <Typography sx={{ py: 4, textAlign: "center" }}>
+          <Typography className="py-8 text-center">
             Search for a player to see their record.
           </Typography>
         )}
@@ -143,18 +143,11 @@ export default function Player() {
         )}
         {searchedPlayer && !loading && !isError && stats && gameResults && (
           <>
-            <Stack
-              direction="row"
-              sx={{
-                flexWrap: "wrap",
-                gap: "20px",
-                mb: "40px",
-              }}
-            >
+            <div className="mb-10 flex flex-wrap gap-5">
               <PlayerRecord stats={stats} />
               <FavouriteThrows stats={stats} />
-            </Stack>
-            <Typography variant="h2" sx={{ mb: "20px" }}>
+            </div>
+            <Typography variant="h2" className="mb-5">
               Matches
             </Typography>
             <MatchList

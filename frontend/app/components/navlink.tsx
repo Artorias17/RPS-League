@@ -1,7 +1,5 @@
-import { Box } from "@mui/material";
 import type React from "react";
 import { NavLink } from "react-router";
-import { colors } from "~/constants/theme";
 
 export default function NavItem({
   to,
@@ -11,24 +9,12 @@ export default function NavItem({
   children: React.ReactNode;
 }) {
   return (
-    <Box
-      component={NavLink}
+    // NavLink marks the current page with aria-current
+    <NavLink
       to={to}
-      sx={{
-        padding: "12px clamp(10px, 1.5vw, 18px)",
-        borderRadius: 999,
-        color: colors.ink,
-        textDecoration: "none",
-        whiteSpace: "nowrap",
-        "&:hover": { color: colors.violet },
-        // NavLink marks the current page with aria-current
-        "&[aria-current=page]": {
-          background: colors.ink,
-          color: colors.white,
-        },
-      }}
+      className="rounded-full px-[clamp(10px,1.5vw,18px)] py-3 whitespace-nowrap text-ink no-underline hover:text-violet aria-[current=page]:bg-ink aria-[current=page]:text-white"
     >
       {children}
-    </Box>
+    </NavLink>
   );
 }

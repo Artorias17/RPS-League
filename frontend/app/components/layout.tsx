@@ -1,5 +1,5 @@
-import { Box, CssBaseline, Stack } from "@mui/material";
-import { ThemeProvider } from "@mui/material/styles";
+import { CssBaseline } from "@mui/material";
+import { StyledEngineProvider, ThemeProvider } from "@mui/material/styles";
 import { Links, Meta, Scripts, ScrollRestoration } from "react-router";
 import theme from "../constants/theme";
 import Navbar from "./navbar";
@@ -21,25 +21,16 @@ export default function Layout({
         <Links />
       </head>
       <body>
-        <ThemeProvider theme={theme}>
-          <CssBaseline />
-          <Stack
-            sx={{
-              minHeight: "100dvh",
-            }}
-          >
-            {!hideNav && <Navbar />}
-            <Box
-              component="main"
-              sx={{
-                flex: 1,
-              }}
-            >
-              {children}
-            </Box>
-            <Footer sx={{ p: "12px 20px 28px" }} />
-          </Stack>
-        </ThemeProvider>
+        <StyledEngineProvider enableCssLayer>
+          <ThemeProvider theme={theme}>
+            <CssBaseline />
+            <div className="flex min-h-dvh flex-col">
+              {!hideNav && <Navbar />}
+              <main className="flex-1">{children}</main>
+              <Footer className="px-5 pt-3 pb-7" />
+            </div>
+          </ThemeProvider>
+        </StyledEngineProvider>
         <ScrollRestoration />
         <Scripts />
       </body>

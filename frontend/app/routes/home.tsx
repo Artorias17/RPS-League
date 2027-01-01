@@ -1,4 +1,4 @@
-import { Box, Typography } from "@mui/material";
+import { Typography } from "@mui/material";
 import { useState } from "react";
 import { useStore } from "react-redux";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
@@ -45,10 +45,10 @@ export default function Home() {
       />
       <PageBody>
         <Typography variant="h2">Last five matches</Typography>
-        <Typography sx={{ mt: "4px", mb: "20px" }}>
+        <Typography className="mt-1 mb-5">
           Each match lands on top when it finishes.
         </Typography>
-        <Box sx={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+        <div className="flex flex-col gap-3">
           <MotionConfig reducedMotion="user">
             <AnimatePresence initial={false}>
               {matches.map((match, i) => (
@@ -58,14 +58,15 @@ export default function Home() {
                   initial={{ y: "-130%", opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ type: "spring", duration: 0.6, bounce: 0.25 }}
-                  style={{ position: "relative", zIndex: 5 - i }}
+                  className="relative"
+                  style={{ zIndex: 5 - i }}
                 >
                   <MatchRow match={match} />
                 </motion.div>
               ))}
             </AnimatePresence>
           </MotionConfig>
-        </Box>
+        </div>
       </PageBody>
     </>
   );

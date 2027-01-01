@@ -1,4 +1,4 @@
-import { Skeleton, Stack } from "@mui/material";
+import { Skeleton } from "@mui/material";
 
 /** Grey blocks where the content is about to be: stat cards (Player), then rows. */
 export default function Loading({
@@ -11,30 +11,27 @@ export default function Loading({
   cards?: boolean;
 }) {
   return (
-    <Stack role="status" aria-label="Loading" sx={{ gap: "12px" }}>
+    <div role="status" aria-label="Loading" className="flex flex-col gap-3">
       {cards && (
-        <Stack
-          direction="row"
-          sx={{ flexWrap: "wrap", gap: "20px", mb: "28px" }}
-        >
+        <div className="mb-7 flex flex-wrap gap-5">
           {[0, 1].map((i) => (
             <Skeleton
               key={i}
               variant="rounded"
               height={360}
-              sx={{ flex: "1 1 300px", borderRadius: "28px" }}
+              className="flex-[1_1_300px] rounded-[28px]"
             />
           ))}
-        </Stack>
+        </div>
       )}
       {Array.from({ length: rows }, (_, i) => (
         <Skeleton
           key={i}
           variant="rounded"
           height={height}
-          sx={{ borderRadius: "24px" }}
+          className="rounded-3xl"
         />
       ))}
-    </Stack>
+    </div>
   );
 }

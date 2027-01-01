@@ -1,17 +1,12 @@
-import { Box, Typography, type BoxProps } from "@mui/material";
+import { Typography } from "@mui/material";
 import dayjs from "dayjs";
 
-export default function Footer({ ...props }: BoxProps) {
+export default function Footer({ className }: { className?: string }) {
   return (
-    <Box component="footer" {...props}>
-      <Typography
-        sx={{
-          fontSize: 14,
-          textAlign: "center",
-        }}
-      >
+    <footer className={className}>
+      <Typography className="text-center text-[14px]">
         © {dayjs.tz().year()} Abhishek Roy. All rights reserved.
       </Typography>
-    </Box>
+    </footer>
   );
 }

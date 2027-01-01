@@ -1,4 +1,4 @@
-import { Stack, Typography } from "@mui/material";
+import { Typography } from "@mui/material";
 import { useGetLeaderboardInfiniteQuery } from "~/store/apiSlice";
 import type { Route } from "./+types/leaderboard";
 import {
@@ -90,17 +90,11 @@ export default function Leaderboard() {
         />
       </Hero>
       <PageBody>
-        <Stack
-          direction="row"
-          sx={{
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "14px",
-            mb: "18px",
-          }}
-        >
-          <Legend items={PARTS} sx={{ gap: "6px 18px", fontSize: 15 }} />
+        <div className="mb-[18px] flex flex-wrap items-center justify-between gap-3.5">
+          <Legend
+            items={PARTS}
+            className="gap-x-[18px] gap-y-1.5 text-[15px]"
+          />
           <SortToggle
             value={sort}
             onChange={(x) => {
@@ -108,13 +102,13 @@ export default function Leaderboard() {
               dispatch(setLeaderboardCurrentPage(1));
             }}
           />
-        </Stack>
+        </div>
         {loading && <Loading rows={8} height={56} />}
         {isError && <Error message="Error loading leaderboard." />}
         {!loading && !isError && data && (
           <>
             {players.length === 0 ? (
-              <Typography sx={{ py: 4, textAlign: "center" }}>
+              <Typography className="py-8 text-center">
                 No matches for these dates.
               </Typography>
             ) : (

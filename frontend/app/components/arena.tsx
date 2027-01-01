@@ -1,4 +1,3 @@
-import { Box } from "@mui/material";
 import { useAnimationFrame } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useRouteLoaderData } from "react-router";
@@ -13,8 +12,7 @@ import { createMatchQueue } from "~/arena/queue";
 import Fighter from "~/components/fighter";
 import LiveBadge from "~/components/liveBadge";
 import ResultAnnouncement from "~/components/resultAnnouncement";
-import { CONFETTI, hidden, pixel } from "~/constants/arena";
-import { colors, displayFont } from "~/constants/theme";
+import { CONFETTI } from "~/constants/arena";
 import type { loader } from "~/root";
 import { useAppDispatch, type RootState } from "~/store";
 import type { GameResult } from "~/store/types";
@@ -147,42 +145,21 @@ export default function Arena({
   }, [results]);
 
   return (
-    <Box
-      component="section"
+    <section
       ref={root}
       aria-label="Match arena"
-      sx={{
-        position: "relative",
-        overflow: "hidden",
-        background: colors.violet,
-        color: colors.white,
-        "--u": "2.5px",
-        "@media (min-width: 760px)": { "--u": "4px" },
-        "@media (min-width: 1000px)": { "--u": "5px" },
-        "& canvas": {
-          display: "block",
-          width: "100%",
-          height: "100%",
-          imageRendering: "pixelated",
-        },
-      }}
+      className="relative overflow-hidden bg-violet text-white [--u:2.5px] min-[760px]:[--u:4px] min-[1000px]:[--u:5px] [&_canvas]:block [&_canvas]:h-full [&_canvas]:w-full [&_canvas]:[image-rendering:pixelated]"
     >
-      <Box
+      <div
         data-el="right"
-        sx={{
-          position: "absolute",
-          inset: 0,
-          background: colors.violetDeep,
-          clipPath: "polygon(54% 0%, 100% 0%, 100% 100%, 46% 100%)",
-        }}
+        className="absolute inset-0 bg-violet-deep [clip-path:polygon(54%_0%,100%_0%,100%_100%,46%_100%)]"
       />
-      <Box data-el="party" aria-hidden sx={{ position: "absolute", inset: 0 }}>
+      <div data-el="party" aria-hidden className="absolute inset-0">
         {CONFETTI.map((x, i) => (
-          <Box
+          <div
             key={i}
-            sx={{
-              ...hidden,
-              top: -30,
+            className="invisible absolute -top-[30px]"
+            style={{
               left: x.left,
               width: x.size,
               height: x.size,
@@ -190,95 +167,50 @@ export default function Arena({
             }}
           />
         ))}
-      </Box>
-      <Box
-        sx={{
-          position: "relative",
-          maxWidth: 1180,
-          mx: "auto",
-          p: "24px clamp(12px, 4vw, 40px) 26px",
-        }}
-      >
-        <Box sx={{ minHeight: 44 }}>{live && <LiveBadge />}</Box>
-        <Box
-          component="h1"
+      </div>
+      <div className="relative mx-auto max-w-[1180px] px-[clamp(12px,4vw,40px)] pt-6 pb-[26px]">
+        <div className="min-h-11">{live && <LiveBadge />}</div>
+        <h1
           data-el="wordRef"
           aria-hidden
-          sx={{
-            position: "relative",
-            zIndex: 5,
-            m: "8px 0 0",
-            minHeight: "1.05em",
-            textAlign: "center",
-            fontFamily: displayFont,
-            fontWeight: 400,
-            fontSize: "clamp(34px, 7.2vw, 88px)",
-            lineHeight: 1.02,
-          }}
+          className="relative z-5 mt-2 min-h-[1.05em] text-center font-display text-[length:clamp(34px,7.2vw,88px)] leading-[1.02] font-normal"
         />
-        <Box
+        <div
           data-el="stage"
           aria-hidden
-          sx={{
-            position: "relative",
-            maxWidth: 1080,
-            height: pixel(61),
-            m: "12px auto 0",
-          }}
+          className="relative mx-auto mt-3 h-[calc(61*var(--u))] max-w-[1080px]"
         >
           <Fighter side="L" />
           <Fighter side="R" />
           {["itemL", "itemR"].map((name) => (
-            <Box
+            <div
               key={name}
               data-el={name}
-              sx={{
-                ...hidden,
-                left: 0,
-                top: 0,
-                zIndex: 1,
-                width: pixel(18),
-                height: pixel(18),
-              }}
+              className="invisible absolute top-0 left-0 z-1 size-[calc(18*var(--u))]"
             >
               <canvas width={18} height={18} />
-            </Box>
+            </div>
           ))}
-          <Box
+          <div
             data-el="poof"
-            sx={{
-              ...hidden,
-              left: "50%",
-              bottom: pixel(-2),
-              zIndex: 4,
-              width: pixel(64),
-              height: pixel(64),
-              marginLeft: pixel(-32),
-            }}
+            className="invisible absolute bottom-[calc(-2*var(--u))] left-1/2 z-4 ml-[calc(-32*var(--u))] size-[calc(64*var(--u))]"
           >
             <canvas width={64} height={64} />
-          </Box>
-        </Box>
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            gap: "16px",
-            maxWidth: 1080,
-            m: "14px auto 0",
-            fontSize: "clamp(18px, 2.6vw, 28px)",
-            fontWeight: 800,
-            lineHeight: 1.1,
-            textAlign: "center",
-            overflowWrap: "anywhere",
-          }}
-        >
-          <Box data-el="nameL" sx={{ flex: `0 1 ${pixel(64)}`, minWidth: 0 }} />
-          <Box data-el="nameR" sx={{ flex: `0 1 ${pixel(64)}`, minWidth: 0 }} />
-        </Box>
-      </Box>
+          </div>
+        </div>
+        <div className="mx-auto mt-3.5 flex max-w-[1080px] justify-between gap-4 text-center text-[length:clamp(18px,2.6vw,28px)] leading-[1.1] font-extrabold wrap-anywhere">
+          <div
+            data-el="nameL"
+            className="min-w-0 flex-[0_1_calc(64*var(--u))]"
+          />
+          <div
+            data-el="nameR"
+            className="min-w-0 flex-[0_1_calc(64*var(--u))]"
+          />
+        </div>
+      </div>
       {/* The fight is hidden from screen readers: read out its result instead */}
       <ResultAnnouncement match={announced} />
-    </Box>
+    </section>
   );
 }

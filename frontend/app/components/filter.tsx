@@ -1,4 +1,4 @@
-import { Button, Stack } from "@mui/material";
+import { Button } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers";
 import dayjs, { type Dayjs } from "dayjs";
 import { dateFormat } from "~/constants/dayjsFormats";
@@ -35,7 +35,7 @@ export function DateField({
         if (minDate && x.isBefore(minDate)) return;
         onChange(x);
       }}
-      sx={{ width: 220 }}
+      className="w-[220px]"
     />
   );
 }
@@ -59,14 +59,7 @@ export function DateRange({
   const endOfDay = (x: number | Dayjs) => dayjs.tz(x).endOf("day").valueOf();
 
   return (
-    <Stack
-      direction="row"
-      sx={{
-        flexWrap: "wrap",
-        alignItems: "flex-end",
-        gap: "12px 16px",
-      }}
-    >
+    <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
       <DateField
         label={isSingleDay ? "Date" : "From"}
         value={startDate}
@@ -99,6 +92,6 @@ export function DateRange({
       >
         {isSingleDay ? "Pick a date range" : "Show one day"}
       </Button>
-    </Stack>
+    </div>
   );
 }

@@ -1,34 +1,9 @@
-import { Box } from "@mui/material";
-import { colors } from "~/constants/theme";
-
 /** Shown while the stream is connected. */
 export default function LiveBadge() {
   return (
-    <Box
-      sx={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: "12px",
-        minHeight: 44,
-        padding: "0 20px 0 16px",
-        borderRadius: 999,
-        background: colors.white,
-        color: colors.ink,
-        fontSize: 17,
-        fontWeight: 800,
-      }}
-    >
-      <Box
-        component="span"
-        sx={{
-          width: 14,
-          height: 14,
-          borderRadius: "50%",
-          background: colors.live,
-          animation: "livedot 1.3s ease-out infinite",
-        }}
-      />
+    <div className="inline-flex min-h-11 items-center gap-3 rounded-full bg-white pr-5 pl-4 text-[17px] font-extrabold text-ink">
+      <span className="size-3.5 animate-[livedot_1.3s_ease-out_infinite] rounded-full bg-live" />
       Live
-    </Box>
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-import { Button, Stack, Typography } from "@mui/material";
+import { Button, Typography } from "@mui/material";
 
 interface PageNavigationProps {
   currentPage: number;
@@ -24,22 +24,14 @@ export function PageNavigation({
   };
 
   return (
-    <Stack
-      direction="row"
-      sx={{
-        justifyContent: "center",
-        alignItems: "center",
-        gap: "18px",
-        mt: "28px",
-      }}
-    >
+    <div className="mt-7 flex items-center justify-center gap-[18px]">
       <Button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
       >
         Previous
       </Button>
-      <Typography sx={{ fontSize: 17, fontWeight: 700 }}>
+      <Typography className="text-[17px] font-bold">
         Page {currentPage}
       </Typography>
       <Button
@@ -51,6 +43,6 @@ export function PageNavigation({
       >
         Next
       </Button>
-    </Stack>
+    </div>
   );
 }

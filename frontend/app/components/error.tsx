@@ -7,7 +7,7 @@ export default function Error({
   return (
     <Typography
       role="alert"
-      sx={{ py: 4, textAlign: "center", fontSize: 17, fontWeight: 700 }}
+      className="py-8 text-center text-[17px] font-bold"
       {...props}
     >
       {message}

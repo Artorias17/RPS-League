@@ -5,6 +5,3 @@ export const CONFETTI = Array.from({ length: 26 }, (_, k) => ({
   size: 10 + (k % 3) * 5,
   color: [colors.gold, colors.white, colors.violet, colors.ink][k % 4],
 }));
-
-export const pixel = (n: number) => `calc(${n} * var(--u))`;
-export const hidden = { position: "absolute", visibility: "hidden" } as const;

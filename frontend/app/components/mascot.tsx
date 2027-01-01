@@ -6,14 +6,7 @@ export default function Mascot({ move }: { move: Move }) {
   return (
     <PixelMoveAsset
       move={move}
-      sx={{
-        alignSelf: "center",
-        flex: "none",
-        width: 128,
-        "@media (min-width: 900px)": { width: 192 },
-        transformOrigin: "50% 100%",
-        animation: "hop 3.2s ease-in-out infinite",
-      }}
+      className="w-32 flex-none origin-bottom animate-[hop_3.2s_ease-in-out_infinite] self-center min-[900px]:w-48"
     />
   );
 }

@@ -1,4 +1,3 @@
-import { Box, type BoxProps } from "@mui/material";
 import { useEffect, useRef } from "react";
 import { sprites } from "~/arena/sprites.js";
 import { moveFrames, type Move, type Mood } from "~/constants/moves";
@@ -7,8 +6,14 @@ import { moveFrames, type Move, type Mood } from "~/constants/moves";
 export default function PixelMoveAsset({
   move,
   mood = "idle",
-  ...props
-}: { move: Move; mood?: Mood } & BoxProps) {
+  className,
+  style,
+}: {
+  move: Move;
+  mood?: Mood;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -16,20 +21,14 @@ export default function PixelMoveAsset({
   }, [move, mood]);
 
   return (
-    <Box {...props}>
-      {/* A plain canvas: Box would read width and height as styles */}
+    <div className={className} style={style}>
       <canvas
         ref={ref}
         width={32}
         height={32}
         aria-hidden
-        style={{
-          display: "block",
-          width: "100%",
-          aspectRatio: "1",
-          imageRendering: "pixelated",
-        }}
+        className="block aspect-square w-full [image-rendering:pixelated]"
       />
-    </Box>
+    </div>
   );
 }

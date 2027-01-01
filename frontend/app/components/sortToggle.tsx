@@ -1,6 +1,5 @@
-import { Button, Stack } from "@mui/material";
+import { Button } from "@mui/material";
 import { SORTS } from "~/constants/leaderboard";
-import { colors } from "~/constants/theme";
 
 /** Switches the leaderboard between most wins and best win rate. */
 export default function SortToggle({
@@ -11,26 +10,18 @@ export default function SortToggle({
   onChange: (value: (typeof SORTS)[number]["value"]) => void;
 }) {
   return (
-    <Stack
-      direction="row"
-      sx={{
-        gap: "4px",
-        p: "4px",
-        borderRadius: 999,
-        background: colors.white,
-      }}
-    >
+    <div className="flex gap-1 rounded-full bg-white p-1">
       {SORTS.map((x) => (
         <Button
           key={x.value}
           variant={value === x.value ? "contained" : "text"}
           aria-pressed={value === x.value}
-          sx={{ minHeight: 44, px: "20px", fontSize: 16 }}
+          className="min-h-11 px-5 text-[16px]"
           onClick={() => onChange(x.value)}
         >
           {x.label}
         </Button>
       ))}
-    </Stack>
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-import { Box, Stack, Typography } from "@mui/material";
+import { Typography } from "@mui/material";
 import dayjs from "dayjs";
 import { moveLabel, type Move } from "~/constants/moves";
 import { Result } from "~/constants/result";
@@ -27,61 +27,35 @@ function Side({
   const background = moveColors[move][draw || won ? "full" : "pale"];
 
   return (
-    <Box
-      sx={{
-        position: "relative",
-        flex: `${won ? 1.6 : 1} 1 0`,
-        minWidth: 0,
-        display: "flex",
-        flexDirection: right ? "row-reverse" : "row",
-        alignItems: "center",
-        gap: "clamp(6px, 1.2vw, 12px)",
-        padding: "10px clamp(10px, 1.6vw, 16px)",
-        textAlign: right ? "right" : "left",
+    <div
+      className={`relative flex min-w-0 items-center gap-[clamp(6px,1.2vw,12px)] px-[clamp(10px,1.6vw,16px)] py-2.5 ${won ? "flex-[1.6_1_0]" : "flex-[1_1_0]"} ${right ? "flex-row-reverse text-right" : "text-left"}`}
+      style={{
         background,
         animation: `shove .8s cubic-bezier(.3,1.7,.5,1) ${delay} backwards`,
       }}
     >
       {/* The slanted seam between the two sides */}
       {right && (
-        <Box
-          sx={{
-            position: "absolute",
-            left: -10,
-            top: 0,
-            bottom: 0,
-            width: 22,
-            background,
-            transform: "skewX(-12deg)",
-          }}
+        <div
+          className="absolute inset-y-0 -left-2.5 w-[22px] [transform:skewX(-12deg)]"
+          style={{ background }}
         />
       )}
       <PixelMoveAsset
         move={move}
         mood={draw ? "idle" : won ? "win" : "lose"}
-        sx={{
-          position: "relative",
-          flex: "none",
-          width: 32,
-          "@media (min-width: 711px)": { width: 64 },
-        }}
+        className="relative w-8 flex-none min-[711px]:w-16"
       />
-      <Box sx={{ position: "relative", minWidth: 0, overflowWrap: "anywhere" }}>
-        <Typography
-          sx={{
-            fontSize: "clamp(15px, 2.4vw, 19px)",
-            fontWeight: 800,
-            lineHeight: 1.15,
-          }}
-        >
+      <div className="relative min-w-0 wrap-anywhere">
+        <Typography className="text-[length:clamp(15px,2.4vw,19px)] leading-[1.15] font-extrabold">
           {name}
         </Typography>
-        <Typography sx={{ mt: "3px", fontSize: 14, lineHeight: 1.25 }}>
+        <Typography className="mt-[3px] text-[14px] leading-tight">
           {moveLabel(move)}
           {draw ? ", draw" : won ? " wins" : " loses"}
         </Typography>
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }
 
@@ -98,39 +72,16 @@ export default function MatchRow({
   const time = dayjs.tz(match.time);
 
   return (
-    <Stack
-      direction="row"
-      sx={{
-        alignItems: "center",
-        flexWrap: "wrap",
-        gap: "4px 16px",
-      }}
-    >
-      <Box
-        sx={{
-          flex: "0 0 72px",
-          fontSize: 15,
-          fontWeight: 700,
-          fontVariantNumeric: "tabular-nums",
-        }}
-      >
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div className="flex-[0_0_72px] text-[15px] font-bold tabular-nums">
         {time.format(timeFormat)}
         {showDate && (
-          <Box sx={{ fontSize: 12, fontWeight: 500, whiteSpace: "nowrap" }}>
+          <div className="text-[12px] font-medium whitespace-nowrap">
             {time.format(dateFormat)}
-          </Box>
+          </div>
         )}
-      </Box>
-      <Box
-        sx={{
-          flex: "1 1 300px",
-          minWidth: 0,
-          display: "flex",
-          minHeight: 88,
-          borderRadius: "24px",
-          overflow: "hidden",
-        }}
-      >
+      </div>
+      <div className="flex min-h-[88px] min-w-0 flex-[1_1_300px] overflow-hidden rounded-3xl">
         <Side
           name={match.playerAName}
           move={match.playerAMove}
@@ -146,7 +97,7 @@ export default function MatchRow({
           delay={delay}
           right
         />
-      </Box>
-    </Stack>
+      </div>
+    </div>
   );
 }

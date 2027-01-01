@@ -1,42 +1,21 @@
-import { Box } from "@mui/material";
-import { hidden, pixel } from "~/constants/arena";
-
 /** One player's canvas and dizzy stars. The right one is mirrored. */
 export default function Fighter({ side }: { side: "L" | "R" }) {
   return (
-    <Box
+    <div
       data-el={`ref${side}`}
-      sx={{
-        position: "absolute",
-        [side === "L" ? "left" : "right"]: 0,
-        bottom: 0,
-        zIndex: 2,
-        width: pixel(64),
-        height: pixel(56),
-      }}
+      className={`absolute bottom-0 z-2 h-[calc(56*var(--u))] w-[calc(64*var(--u))] ${side === "L" ? "left-0" : "right-0"}`}
     >
-      <Box
-        sx={{
-          position: "relative",
-          width: "100%",
-          height: "100%",
-          transform: side === "R" ? "scaleX(-1)" : "none",
-        }}
+      <div
+        className={`relative h-full w-full ${side === "R" ? "[transform:scaleX(-1)]" : ""}`}
       >
         <canvas data-el={`body${side}`} width={64} height={56} />
-        <Box
+        <div
           data-el={`stars${side}`}
-          sx={{
-            ...hidden,
-            left: pixel(5),
-            top: pixel(4),
-            width: pixel(40),
-            height: pixel(16),
-          }}
+          className="invisible absolute top-[calc(4*var(--u))] left-[calc(5*var(--u))] h-[calc(16*var(--u))] w-[calc(40*var(--u))]"
         >
           <canvas width={40} height={16} />
-        </Box>
-      </Box>
-    </Box>
+        </div>
+      </div>
+    </div>
   );
 }

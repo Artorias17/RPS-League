@@ -1,35 +1,22 @@
-import { Box, Stack, type SxProps } from "@mui/material";
-
 /** Colour swatches with their names. */
 export default function Legend({
   items,
-  sx,
+  className = "",
 }: {
   items: readonly { label: string; color: string }[];
-  sx?: SxProps;
+  className?: string;
 }) {
   return (
-    <Stack
-      direction="row"
-      sx={[{ flexWrap: "wrap", fontWeight: 700 }, sx as object]}
-    >
+    <div className={`flex flex-wrap font-bold ${className}`}>
       {items.map((x) => (
-        <Stack
-          key={x.color}
-          direction="row"
-          sx={{ alignItems: "center", gap: "8px" }}
-        >
-          <Box
-            sx={{
-              width: 16,
-              height: 16,
-              borderRadius: "5px",
-              background: x.color,
-            }}
+        <div key={x.color} className="flex items-center gap-2">
+          <div
+            className="size-4 rounded-[5px]"
+            style={{ background: x.color }}
           />
           {x.label}
-        </Stack>
+        </div>
       ))}
-    </Stack>
+    </div>
   );
 }

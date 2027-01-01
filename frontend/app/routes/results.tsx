@@ -1,4 +1,4 @@
-import { Button, Stack } from "@mui/material";
+import { Button } from "@mui/material";
 import {
   useGetGameResultsInfiniteQuery,
   useGetMetaDataQuery,
@@ -73,17 +73,10 @@ export default function Results() {
         color={moveColors[Move.PAPER].full}
         side={<Mascot move={Move.PAPER} />}
       >
-        <Stack
-          direction="row"
-          sx={{
-            flexWrap: "wrap",
-            alignItems: "flex-end",
-            gap: "10px",
-          }}
-        >
+        <div className="flex flex-wrap items-end gap-2.5">
           <Button
             aria-label="Previous day"
-            sx={{ borderRadius: "16px", minWidth: 56, px: 0, fontSize: 30 }}
+            className="min-w-14 rounded-2xl px-0 text-[30px]"
             disabled={
               !!metadata && !day.isAfter(dayjs.tz(metadata.earliestTime), "day")
             }
@@ -98,13 +91,13 @@ export default function Results() {
           />
           <Button
             aria-label="Next day"
-            sx={{ borderRadius: "16px", minWidth: 56, px: 0, fontSize: 30 }}
+            className="min-w-14 rounded-2xl px-0 text-[30px]"
             disabled={!day.isBefore(dayjs.tz(), "day")}
             onClick={() => load(day.add(1, "day").valueOf())}
           >
             ›
           </Button>
-        </Stack>
+        </div>
       </Hero>
       <PageBody>
         {loading && <Loading />}

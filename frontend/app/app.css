@@ -1,1 +1,15 @@
+/* MUI's styles sit in "mui", so Tailwind classes override them without !important */
+@layer theme, base, mui, components, utilities;
 @import "tailwindcss";
+
+/* The same values as constants/theme.ts, which MUI and the canvas art read */
+@theme {
+  --color-ink: #231942;
+  --color-page: #f1edff;
+  --color-violet: #5b3fd6;
+  --color-violet-deep: #4a30bd;
+  --color-lilac: #bbadf0;
+  --color-gold: #ffd02e;
+  --color-live: #e0245e;
+  --font-display: "Bagel Fat One", sans-serif;
+}
