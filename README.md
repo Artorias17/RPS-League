@@ -61,6 +61,7 @@ legacy-api-emulator/ # Stand-in for the external API (/history and /live), see i
 
 1. Copy and save `.env.example` as `.env` in the `.devcontainer`, `backend`, `frontend` and `legacy-api-emulator` folders. Edit the files as needed:
    - The `POSTGRES_*` values in `.devcontainer/.env` must match the user, password and database in `DATABASE_URL` in `backend/.env`.
+   - `MIN_MATCHES_FOR_RATE` in `backend/.env` is how many matches a player needs to rank by win rate (default 5).
    - `CHARACTER_LOOK_SEED` in `frontend/.env` is any random text. It decides how each player looks in the live fight.
    - `API_PAT` must be the same in `backend/.env` and `frontend/.env`. Generate one with `openssl rand -hex 32`.
    - `LEGACY_API_PAT` must be the same in `backend/.env` and `legacy-api-emulator/.env`.

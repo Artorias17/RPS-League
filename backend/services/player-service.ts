@@ -12,6 +12,7 @@ import { PaginatedData } from "../types/paginated-data";
 import { PlayerDTO, PlayerTotals } from "../types/player";
 import { PrismaClientTx } from "../types/prisma-client";
 import { encodeAsCursor } from "../utils/cursor";
+import { MIN_MATCHES_FOR_RATE } from "../constants";
 import { toUtcDay } from "../utils";
 
 export async function upsertPlayersFromGameResults(
@@ -258,7 +259,7 @@ export async function getPlayersForLeaderboardWithFilter(
     // Ranks follow the sort, so the rank cursor pages either order
     const orderSql =
       filter.sort === "rate"
-        ? Prisma.sql`SUM(w)::float / (SUM(w) + SUM(l) + SUM(d)) DESC, SUM(w) DESC, "playerName" ASC`
+        ? Prisma.sql`(SUM(w) + SUM(l) + SUM(d) >= ${MIN_MATCHES_FOR_RATE}) DESC, SUM(w)::float / (SUM(w) + SUM(l) + SUM(d)) DESC, SUM(w) DESC, "playerName" ASC`
         : Prisma.sql`SUM(w) DESC, SUM(d) DESC, SUM(l) ASC, "playerName" ASC`;
 
     const leaderboardPlayers = await prisma.$queryRaw<PlayerDTO[]>`
