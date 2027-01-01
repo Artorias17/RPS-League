@@ -1,4 +1,4 @@
-import { Result } from "../generated/prisma/client";
+import { Move, Result } from "../generated/prisma/client";
 import { prisma } from "../lib/prisma";
 import { getRetentionCutoff, RETENTION_DAYS } from "../utils/retention";
 
@@ -13,17 +13,17 @@ export async function archiveOldGameResults(cutoff = getRetentionCutoff()) {
     WITH deleted AS (
       DELETE FROM "GameResult"
       WHERE "time" < ${cutoff}
-      RETURNING "playerAName", "playerBName", "result",
+      RETURNING "playerAName", "playerBName", "playerAMove", "playerBMove", "result",
         ("time" AT TIME ZONE 'UTC')::date AS "day"
     ),
     sides AS (
-      SELECT "playerAName" AS "playerName", "day",
+      SELECT "playerAName" AS "playerName", "day", "playerAMove" AS "move",
         CASE WHEN "result" = ${Result.PlayerA} THEN 1 ELSE 0 END AS w,
         CASE WHEN "result" = ${Result.PlayerB} THEN 1 ELSE 0 END AS l,
         CASE WHEN "result" = ${Result.Draw}    THEN 1 ELSE 0 END AS d
       FROM deleted
       UNION ALL
-      SELECT "playerBName" AS "playerName", "day",
+      SELECT "playerBName" AS "playerName", "day", "playerBMove" AS "move",
         CASE WHEN "result" = ${Result.PlayerB} THEN 1 ELSE 0 END AS w,
         CASE WHEN "result" = ${Result.PlayerA} THEN 1 ELSE 0 END AS l,
         CASE WHEN "result" = ${Result.Draw}    THEN 1 ELSE 0 END AS d
@@ -31,14 +31,22 @@ export async function archiveOldGameResults(cutoff = getRetentionCutoff()) {
     ),
     archived AS (
       INSERT INTO "PlayerDailyStats"
-        ("playerName", "day", wins, losses, draws, "createdAt", "updatedAt")
-      SELECT "playerName", "day", SUM(w), SUM(l), SUM(d), NOW(), NOW()
+        ("playerName", "day", wins, losses, draws, rock, paper, scissors,
+         "createdAt", "updatedAt")
+      SELECT "playerName", "day", SUM(w), SUM(l), SUM(d),
+        COUNT(*) FILTER (WHERE "move" = ${Move.ROCK}),
+        COUNT(*) FILTER (WHERE "move" = ${Move.PAPER}),
+        COUNT(*) FILTER (WHERE "move" = ${Move.SCISSORS}),
+        NOW(), NOW()
       FROM sides
       GROUP BY "playerName", "day"
       ON CONFLICT ("playerName", "day") DO UPDATE SET
         wins = "PlayerDailyStats".wins + EXCLUDED.wins,
         losses = "PlayerDailyStats".losses + EXCLUDED.losses,
         draws = "PlayerDailyStats".draws + EXCLUDED.draws,
+        rock = "PlayerDailyStats".rock + EXCLUDED.rock,
+        paper = "PlayerDailyStats".paper + EXCLUDED.paper,
+        scissors = "PlayerDailyStats".scissors + EXCLUDED.scissors,
         "updatedAt" = NOW()
     )
     SELECT COUNT(*) AS games FROM deleted
