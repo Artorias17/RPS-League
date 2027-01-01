@@ -10,4 +10,8 @@ export type GameResultsFilter = {
   player?: string;
 };
 
-export type PlayerLeaderboardFilter = Omit<GameResultsFilter, "player">;
+export type LeaderboardSort = "wins" | "rate";
+
+export type PlayerLeaderboardFilter = Omit<GameResultsFilter, "player"> & {
+  sort?: LeaderboardSort;
+};

@@ -4,11 +4,12 @@ import {
   Result,
   PrismaClient,
   Prisma,
+  Move,
 } from "../generated/prisma/client";
 import { prisma } from "../lib/prisma";
 import { PlayerLeaderboardFilter } from "../types/filter";
 import { PaginatedData } from "../types/paginated-data";
-import { PlayerDTO } from "../types/player";
+import { PlayerDTO, PlayerTotals } from "../types/player";
 import { PrismaClientTx } from "../types/prisma-client";
 import { encodeAsCursor } from "../utils/cursor";
 import { toUtcDay } from "../utils";
@@ -149,6 +150,65 @@ export async function getPlayerStatsByName(name: string) {
   }
 }
 
+/** One player's record and throw counts for a period, archived days included. */
+export async function getPlayerTotals(
+  name: string,
+  { startDate, endDate }: PlayerLeaderboardFilter,
+) {
+  const games = [Prisma.sql`TRUE`];
+  const days = [Prisma.sql`"playerName" = ${name}`];
+  if (startDate) {
+    games.push(Prisma.sql`"time" >= ${startDate}`);
+    days.push(Prisma.sql`"day" >= ${toUtcDay(startDate)}::date`);
+  }
+  if (endDate) {
+    games.push(Prisma.sql`"time" <= ${endDate}`);
+    days.push(Prisma.sql`"day" <= ${toUtcDay(endDate)}::date`);
+  }
+  const gamesSql = Prisma.join(games, " AND ");
+
+  try {
+    const [totals] = await prisma.$queryRaw<PlayerTotals[]>`
+      SELECT
+        COALESCE(SUM(w), 0) AS "wins",
+        COALESCE(SUM(l), 0) AS "losses",
+        COALESCE(SUM(d), 0) AS "draws",
+        COALESCE(SUM(rock), 0) AS "rock",
+        COALESCE(SUM(paper), 0) AS "paper",
+        COALESCE(SUM(scissors), 0) AS "scissors"
+      FROM (
+        SELECT
+          ("result" = ${Result.PlayerA})::int AS w,
+          ("result" = ${Result.PlayerB})::int AS l,
+          ("result" = ${Result.Draw})::int AS d,
+          ("playerAMove" = ${Move.ROCK})::int AS rock,
+          ("playerAMove" = ${Move.PAPER})::int AS paper,
+          ("playerAMove" = ${Move.SCISSORS})::int AS scissors
+        FROM "GameResult" WHERE "playerAName" = ${name} AND ${gamesSql}
+        UNION ALL
+        SELECT
+          ("result" = ${Result.PlayerB})::int,
+          ("result" = ${Result.PlayerA})::int,
+          ("result" = ${Result.Draw})::int,
+          ("playerBMove" = ${Move.ROCK})::int,
+          ("playerBMove" = ${Move.PAPER})::int,
+          ("playerBMove" = ${Move.SCISSORS})::int
+        FROM "GameResult" WHERE "playerBName" = ${name} AND ${gamesSql}
+        UNION ALL
+        SELECT wins, losses, draws, rock, paper, scissors
+        FROM "PlayerDailyStats" WHERE ${Prisma.join(days, " AND ")}
+      ) stats
+    `;
+
+    return Object.fromEntries(
+      Object.entries(totals).map(([key, value]) => [key, Number(value)]),
+    ) as PlayerTotals;
+  } catch (error) {
+    console.error("[Error] Failed to get player totals:", error);
+    throw error;
+  }
+}
+
 export async function getPlayersForLeaderboardWithFilter(
   filter: PlayerLeaderboardFilter,
   take?: number,
@@ -195,6 +255,12 @@ export async function getPlayersForLeaderboardWithFilter(
       ? Prisma.sql`WHERE ${Prisma.join(dailyClauses, " AND ")}`
       : Prisma.empty;
 
+    // Ranks follow the sort, so the rank cursor pages either order
+    const orderSql =
+      filter.sort === "rate"
+        ? Prisma.sql`SUM(w)::float / (SUM(w) + SUM(l) + SUM(d)) DESC, SUM(w) DESC, "playerName" ASC`
+        : Prisma.sql`SUM(w) DESC, SUM(d) DESC, SUM(l) ASC, "playerName" ASC`;
+
     const leaderboardPlayers = await prisma.$queryRaw<PlayerDTO[]>`
       SELECT * FROM (
         SELECT
@@ -204,7 +270,7 @@ export async function getPlayersForLeaderboardWithFilter(
           SUM(d) AS "draws",
           SUM(w) + SUM(l) + SUM(d) AS "matches",
           ROW_NUMBER() OVER (
-            ORDER BY SUM(w) DESC, SUM(d) DESC, SUM(l) ASC, "playerName" ASC
+            ORDER BY ${orderSql}
           ) AS "rank"
         FROM (
           SELECT "playerAName" AS "playerName",
