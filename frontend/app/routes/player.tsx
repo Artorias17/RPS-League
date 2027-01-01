@@ -1,12 +1,8 @@
-import { Stack, Typography } from "@mui/material";
-import SectionHeader from "~/components/sectionHeader";
+import { Autocomplete, Stack, TextField, Typography } from "@mui/material";
 import {
-  api,
-  ApiSearchParamsKeys,
   useGetGamePlayersQuery,
   useGetGamePlayerStatsQuery,
   useGetGameResultsInfiniteQuery,
-  type ApiSearchParams,
 } from "~/store/apiSlice";
 import {
   selectPlayerUI,
@@ -20,16 +16,19 @@ import { useSelector } from "react-redux";
 import { useAppDispatch } from "~/store";
 import Error from "~/components/error";
 import Loading from "~/components/loading";
-import { MatchCard } from "~/components/matchCard";
-import type { Route } from "./+types/results";
+import type { Route } from "./+types/player";
 import { defaultPageSize } from "~/constants/pageSize";
-import CircularStat from "~/components/circularStat";
-import { StatBox } from "~/components/statBox";
-import { calculateWinRate } from "~/constants/calculateWinRate";
-import dayjs from "dayjs";
 import { withLeagueTitle } from "~/constants/meta";
-import { PageNavigation } from "~/components/pageNavigation";
-import { FilterForm } from "~/components/filter";
+import { DateRange } from "~/components/filter";
+import Hero from "~/components/hero";
+import Mascot from "~/components/mascot";
+import PageBody from "~/components/pageBody";
+import { Move, moves } from "~/constants/moves";
+import { moveColors } from "~/constants/theme";
+import FavouriteThrows from "~/components/favouriteThrows";
+import MatchList from "~/components/matchList";
+import PlayerRecord from "~/components/playerRecord";
+import { throwCount } from "~/constants/throwCount";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -54,17 +53,20 @@ export default function Player() {
   } = useGetGamePlayersQuery();
 
   const {
-    data: playerStats,
-    isLoading: isLoadingPlayerStats,
-    isError: isErrorPlayerStats,
-  } = useGetGamePlayerStatsQuery(searchedPlayer, { skip: !searchedPlayer });
+    data: stats,
+    isFetching: isFetchingStats,
+    isError: isErrorStats,
+  } = useGetGamePlayerStatsQuery(
+    { name: searchedPlayer, timeStart: startDate, timeEnd: endDate },
+    { skip: !searchedPlayer, refetchOnMountOrArgChange: 30 },
+  );
 
   const {
     data: gameResults,
-    isLoading: isLoadingGameResults,
-    isError: isErrorGameResults,
-    isFetchingNextPage: isFetchingNextPageGameResults,
-    hasNextPage: hasNextPageGameResults,
+    isFetching: isFetchingResults,
+    isError: isErrorResults,
+    isFetchingNextPage,
+    hasNextPage,
     fetchNextPage,
   } = useGetGameResultsInfiniteQuery(
     {
@@ -73,129 +75,98 @@ export default function Player() {
       timeStart: startDate,
       timeEnd: endDate,
     },
-    { skip: !searchedPlayer },
+    { skip: !searchedPlayer, refetchOnMountOrArgChange: 30 },
   );
 
-  // Combine loading and error states
-  const isLoadingCombined = isLoadingPlayerStats || isLoadingGameResults;
-  const isErrorCombined = isErrorPlayerStats || isErrorGameResults;
+  const loading = isFetchingStats || (isFetchingResults && !isFetchingNextPage);
+  const isError = isErrorStats || isErrorResults;
+  // The remembered page may be gone from the cache
+  const page = Math.min(currentPage, gameResults?.pages.length ?? 1);
+  const matches = gameResults?.pages[page - 1]?.data ?? [];
+
+  const favourite =
+    stats && searchedPlayer
+      ? moves.reduce((a, b) =>
+          throwCount(stats, b) > throwCount(stats, a) ? b : a,
+        )
+      : Move.SCISSORS;
 
   return (
     <>
-      <SectionHeader title="Player" />
-      <FilterForm
-        showAutocomplete={true}
-        autocompleteOptions={players ?? []}
-        autocompleteDisabled={!players}
-        autocompleteLoading={isLoadingPlayers}
-        autocompleteValue={searchedPlayer}
-        autocompleteLabel="Search for players"
-        startDate={startDate}
-        showEndDate={true}
-        endDate={endDate}
-        disableEndDate={isSingleDayMode}
-        loadLoading={isLoadingPlayerStats || isLoadingGameResults}
-        onLoadClick={({
-          autocompleteValue,
-          startDate: datePickerStartDate,
-          endDate: datePickerEndDate,
-          isSingleDay,
-        }) => {
-          dispatch(setPlayerSearched(autocompleteValue));
-          dispatch(setPlayerStartDate(datePickerStartDate));
-          dispatch(setPlayerEndDate(datePickerEndDate));
-          dispatch(setPlayerPageMode(isSingleDay));
-          dispatch(setPlayerCurrentPage(1));
-          dispatch(
-            api.util.invalidateTags([
-              { type: "PlayerStats", id: "LIST" },
-              {
-                type: "GameResults",
-                id: JSON.stringify(
-                  {
-                    playerName: searchedPlayer,
-                    pageSize: defaultPageSize,
-                    timeStart: startDate,
-                    timeEnd: endDate,
-                  } as ApiSearchParams,
-                  ApiSearchParamsKeys,
-                ),
-              },
-            ]),
-          );
-        }}
-      />
-      {isErrorPlayers && <Error message="Error loading Player List" />}
-
-      {isLoadingCombined && <Loading />}
-      {isErrorCombined && <Error message="Error loading Player Details." />}
-      {!isLoadingCombined && !isErrorCombined && playerStats && gameResults && (
-        <>
-          <Stack gap={2} my={4}>
-            <Typography
-              variant="h4"
-              color="primary"
-              fontWeight="bold"
-              sx={{ letterSpacing: 1 }}>
-              {searchedPlayer}
-            </Typography>
-            <Stack direction="row" gap={4} alignItems="center">
-              <StatBox stat={playerStats.matches} statName="matches" />
-              <StatBox stat={playerStats.wins} statName="wins" />
-              <StatBox
-                stat={playerStats.losses}
-                statFontColor="error.main"
-                statName="losses"
-              />
-              <StatBox
-                stat={playerStats.draws}
-                statFontColor="text.secondary"
-                statName="draws"
-              />
-              <CircularStat
-                variant="determinate"
-                value={calculateWinRate(playerStats.wins, playerStats.matches)}
-              />
+      <Hero
+        title={searchedPlayer || "Player"}
+        color={moveColors[Move.ROCK].full}
+        side={<Mascot move={favourite} />}
+      >
+        <Autocomplete
+          options={players ?? []}
+          disabled={!players}
+          loading={isLoadingPlayers}
+          value={searchedPlayer || null}
+          onChange={(_, value) => {
+            dispatch(setPlayerSearched(value ?? ""));
+            dispatch(setPlayerCurrentPage(1));
+          }}
+          sx={{ maxWidth: 320, mb: "24px" }}
+          renderInput={(params) => (
+            <TextField {...params} label="Find a player" />
+          )}
+        />
+        <DateRange
+          startDate={startDate}
+          endDate={endDate}
+          isSingleDay={isSingleDayMode}
+          onChange={(range) => {
+            dispatch(setPlayerStartDate(range.startDate));
+            dispatch(setPlayerEndDate(range.endDate));
+            dispatch(setPlayerPageMode(range.isSingleDay));
+            dispatch(setPlayerCurrentPage(1));
+          }}
+        />
+      </Hero>
+      <PageBody>
+        {isErrorPlayers && <Error message="Error loading Player List" />}
+        {!searchedPlayer && (
+          <Typography sx={{ py: 4, textAlign: "center" }}>
+            Search for a player to see their record.
+          </Typography>
+        )}
+        {searchedPlayer && loading && <Loading cards />}
+        {searchedPlayer && isError && (
+          <Error message="Error loading Player Details." />
+        )}
+        {searchedPlayer && !loading && !isError && stats && gameResults && (
+          <>
+            <Stack
+              direction="row"
+              sx={{
+                flexWrap: "wrap",
+                gap: "20px",
+                mb: "40px",
+              }}
+            >
+              <PlayerRecord stats={stats} />
+              <FavouriteThrows stats={stats} />
             </Stack>
-          </Stack>
-
-          <Stack gap={1.5}>
-            {gameResults &&
-              gameResults.pages[currentPage - 1]?.data.map((x) => (
-                <MatchCard
-                  key={x.gameId}
-                  dateTime={dayjs.tz(x.time)}
-                  playerA={x.playerAName}
-                  moveA={x.playerAMove}
-                  playerB={x.playerBName}
-                  moveB={x.playerBMove}
-                  winner={x.result}
-                />
-              ))}
-          </Stack>
-          <PageNavigation
-            currentPage={currentPage}
-            dataPagesLength={gameResults.pages.length}
-            hasNextPage={hasNextPageGameResults}
-            isFetchingNextPage={isFetchingNextPageGameResults}
-            onPrev={() => dispatch(setPlayerCurrentPage(currentPage - 1))}
-            onNext={async () => {
-              if (currentPage < gameResults.pages.length) {
-                dispatch(setPlayerCurrentPage(currentPage + 1));
-              }
-
-              if (
-                currentPage === gameResults.pages.length &&
-                hasNextPageGameResults
-              ) {
-                await fetchNextPage();
-                dispatch(setPlayerCurrentPage(currentPage + 1));
-                return;
-              }
-            }}
-          />
-        </>
-      )}
+            <Typography variant="h2" sx={{ mb: "20px" }}>
+              Matches
+            </Typography>
+            <MatchList
+              matches={matches}
+              showDate={!isSingleDayMode}
+              emptyMessage="No matches to show for these dates."
+              pagination={{
+                currentPage: page,
+                loadedPages: gameResults.pages.length,
+                hasNextPage,
+                isFetchingNextPage,
+                fetchNextPage,
+                onPageChange: (x) => dispatch(setPlayerCurrentPage(x)),
+              }}
+            />
+          </>
+        )}
+      </PageBody>
     </>
   );
 }

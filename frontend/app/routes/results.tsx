@@ -1,10 +1,7 @@
-import { Stack } from "@mui/material";
-import SectionHeader from "~/components/sectionHeader";
+import { Button, Stack } from "@mui/material";
 import {
-  api,
-  ApiSearchParamsKeys,
   useGetGameResultsInfiniteQuery,
-  type ApiSearchParams,
+  useGetMetaDataQuery,
 } from "~/store/apiSlice";
 import {
   selectResultsUI,
@@ -17,16 +14,19 @@ import dayjs from "dayjs";
 import { useAppDispatch } from "~/store";
 import Error from "~/components/error";
 import Loading from "~/components/loading";
-import { useEffect, useState } from "react";
-import { MatchCard } from "~/components/matchCard";
+import MatchList from "~/components/matchList";
 import type { Route } from "./+types/results";
 import { withLeagueTitle } from "~/constants/meta";
-import { PageNavigation } from "~/components/pageNavigation";
-import { FilterForm } from "~/components/filter";
+import { DateField } from "~/components/filter";
+import Hero from "~/components/hero";
+import Mascot from "~/components/mascot";
+import PageBody from "~/components/pageBody";
+import { moveColors } from "~/constants/theme";
+import { Move } from "~/constants/moves";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: withLeagueTitle("Results") },
+    { title: withLeagueTitle("By date") },
     { name: "description", content: "Browse match history by date." },
   ];
 }
@@ -35,97 +35,93 @@ export default function Results() {
   const dispatch = useAppDispatch();
 
   const { startDate, currentPage } = useSelector(selectResultsUI);
-
-  const [endDate, setEndDate] = useState(
-    dayjs.tz(startDate).endOf("day").valueOf(),
-  );
-
-  useEffect(() => {
-    setEndDate(dayjs.tz(startDate).endOf("day").valueOf());
-  }, [startDate]);
+  const { data: metadata } = useGetMetaDataQuery();
 
   const {
     data,
-    isLoading,
     isFetching,
     isError,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
-  } = useGetGameResultsInfiniteQuery({
-    pageSize: defaultPageSize,
-    timeStart: startDate,
-    timeEnd: dayjs.tz(startDate).endOf("day").valueOf(),
-  });
+  } = useGetGameResultsInfiniteQuery(
+    {
+      pageSize: defaultPageSize,
+      timeStart: startDate,
+      timeEnd: dayjs.tz(startDate).endOf("day").valueOf(),
+    },
+    { refetchOnMountOrArgChange: 30 },
+  );
+
+  const day = dayjs.tz(startDate);
+  const load = (date: number) => {
+    dispatch(setResultsStartDate(date));
+    dispatch(setResultsCurrentPage(1));
+  };
+
+  const loading = isFetching && !isFetchingNextPage;
+  // The remembered page may be gone from the cache
+  const page = Math.min(currentPage, data?.pages.length ?? 1);
+  const matches = data?.pages[page - 1]?.data ?? [];
 
   return (
     <>
-      <SectionHeader title="Game Results" />
-      <FilterForm
-        showAutocomplete={false}
-        showEndDate={false}
-        startDate={startDate}
-        loadLoading={isLoading || isFetching}
-        onLoadClick={({ startDate: newStartDate }) => {
-          dispatch(setResultsStartDate(newStartDate));
-          dispatch(setResultsCurrentPage(1));
-          dispatch(
-            api.util.invalidateTags([
-              {
-                type: "GameResults",
-                id: JSON.stringify(
-                  {
-                    pageSize: defaultPageSize,
-                    timeStart: startDate,
-                    timeEnd: endDate,
-                  } as ApiSearchParams,
-                  ApiSearchParamsKeys,
-                ),
-              },
-            ]),
-          );
-        }}
-      />
-      {(isLoading || isFetching) && <Loading />}
-      {isError && <Error message="Error loading Game Results." />}
-      {!isLoading && !isFetching && !isError && (
-        <>
-          <Stack gap={2} my={4}>
-            {data &&
-              data.pages[currentPage - 1]?.data.map((x) => (
-                <MatchCard
-                  key={x.gameId}
-                  dateTime={dayjs.tz(x.time)}
-                  playerA={x.playerAName}
-                  moveA={x.playerAMove}
-                  playerB={x.playerBName}
-                  moveB={x.playerBMove}
-                  winner={x.result}
-                />
-              ))}
-          </Stack>
-          {data && data.pages[currentPage - 1]?.data.length > 0 && (
-            <PageNavigation
-              currentPage={currentPage}
-              dataPagesLength={data.pages.length}
-              hasNextPage={hasNextPage}
-              isFetchingNextPage={isFetchingNextPage}
-              onPrev={() => dispatch(setResultsCurrentPage(currentPage - 1))}
-              onNext={async () => {
-                if (currentPage < data.pages.length) {
-                  dispatch(setResultsCurrentPage(currentPage + 1));
-                }
-
-                if (currentPage === data.pages.length && hasNextPage) {
-                  await fetchNextPage();
-                  dispatch(setResultsCurrentPage(currentPage + 1));
-                  return;
-                }
-              }}
-            />
-          )}
-        </>
-      )}
+      <Hero
+        title={day.format("dddd D MMMM")}
+        color={moveColors[Move.PAPER].full}
+        side={<Mascot move={Move.PAPER} />}
+      >
+        <Stack
+          direction="row"
+          sx={{
+            flexWrap: "wrap",
+            alignItems: "flex-end",
+            gap: "10px",
+          }}
+        >
+          <Button
+            aria-label="Previous day"
+            sx={{ borderRadius: "16px", minWidth: 56, px: 0, fontSize: 30 }}
+            disabled={
+              !!metadata && !day.isAfter(dayjs.tz(metadata.earliestTime), "day")
+            }
+            onClick={() => load(day.subtract(1, "day").valueOf())}
+          >
+            ‹
+          </Button>
+          <DateField
+            label="Date"
+            value={startDate}
+            onChange={(x) => load(x.startOf("day").valueOf())}
+          />
+          <Button
+            aria-label="Next day"
+            sx={{ borderRadius: "16px", minWidth: 56, px: 0, fontSize: 30 }}
+            disabled={!day.isBefore(dayjs.tz(), "day")}
+            onClick={() => load(day.add(1, "day").valueOf())}
+          >
+            ›
+          </Button>
+        </Stack>
+      </Hero>
+      <PageBody>
+        {loading && <Loading />}
+        {isError && <Error message="Error loading Game Results." />}
+        {!loading && !isError && data && (
+          <MatchList
+            matches={matches}
+            emptyMessage="No matches on this day."
+            pagination={{
+              currentPage: page,
+              loadedPages: data.pages.length,
+              hasNextPage,
+              isFetchingNextPage,
+              fetchNextPage,
+              onPageChange: (x) => dispatch(setResultsCurrentPage(x)),
+            }}
+          />
+        )}
+      </PageBody>
     </>
   );
 }
