@@ -10,6 +10,7 @@ import {
 } from "~/store/uiSlice";
 import { useSelector } from "react-redux";
 import { defaultPageSize } from "~/constants/pageSize";
+import { startOfToday } from "~/constants/today";
 import dayjs from "dayjs";
 import { useAppDispatch } from "~/store";
 import Error from "~/components/error";
@@ -34,7 +35,8 @@ export function meta({}: Route.MetaArgs) {
 export default function Results() {
   const dispatch = useAppDispatch();
 
-  const { startDate, currentPage } = useSelector(selectResultsUI);
+  const { startDate = startOfToday(), currentPage } =
+    useSelector(selectResultsUI);
   const { data: metadata } = useGetMetaDataQuery();
 
   const {

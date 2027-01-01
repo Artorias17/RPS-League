@@ -18,6 +18,7 @@ import Error from "~/components/error";
 import Loading from "~/components/loading";
 import type { Route } from "./+types/player";
 import { defaultPageSize } from "~/constants/pageSize";
+import { endOfToday, startOfToday } from "~/constants/today";
 import { withLeagueTitle } from "~/constants/meta";
 import { DateRange } from "~/components/filter";
 import Hero from "~/components/hero";
@@ -43,8 +44,13 @@ export function meta({}: Route.MetaArgs) {
 export default function Player() {
   const dispatch = useAppDispatch();
 
-  const { currentPage, searchedPlayer, startDate, endDate, isSingleDayMode } =
-    useSelector(selectPlayerUI);
+  const {
+    currentPage,
+    searchedPlayer,
+    startDate = startOfToday(),
+    endDate = endOfToday(),
+    isSingleDayMode,
+  } = useSelector(selectPlayerUI);
 
   const {
     data: players,

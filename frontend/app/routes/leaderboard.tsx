@@ -11,6 +11,7 @@ import {
 } from "~/store/uiSlice";
 import { useSelector } from "react-redux";
 import { defaultPageSize } from "~/constants/pageSize";
+import { endOfToday, startOfToday } from "~/constants/today";
 import { useAppDispatch } from "~/store";
 import Error from "~/components/error";
 import Loading from "~/components/loading";
@@ -36,8 +37,13 @@ export function meta({}: Route.MetaArgs) {
 export default function Leaderboard() {
   const dispatch = useAppDispatch();
 
-  const { startDate, endDate, isSingleDayMode, currentPage, sort } =
-    useSelector(selectLeaderboardUI);
+  const {
+    startDate = startOfToday(),
+    endDate = endOfToday(),
+    isSingleDayMode,
+    currentPage,
+    sort,
+  } = useSelector(selectLeaderboardUI);
 
   const {
     data,

@@ -9,9 +9,10 @@ dayjs.extend(timezone);
 dayjs.tz.setDefault("UTC");
 
 type UIState = {
+  // A date left out means today
   leaderboard: {
-    startDate: number;
-    endDate: number;
+    startDate?: number;
+    endDate?: number;
     isSingleDayMode: boolean;
     currentPage: number;
     sort: "wins" | "rate";
@@ -19,12 +20,12 @@ type UIState = {
   player: {
     currentPage: number;
     searchedPlayer: string;
-    startDate: number;
-    endDate: number;
+    startDate?: number;
+    endDate?: number;
     isSingleDayMode: boolean;
   };
   results: {
-    startDate: number;
+    startDate?: number;
     currentPage: number;
   };
   /** Each player's look in the arena, by name */
@@ -37,8 +38,6 @@ export const ui = createSlice({
   name: "ui",
   initialState: {
     leaderboard: {
-      startDate: dayjs.tz().startOf("day").valueOf(),
-      endDate: dayjs.tz().endOf("day").valueOf(),
       isSingleDayMode: true,
       currentPage: 1,
       sort: "wins",
@@ -47,12 +46,9 @@ export const ui = createSlice({
       currentPage: 1,
       searchedPlayer: "",
       isSingleDayMode: true,
-      startDate: dayjs.tz().startOf("day").valueOf(),
-      endDate: dayjs.tz().endOf("day").valueOf(),
     },
     results: {
       currentPage: 1,
-      startDate: dayjs.tz().startOf("day").valueOf(),
     },
     looks: {},
   } as UIState,
