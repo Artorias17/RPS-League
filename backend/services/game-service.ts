@@ -126,9 +126,8 @@ export async function getGameResultsWithFilter(
       take: take && take + 1,
       where,
       cursor,
-      orderBy: {
-        time: "desc",
-      },
+      // gameId settles games with the same time, so pages neither skip nor repeat
+      orderBy: [{ time: "desc" }, { gameId: "desc" }],
     });
 
     let nextPageCursor: string | null = null;
