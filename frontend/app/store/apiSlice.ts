@@ -4,7 +4,7 @@ import {
   type GameResult,
   type PaginatedGameResults,
   type PaginatedLeaderboard,
-  type Player,
+  type PlayerStats,
 } from "./types";
 import { defaultPageSize, pageSizes } from "~/constants/pageSize";
 
@@ -13,6 +13,7 @@ export type ApiSearchParams = {
   timeEnd?: number;
   pageSize: number;
   playerName?: string;
+  sort?: "wins" | "rate";
 };
 
 export const ApiSearchParamsKeys = Object.keys({
@@ -20,7 +21,16 @@ export const ApiSearchParamsKeys = Object.keys({
   timeEnd: undefined,
   pageSize: defaultPageSize,
   playerName: undefined,
+  sort: undefined,
 } as ApiSearchParams);
+
+export type LiveFeed = {
+  /** Newest first */
+  results: GameResult[];
+  connected: boolean;
+  /** The connection failed and has not come back */
+  lost: boolean;
+};
 
 // Same-origin proxy route
 const BASE_API_URL = "/api";
@@ -35,30 +45,49 @@ export const api = createApi({
     "GameResults",
   ],
   endpoints: (builder) => ({
-    streamLiveGameResults: builder.query<GameResult[], void>({
-      queryFn: () => ({ data: [] }),
+    streamLiveGameResults: builder.query<LiveFeed, void>({
+      queryFn: () => ({
+        data: { results: [], connected: false, lost: false },
+      }),
       onCacheEntryAdded: async (
         arg,
         { updateCachedData, cacheDataLoaded, cacheEntryRemoved },
       ) => {
         await cacheDataLoaded;
 
-        const es = new EventSource(`${BASE_API_URL}/games/live`);
+        let es: EventSource;
+        let retry: ReturnType<typeof setTimeout> | undefined;
 
-        es.onmessage = (event) => {
-          const newGameResult = JSON.parse(event.data) as GameResult;
+        const setConnected = (connected: boolean) =>
           updateCachedData((draft) => {
-            draft.unshift(newGameResult);
-            if (draft.length > Math.max(...pageSizes)) {
-              draft.pop();
-            }
+            draft.connected = connected;
+            draft.lost = !connected;
           });
-        };
 
-        es.onerror = () => es.close();
+        const connect = () => {
+          es = new EventSource(`${BASE_API_URL}/games/live`);
+          es.onopen = () => setConnected(true);
+          es.onmessage = (event) => {
+            const game = JSON.parse(event.data) as GameResult;
+            updateCachedData(({ results }) => {
+              if (results.some((x) => x.gameId === game.gameId)) return;
+              results.unshift(game);
+              if (results.length > Math.max(...pageSizes)) results.pop();
+            });
+          };
+          es.onerror = () => {
+            setConnected(false);
+            // The browser retries a dropped stream, but not a refused one
+            if (es.readyState === EventSource.CLOSED) {
+              retry = setTimeout(connect, 3000);
+            }
+          };
+        };
+        connect();
 
         await cacheEntryRemoved;
-        es.close();
+        clearTimeout(retry);
+        es!.close();
       },
     }),
     getGameResults: builder.infiniteQuery<
@@ -90,9 +119,13 @@ export const api = createApi({
       }),
       providesTags: () => [{ type: "PlayerNames" as const, id: "LIST" }],
     }),
-    getGamePlayerStats: builder.query<Player, string>({
-      query: (name: string) => ({
-        url: `/players/${name}/stats`,
+    getGamePlayerStats: builder.query<
+      PlayerStats,
+      { name: string; timeStart: number; timeEnd: number }
+    >({
+      query: ({ name, ...params }) => ({
+        url: `/players/${encodeURIComponent(name)}/stats`,
+        params,
       }),
       providesTags: () => [{ type: "PlayerStats", id: "LIST" }],
     }),

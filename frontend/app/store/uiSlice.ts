@@ -14,6 +14,7 @@ type UIState = {
     endDate: number;
     isSingleDayMode: boolean;
     currentPage: number;
+    sort: "wins" | "rate";
   };
   player: {
     currentPage: number;
@@ -26,6 +27,10 @@ type UIState = {
     startDate: number;
     currentPage: number;
   };
+  /** Each player's look in the arena, by name */
+  looks: Record<string, string>;
+  /** The match the arena last had on screen */
+  lastShownGameId?: string;
 };
 
 export const ui = createSlice({
@@ -36,6 +41,7 @@ export const ui = createSlice({
       endDate: dayjs.tz().endOf("day").valueOf(),
       isSingleDayMode: true,
       currentPage: 1,
+      sort: "wins",
     },
     player: {
       currentPage: 1,
@@ -48,6 +54,7 @@ export const ui = createSlice({
       currentPage: 1,
       startDate: dayjs.tz().startOf("day").valueOf(),
     },
+    looks: {},
   } as UIState,
   reducers: {
     setLeaderboardStartDate: (state, action: PayloadAction<number>) => {
@@ -61,6 +68,18 @@ export const ui = createSlice({
     },
     setLeaderboardPageMode: (state, action: PayloadAction<boolean>) => {
       state.leaderboard.isSingleDayMode = action.payload;
+    },
+    setLeaderboardSort: (
+      state,
+      action: PayloadAction<UIState["leaderboard"]["sort"]>,
+    ) => {
+      state.leaderboard.sort = action.payload;
+    },
+    addLook: (state, action: PayloadAction<{ name: string; look: string }>) => {
+      state.looks[action.payload.name] = action.payload.look;
+    },
+    setLastShownGameId: (state, action: PayloadAction<string>) => {
+      state.lastShownGameId = action.payload;
     },
     setPlayerStartDate: (state, action: PayloadAction<number>) => {
       state.player.startDate = action.payload;
@@ -91,6 +110,9 @@ export const {
   setLeaderboardEndDate,
   setLeaderboardCurrentPage,
   setLeaderboardPageMode,
+  setLeaderboardSort,
+  addLook,
+  setLastShownGameId,
   setPlayerStartDate,
   setPlayerEndDate,
   setPlayerCurrentPage,

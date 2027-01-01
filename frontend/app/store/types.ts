@@ -27,6 +27,12 @@ export type Player = {
   matches: number;
 };
 
+export type PlayerStats = Player & {
+  rock: number;
+  paper: number;
+  scissors: number;
+};
+
 export type PaginatedLeaderboard = PaginatedData<Player>;
 
 export type Metadata = {
