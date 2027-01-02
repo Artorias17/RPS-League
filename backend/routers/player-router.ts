@@ -14,6 +14,8 @@ import { ValidationRules } from "../types/validation-rules";
 
 const playerRouter = Router();
 
+const isOptionalTime = (v?: number) => v === undefined || (!isNaN(v) && v >= 0);
+
 playerRouter.get("/", async (req: Request, res: Response) => {
   console.info("[GET Player Names Endpoint] Got a connection.");
   const names = await getPlayerNames();
@@ -39,11 +41,15 @@ playerRouter.get("/:name/stats", async (req: Request, res: Response) => {
     start: timeStart ? Number.parseInt(timeStart) : undefined,
     end: timeEnd ? Number.parseInt(timeEnd) : undefined,
   };
-  const isTime = (v?: number) => v === undefined || (!isNaN(v) && v >= 0);
-  if (!isTime(params.start) || !isTime(params.end)) {
-    res.status(400).send("Invalid time range");
-    return;
-  }
+
+  const rules: ValidationRules<typeof params> = {
+    start: isOptionalTime,
+    end: isOptionalTime,
+  };
+  const validated = validateQueryParams(params, rules, (msg) =>
+    res.status(400).send(msg),
+  );
+  if (Object.keys(validated).length === 0) return;
 
   const player = await getPlayerStatsByName(name);
 
@@ -54,8 +60,8 @@ playerRouter.get("/:name/stats", async (req: Request, res: Response) => {
 
   const totals = await getPlayerTotals(name, {
     startDate:
-      params.start !== undefined ? new Date(params.start) : undefined,
-    endDate: params.end !== undefined ? new Date(params.end) : undefined,
+      validated.start !== undefined ? new Date(validated.start) : undefined,
+    endDate: validated.end !== undefined ? new Date(validated.end) : undefined,
   });
 
   // rank is the all-time one; everything else covers the requested period
@@ -87,8 +93,8 @@ playerRouter.get("/leaderboard", async (req: Request, res: Response) => {
   };
 
   const rules: ValidationRules<typeof params> = {
-    start: (v) => v === undefined || (!isNaN(v) && v >= 0),
-    end: (v) => v === undefined || (!isNaN(v) && v >= 0),
+    start: isOptionalTime,
+    end: isOptionalTime,
     pageSize: (v) => !isNaN(v) && v > 0 && v <= MAX_PAGE_SIZE,
     // "" means first page
     cursor: (v) => v !== null && (v === "" || isValidCursor(v)),
