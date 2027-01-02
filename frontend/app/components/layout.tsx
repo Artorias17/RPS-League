@@ -20,6 +20,8 @@ export default function Layout({
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
+        {/* MUI adds its global styles here, after app.css has set the layer order */}
+        <meta name="emotion-insertion-point" content="" />
       </head>
       <body>
         <StyledEngineProvider enableCssLayer>
