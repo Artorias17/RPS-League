@@ -6,7 +6,7 @@ import {
   type PaginatedLeaderboard,
   type PlayerStats,
 } from "./types";
-import { defaultPageSize, pageSizes } from "~/constants/pageSize";
+import { pageSizes } from "~/constants/pageSize";
 
 export type ApiSearchParams = {
   timeStart?: number;
@@ -15,14 +15,6 @@ export type ApiSearchParams = {
   playerName?: string;
   sort?: "wins" | "rate";
 };
-
-export const ApiSearchParamsKeys = Object.keys({
-  timeStart: undefined,
-  timeEnd: undefined,
-  pageSize: defaultPageSize,
-  playerName: undefined,
-  sort: undefined,
-} as ApiSearchParams);
 
 export type LiveFeed = {
   /** Newest first */
@@ -37,13 +29,8 @@ const BASE_API_URL = "/api";
 
 export const api = createApi({
   baseQuery: fetchBaseQuery({ baseUrl: BASE_API_URL }),
-  tagTypes: [
-    "MetaData",
-    "Leaderboard",
-    "PlayerNames",
-    "PlayerStats",
-    "GameResults",
-  ],
+  // Only these two are refreshed by tag, after each backend fetch
+  tagTypes: ["MetaData", "PlayerNames"],
   endpoints: (builder) => ({
     streamLiveGameResults: builder.query<LiveFeed, void>({
       queryFn: () => ({
@@ -106,18 +93,12 @@ export const api = createApi({
         initialPageParam: "",
         getNextPageParam: (results) => results.cursor ?? undefined,
       },
-      providesTags: (result, error, arg) => [
-        {
-          type: "GameResults" as const,
-          id: JSON.stringify(arg, ApiSearchParamsKeys),
-        },
-      ],
     }),
     getGamePlayers: builder.query<string[], void>({
       query: () => ({
         url: "/players",
       }),
-      providesTags: () => [{ type: "PlayerNames" as const, id: "LIST" }],
+      providesTags: ["PlayerNames"],
     }),
     getGamePlayerStats: builder.query<
       PlayerStats,
@@ -127,7 +108,6 @@ export const api = createApi({
         url: `/players/${encodeURIComponent(name)}/stats`,
         params,
       }),
-      providesTags: () => [{ type: "PlayerStats", id: "LIST" }],
     }),
     getLeaderboard: builder.infiniteQuery<
       PaginatedLeaderboard,
@@ -145,17 +125,12 @@ export const api = createApi({
         initialPageParam: "",
         getNextPageParam: (results) => results.cursor ?? undefined,
       },
-      providesTags: (data) => [{ type: "Leaderboard" as const, id: "LIST" }],
     }),
     getMetaData: builder.query<Metadata, void>({
       query: () => ({
         url: "/metadata",
       }),
-      providesTags: (data) => {
-        return data
-          ? [{ type: "MetaData" as const, id: data.nextFetchAt }]
-          : [{ type: "MetaData" as const }];
-      },
+      providesTags: ["MetaData"],
       // Runs after every fetch, so each refresh schedules the next
       onQueryStarted: async (arg, { queryFulfilled, dispatch }) => {
         // A failed fetch retries in a minute, so the refresh cycle never stops
@@ -167,12 +142,7 @@ export const api = createApi({
         } catch {}
 
         setTimeout(() => {
-          dispatch(
-            api.util.invalidateTags([
-              "MetaData",
-              { type: "PlayerNames" as const, id: "LIST" },
-            ]),
-          );
+          dispatch(api.util.invalidateTags(["MetaData", "PlayerNames"]));
         }, delay);
       },
     }),
