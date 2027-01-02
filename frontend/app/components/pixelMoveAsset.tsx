@@ -1,4 +1,5 @@
-import { Box } from "@mui/material";
+import MotionBox from "~/components/motionBox";
+import type { MotionProps } from "motion/react";
 import sheet from "~/assets/sprites/items.json";
 import image from "~/assets/sprites/items.png?url";
 import { moveFrames, type Move, type Mood } from "~/constants/moves";
@@ -9,11 +10,13 @@ export default function PixelMoveAsset({
   mood = "idle",
   className,
   style,
+  animation,
 }: {
   move: Move;
   mood?: Mood;
   className?: string;
   style?: React.CSSProperties;
+  animation?: MotionProps;
 }) {
   const key = sheet.animations.Items[moveFrames[move][mood]];
   // Its place in the PNG, and in the 32 by 32 picture (empty edges are cut off)
@@ -21,7 +24,7 @@ export default function PixelMoveAsset({
     sheet.frames[key as keyof typeof sheet.frames];
 
   return (
-    <Box className={className} style={style}>
+    <MotionBox className={className} style={style} {...animation}>
       <svg
         viewBox={`0 0 ${sourceSize.w} ${sourceSize.h}`}
         aria-hidden
@@ -40,6 +43,6 @@ export default function PixelMoveAsset({
           />
         </svg>
       </svg>
-    </Box>
+    </MotionBox>
   );
 }

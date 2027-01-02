@@ -1,3 +1,5 @@
+import MotionBox from "~/components/motionBox";
+import { hop } from "~/constants/animations";
 import { Box, Typography } from "@mui/material";
 import PixelMoveAsset from "~/components/pixelMoveAsset";
 import { calculateWinRate } from "~/lib/calculateWinRate";
@@ -12,17 +14,17 @@ export default function Podium({ players }: { players: Player[] }) {
         // An empty step keeps the others in position
         if (!player) return <Box key={place} />;
         return (
-          <Box
+          <MotionBox
             key={`${place}-${player.name}`}
             className="flex min-w-0 flex-col items-center"
-            style={{
-              animation: `rise .7s cubic-bezier(.3,1.5,.5,1) ${delay}s backwards`,
-            }}>
+            initial={{ y: "90%" }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.7, delay, ease: [0.3, 1.5, 0.5, 1] }}>
             <PixelMoveAsset
               move={move}
               mood={mood}
               className="w-3/5 origin-bottom"
-              style={{ animation: `hop ${3.4 + delay}s ease-in-out infinite` }}
+              animation={hop(3.4 + delay)}
             />
             <Box
               className="-mt-1 w-full rounded-t-2xl bg-violet px-2 py-3.5 text-center wrap-anywhere text-white"
@@ -41,7 +43,7 @@ export default function Podium({ players }: { players: Player[] }) {
                 {calculateWinRate(player.wins, player.matches)}%
               </Typography>
             </Box>
-          </Box>
+          </MotionBox>
         );
       })}
     </Box>

@@ -1,3 +1,4 @@
+import MotionBox from "~/components/motionBox";
 import {
   Box,
   Table,
@@ -46,11 +47,17 @@ export default function Standings({ players }: { players: Player[] }) {
                 {player.name}
               </TableCell>
               <TableCell aria-hidden>
-                <Box
-                  className="flex h-5 overflow-hidden rounded-lg"
+                <MotionBox
+                  className="flex h-5 origin-left overflow-hidden rounded-lg"
                   style={{
                     width: `${(player.matches / most) * 100}%`,
-                    animation: `grow .8s cubic-bezier(.3,1.3,.5,1) ${i * 0.03}s backwards`,
+                  }}
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{
+                    duration: 0.8,
+                    delay: i * 0.03,
+                    ease: [0.3, 1.3, 0.5, 1],
                   }}>
                   {PARTS.map((x) => (
                     <Box
@@ -61,7 +68,7 @@ export default function Standings({ players }: { players: Player[] }) {
                       }}
                     />
                   ))}
-                </Box>
+                </MotionBox>
               </TableCell>
               {PARTS.map((x) => (
                 <TableCell

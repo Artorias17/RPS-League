@@ -1,3 +1,5 @@
+import { useReducedMotion } from "motion/react";
+import MotionBox from "~/components/motionBox";
 import { Box, Typography } from "@mui/material";
 import dayjs from "dayjs";
 import { moveLabel, type Move } from "~/constants/moves";
@@ -19,20 +21,25 @@ function Side({
   move: Move;
   result: Result;
   winner: Result;
-  delay: string;
+  delay: number;
   right?: boolean;
 }) {
   const draw = result === Result.Draw;
+  const reducedMotion = useReducedMotion();
   const won = result === winner;
   const background = moveColors[move][draw || won ? "full" : "pale"];
 
   return (
-    <Box
+    <MotionBox
       className={`relative flex min-w-0 items-center gap-1.5 px-2.5 py-2.5 md:gap-3 md:px-4 ${won ? "flex-8" : "flex-5"} ${right ? "flex-row-reverse text-right" : "text-left"}`}
-      style={{
-        background,
-        animation: `shove .8s cubic-bezier(.3,1.7,.5,1) ${delay} backwards`,
-      }}>
+      style={{ background }}
+      initial={{ flexGrow: 1.3 }}
+      animate={{ flexGrow: won ? 8 : 5 }}
+      transition={
+        reducedMotion
+          ? { duration: 0 }
+          : { duration: 0.8, delay, ease: [0.3, 1.7, 0.5, 1] }
+      }>
       {/* The slanted seam between the two sides */}
       {right && (
         <Box
@@ -54,18 +61,18 @@ function Side({
           {draw ? ", draw" : won ? " wins" : " loses"}
         </Typography>
       </Box>
-    </Box>
+    </MotionBox>
   );
 }
 
 export default function MatchRow({
   match,
   showDate = false,
-  delay = "0s",
+  delay = 0,
 }: {
   match: GameResult;
   showDate?: boolean;
-  delay?: string;
+  delay?: number;
 }) {
   const time = dayjs.tz(match.time);
 

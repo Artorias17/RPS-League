@@ -1,3 +1,5 @@
+import MotionBox from "~/components/motionBox";
+import { bob, popTransition } from "~/constants/animations";
 import { Box, Typography } from "@mui/material";
 import { useArena } from "~/arena/useArena";
 import LiveBadge from "~/components/liveBadge";
@@ -46,18 +48,17 @@ export default function Arena({
           <Box data-el="namePlayerB" className="min-w-0 art-basis-64" />
         </Box>
         {/* Always takes up its space, so nothing jumps when it appears */}
-        <Box
-          className={`mt-3.5 flex items-end justify-center gap-3 ${waiting ? "animate-pop" : "invisible"}`}>
-          <PixelMoveAsset
-            move={Move.ROCK}
-            className="w-16"
-            style={{ animation: "bob 1.1s ease-in-out infinite" }}
-          />
+        <MotionBox
+          initial={false}
+          animate={waiting ? { scale: [0.6, 1], rotate: [-3, 0] } : {}}
+          transition={popTransition}
+          className={`mt-3.5 flex items-end justify-center gap-3 ${waiting ? "" : "invisible"}`}>
+          <PixelMoveAsset move={Move.ROCK} className="w-16" animation={bob()} />
           <Box className="flex flex-col items-center gap-1">
             <PixelMoveAsset
               move={Move.PAPER}
               className="w-16"
-              style={{ animation: "bob 1.1s ease-in-out 0.1s infinite" }}
+              animation={bob(0.1)}
             />
             <Typography className="text-lg text-white">
               Waiting for the next game…
@@ -66,9 +67,9 @@ export default function Arena({
           <PixelMoveAsset
             move={Move.SCISSORS}
             className="w-16"
-            style={{ animation: "bob 1.1s ease-in-out 0.2s infinite" }}
+            animation={bob(0.2)}
           />
-        </Box>
+        </MotionBox>
       </Box>
       {/* The fight is hidden from screen readers: read out its result instead */}
       <ResultAnnouncement match={announced} />

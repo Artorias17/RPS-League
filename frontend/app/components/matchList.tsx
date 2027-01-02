@@ -27,7 +27,7 @@ export default function MatchList({
             key={x.gameId}
             match={x}
             showDate={showDate}
-            delay={`${(i % 10) * 0.06}s`}
+            delay={(i % 10) * 0.06}
           />
         ))}
       </Box>

@@ -1,3 +1,4 @@
+import { bob } from "~/constants/animations";
 import { Box, Typography } from "@mui/material";
 import { moves } from "~/constants/moves";
 import PixelMoveAsset from "./pixelMoveAsset";
@@ -8,11 +9,7 @@ export default function Waiting({ lost }: { lost: boolean }) {
       <Box className="flex min-h-150 flex-col items-center justify-center gap-11 px-4 py-12 text-center sm:px-8 lg:px-10">
         <Box className="grid w-full max-w-2xl grid-cols-3 gap-3 sm:gap-8 lg:gap-12">
           {moves.map((move, i) => (
-            <PixelMoveAsset
-              key={move}
-              move={move}
-              style={{ animation: `bob 1.1s ease-in-out ${i * 0.2}s infinite` }}
-            />
+            <PixelMoveAsset key={move} move={move} animation={bob(i * 0.2)} />
           ))}
         </Box>
         <Box role="status">

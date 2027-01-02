@@ -1,3 +1,4 @@
+import { MotionConfig } from "motion/react";
 import { Box, CssBaseline } from "@mui/material";
 import { StyledEngineProvider, ThemeProvider } from "@mui/material/styles";
 import { Links, Meta, Scripts, ScrollRestoration } from "react-router";
@@ -27,14 +28,17 @@ export default function Layout({
         <StyledEngineProvider enableCssLayer>
           <ThemeProvider theme={theme}>
             <CssBaseline />
-            <Box className="flex min-h-dvh flex-col">
-              {!hideNav && <Navbar />}
-              <Box component="main" className="flex-1">
-                {children}
+            {/* Stops movement for people who have asked their system for less */}
+            <MotionConfig reducedMotion="user">
+              <Box className="flex min-h-dvh flex-col">
+                {!hideNav && <Navbar />}
+                <Box component="main" className="flex-1">
+                  {children}
+                </Box>
+                <Footer className="px-5 pt-3 pb-7" />
+                {!hideNav && <RefreshButton />}
               </Box>
-              <Footer className="px-5 pt-3 pb-7" />
-              {!hideNav && <RefreshButton />}
-            </Box>
+            </MotionConfig>
           </ThemeProvider>
         </StyledEngineProvider>
         <ScrollRestoration />
