@@ -6,6 +6,8 @@ export type Screen<T> = {
   /** Returns true if the match is shown already at its result */
   show(match: T): boolean;
   skipToResult(): void;
+  /** The hold is over and no match is waiting */
+  rest(): void;
 };
 
 export function createMatchQueue<T>(
@@ -31,7 +33,8 @@ export function createMatchQueue<T>(
     fighting = undefined;
     holdTimer = setTimeout(() => {
       holdTimer = undefined;
-      startNext();
+      if (upNext === undefined) screen.rest();
+      else startNext();
     }, RESULT_HOLD_MS);
   }
 

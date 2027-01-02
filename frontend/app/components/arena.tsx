@@ -1,7 +1,9 @@
-import { Box } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import { useArena } from "~/arena/useArena";
 import LiveBadge from "~/components/liveBadge";
+import PixelMoveAsset from "~/components/pixelMoveAsset";
 import ResultAnnouncement from "~/components/resultAnnouncement";
+import { Move } from "~/constants/moves";
 import type { GameResult } from "~/store/types";
 
 /** The live pixel-art fight. The drawing happens in useArena. */
@@ -15,7 +17,7 @@ export default function Arena({
   live: boolean;
   onResult: (match: GameResult) => void;
 }) {
-  const { arenaRef, announced } = useArena(results, onResult);
+  const { arenaRef, announced, waiting } = useArena(results, onResult);
 
   return (
     <Box
@@ -42,6 +44,30 @@ export default function Arena({
         <Box className="mx-auto mt-3.5 flex max-w-6xl justify-between gap-4 text-center text-lg leading-tight font-extrabold wrap-anywhere md:text-xl xl:text-3xl">
           <Box data-el="namePlayerA" className="min-w-0 art-basis-64" />
           <Box data-el="namePlayerB" className="min-w-0 art-basis-64" />
+        </Box>
+        {/* Always takes up its space, so nothing jumps when it appears */}
+        <Box
+          className={`mt-3.5 flex items-end justify-center gap-3 ${waiting ? "animate-pop" : "invisible"}`}>
+          <PixelMoveAsset
+            move={Move.ROCK}
+            className="w-16"
+            style={{ animation: "bob 1.1s ease-in-out infinite" }}
+          />
+          <Box className="flex flex-col items-center gap-1">
+            <PixelMoveAsset
+              move={Move.PAPER}
+              className="w-16"
+              style={{ animation: "bob 1.1s ease-in-out 0.1s infinite" }}
+            />
+            <Typography className="text-lg text-white">
+              Waiting for the next game…
+            </Typography>
+          </Box>
+          <PixelMoveAsset
+            move={Move.SCISSORS}
+            className="w-16"
+            style={{ animation: "bob 1.1s ease-in-out 0.2s infinite" }}
+          />
         </Box>
       </Box>
       {/* The fight is hidden from screen readers: read out its result instead */}

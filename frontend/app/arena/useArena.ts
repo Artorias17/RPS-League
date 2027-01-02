@@ -38,6 +38,8 @@ export function useArena(
   // The last fight to finish here, for screen readers
   const [announced, setAnnounced] = useState<GameResult>();
 
+  const [waiting, setWaiting] = useState(false);
+
   const store = useStore<RootState>();
   const dispatch = useAppDispatch();
 
@@ -51,6 +53,7 @@ export function useArena(
     const show = (game: GameResult, atResult = false) => {
       const current = playback.current!;
       current.match = game;
+      setWaiting(false);
       nameA.textContent = game.playerAName;
       nameB.textContent = game.playerBName;
       const skip = atResult || reducedMotion.matches;
@@ -59,7 +62,11 @@ export function useArena(
     };
 
     const queue = createMatchQueue<GameResult>(
-      { show, skipToResult: () => (playback.current!.time = RESULT_AT) },
+      {
+        show,
+        skipToResult: () => (playback.current!.time = RESULT_AT),
+        rest: () => setWaiting(true),
+      },
       (game) => {
         setAnnounced(game);
         latestOnResult.current(game);
@@ -105,6 +112,7 @@ export function useArena(
       // the page was left
       if (newest.gameId === store.getState().ui.lastShownGameId) {
         show(newest, true);
+        setWaiting(true);
       } else {
         queue.add(newest);
       }
@@ -133,5 +141,5 @@ export function useArena(
     if (current.time >= RESULT_AT) queue.resultShown();
   });
 
-  return { arenaRef, announced };
+  return { arenaRef, announced, waiting };
 }
