@@ -1,4 +1,3 @@
-/* MUI's styles sit in "mui", so Tailwind classes override them without !important */
 @layer theme, base, mui, components, utilities;
 @import "tailwindcss";
 

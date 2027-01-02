@@ -1,5 +1,5 @@
 import { MotionConfig } from "motion/react";
-import { Box, CssBaseline } from "@mui/material";
+import { Box, CssBaseline, GlobalStyles } from "@mui/material";
 import { StyledEngineProvider, ThemeProvider } from "@mui/material/styles";
 import { Links, Meta, Scripts, ScrollRestoration } from "react-router";
 import theme from "../constants/theme";
@@ -20,12 +20,12 @@ export default function Layout({
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
+        <style>{"@layer theme, base, mui, components, utilities;"}</style>
         <Links />
-        {/* MUI adds its global styles here, after app.css has set the layer order */}
-        <meta name="emotion-insertion-point" content="" />
       </head>
       <body>
         <StyledEngineProvider enableCssLayer>
+          <GlobalStyles styles="@layer theme, base, mui, components, utilities;" />
           <ThemeProvider theme={theme}>
             <CssBaseline />
             {/* Stops movement for people who have asked their system for less */}
