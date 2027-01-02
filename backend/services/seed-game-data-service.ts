@@ -4,7 +4,7 @@ import { addGameResults } from "./game-service";
 import { getGameResultsFromHistory } from "./legacy-api-service";
 import { getRetentionCutoff } from "../utils/retention";
 
-const PAGE_DELAY_MS = 10000;
+const PAGE_DELAY_MS = Number(process.env.HISTORY_PAGE_DELAY_MS ?? 5000);
 
 /**
  * Older games must not be saved again: they were added to the daily totals and

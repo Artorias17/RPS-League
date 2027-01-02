@@ -136,7 +136,7 @@ Run `npm run build` and then `npm start` in each folder. The backend's `npm star
 
 - The `/history` endpoint of Bad API only returned paginated data. The pages were time-based with 1 hour window. New pages were generated every 1 hour away. At the same time `/live` streamed a result at random interval. To record data consistently and not to have any gaps between backend server downtimes, I decided to only commit data from history to the backend database. `/live` only relayed data to the frontend.
 
-- On every start the backend walks the history from the newest page back to the retention cutoff (`RETENTION_DAYS`), one page every 10 seconds, so holes left by downtime are filled; games already stored are skipped. After that it checks every hour, walking back until a page adds nothing new. A failed page is retried.
+- On every start the backend walks the history from the newest page back to the retention cutoff (`RETENTION_DAYS`), one page every `HISTORY_PAGE_DELAY_MS` (default 5 seconds), so holes left by downtime are filled; games already stored are skipped. After that it checks every hour, walking back until a page adds nothing new. A failed page is retried.
 
 - One of the challenges was figuring out the validation logic to discard invalid data. The moves initially assumed to be string constants of `ROCK`, `PAPER`, `SCISSORS`, weren't the only ones as any case characters and different words were frequent. Timestamp also wasn't consistent as majority of time came in as milliseconds but there were numbers that represented seconds instead. A significant portion also came in as Date strings.
 
