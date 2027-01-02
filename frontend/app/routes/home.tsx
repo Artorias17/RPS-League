@@ -8,6 +8,7 @@ import MatchRow from "~/components/matchRow";
 import PageBody from "~/components/pageBody";
 import Waiting from "~/components/waiting";
 import { withLeagueTitle } from "~/constants/meta";
+import { LATEST_LIST_SIZE } from "~/constants/pageSize";
 import type { RootState } from "~/store";
 import { useStreamLiveGameResultsQuery } from "~/store/apiSlice";
 
@@ -24,15 +25,18 @@ export default function Home() {
 
   const store = useStore<RootState>();
 
-  const [lastShownGameId, setLastShownGameId] = useState(() => {
+  // The top of the list: the newest match whose fight has finished
+  const [lastAnimatedGameId, setLastAnimatedGameId] = useState(() => {
     const fought = results[0]?.gameId === store.getState().ui.lastShownGameId;
     return results[fought ? 0 : 1]?.gameId;
   });
 
-  let start = results.findIndex((x) => x.gameId === lastShownGameId);
-  if (start > 4 || (start === -1 && lastShownGameId)) start = 0;
+  let start = results.findIndex((x) => x.gameId === lastAnimatedGameId);
+  if (start >= LATEST_LIST_SIZE || (start === -1 && lastAnimatedGameId))
+    start = 0;
 
-  const matches = start === -1 ? [] : results.slice(start, start + 5);
+  const matches =
+    start === -1 ? [] : results.slice(start, start + LATEST_LIST_SIZE);
 
   if (!results.length) return <Waiting lost={data?.lost ?? false} />;
 
@@ -41,7 +45,7 @@ export default function Home() {
       <Arena
         results={results}
         live={data!.connected}
-        onResult={(match) => setLastShownGameId(match.gameId)}
+        onResult={(match) => setLastAnimatedGameId(match.gameId)}
       />
       <PageBody>
         <Typography variant="h2">Last five matches</Typography>
@@ -59,7 +63,7 @@ export default function Home() {
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ type: "spring", duration: 0.6, bounce: 0.25 }}
                   className="relative"
-                  style={{ zIndex: 5 - i }}
+                  style={{ zIndex: LATEST_LIST_SIZE - i }}
                 >
                   <MatchRow match={match} />
                 </motion.div>
