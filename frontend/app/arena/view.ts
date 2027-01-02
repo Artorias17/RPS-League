@@ -1,7 +1,8 @@
 // Draws the fight on a PixiJS canvas, at whatever time it is told.
 import { Application } from "pixi.js";
+import { MATCH_PLAYERS, Result } from "~/constants/result";
+import type { GameResult } from "~/store/types";
 import { createActors } from "./actors";
-import { SIDES, type FightMatch } from "./fightShared";
 import { createFightTimeline } from "./timeline";
 import { framesOf, loadSprites } from "./sprites";
 
@@ -16,7 +17,7 @@ const LOOP_FRAME_MS: Record<string, number> = {
 const loopFrame = (sheet: string, now: number) =>
   Math.floor(now / LOOP_FRAME_MS[sheet]) % framesOf(sheet).length;
 
-export async function createFightView(arena: HTMLElement) {
+export async function createFightView(arena: HTMLElement, lookSeed: string) {
   await loadSprites();
   const app = new Application();
   await app.init({
@@ -38,7 +39,7 @@ export async function createFightView(arena: HTMLElement) {
 
   return {
     /** Draws the fight as it looks t seconds in. */
-    draw(match: FightMatch, t: number, still: boolean) {
+    draw(match: GameResult, t: number, still: boolean) {
       const { clientWidth: width, clientHeight: height } = arena;
       const pixel = stage.clientHeight / 61;
       const stageWidth = stage.clientWidth / pixel;
@@ -55,15 +56,19 @@ export async function createFightView(arena: HTMLElement) {
       timeline!.time(t);
 
       const now = still ? 0 : performance.now();
-      for (const side of SIDES) {
-        const { body, stars, state, wearing, wear } = players[side];
-        wear(side === "L" ? match.lookA : match.lookB);
+      for (const matchPlayer of MATCH_PLAYERS) {
+        const { body, stars, state, wearing, wear } = players[matchPlayer];
+        const name =
+          matchPlayer === Result.PlayerA
+            ? match.playerAName
+            : match.playerBName;
+        wear(`${lookSeed}:${name}`);
         const loops = state.sheet in LOOP_FRAME_MS;
         const frame = loops ? loopFrame(state.sheet, now) : state.frame;
         body.texture = framesOf(state.sheet, wearing.hairstyle)[frame];
         stars.texture = framesOf("stars")[loopFrame("stars", now)];
 
-        const { sprite, state: hand } = items[side];
+        const { sprite, state: hand } = items[matchPlayer];
         sprite.texture = framesOf("hand")[hand.frame];
         sprite.y = state.sheet === "cheer" ? [0, -2, -3, -2][frame % 4] : 0;
       }
@@ -80,7 +85,8 @@ export async function createFightView(arena: HTMLElement) {
     },
     destroy() {
       timeline?.kill();
-      for (const side of SIDES) players[side].recolor.destroy();
+      for (const matchPlayer of MATCH_PLAYERS)
+        players[matchPlayer].recolor.destroy();
       app.destroy(
         { removeView: true, releaseGlobalResources: true },
         { children: true },

@@ -2,11 +2,11 @@ import { useAnimationFrame } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "react-redux";
 import { useRouteLoaderData } from "react-router";
+import { RESULT_AT } from "~/constants/arena";
 import type { loader } from "~/root";
 import { useAppDispatch, type RootState } from "~/store";
 import type { GameResult } from "~/store/types";
 import { setLastShownGameId } from "~/store/uiSlice";
-import { RESULT_AT, type FightMatch } from "./fightShared";
 import type { FightView } from "./view";
 import { createMatchQueue } from "./queue";
 
@@ -18,7 +18,7 @@ type Playback = {
   queue: ReturnType<typeof createMatchQueue<GameResult>>;
   /** Puts a match on screen. Returns true if it is already at its result */
   show: (game: GameResult, atResult?: boolean) => boolean;
-  match?: FightMatch;
+  match?: GameResult;
   time: number;
   /** The newest match handed to the queue */
   newestSeen?: string;
@@ -47,19 +47,13 @@ export function useArena(
   // Set up once, when the arena appears
   useEffect(() => {
     const arena = arenaRef.current!;
-    const nameA = arena.querySelector("[data-el=nameL]")!;
-    const nameB = arena.querySelector("[data-el=nameR]")!;
+    const nameA = arena.querySelector("[data-el=namePlayerA]")!;
+    const nameB = arena.querySelector("[data-el=namePlayerB]")!;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const show = (game: GameResult, atResult = false) => {
       const current = playback.current!;
-      current.match = {
-        lookA: `${lookSeed}:${game.playerAName}`,
-        moveA: game.playerAMove,
-        lookB: `${lookSeed}:${game.playerBName}`,
-        moveB: game.playerBMove,
-        gameId: game.gameId,
-      };
+      current.match = game;
       nameA.textContent = game.playerAName;
       nameB.textContent = game.playerBName;
       const skip = atResult || reducedMotion.matches;
@@ -80,7 +74,7 @@ export function useArena(
     // PixiJS needs a browser, so it is only loaded here
     let left = false;
     import("./view")
-      .then(({ createFightView }) => createFightView(arena))
+      .then(({ createFightView }) => createFightView(arena, lookSeed))
       .then((view) => {
         if (left) view.destroy();
         else current.view = view;

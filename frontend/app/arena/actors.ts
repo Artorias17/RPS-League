@@ -2,15 +2,15 @@
 import { MultiColorReplaceFilter } from "pixi-filters";
 import { Container, Graphics, Sprite } from "pixi.js";
 import { CONFETTI } from "~/constants/arena";
-import { SIDES, type Side } from "./fightShared";
+import { MATCH_PLAYERS, Result, type MatchPlayer } from "~/constants/result";
 import { lookOf } from "./sprites";
 
-function createPlayer(side: Side) {
+function createPlayer(matchPlayer: MatchPlayer) {
   const player = new Container({ zIndex: 2 });
   const body = new Sprite();
   const stars = new Sprite({ x: 5, y: 4 });
   player.addChild(body, stars);
-  if (side === "R") player.scale.x = -1; // mirrored, to face left
+  if (matchPlayer === Result.PlayerB) player.scale.x = -1; // mirrored, to face left
 
   // Swaps the art's colours for the player's own. Up to 4 each of skin, hair,
   // jacket and headband
@@ -47,8 +47,14 @@ export function createActors(arena: HTMLElement) {
   const find = (name: string) =>
     arena.querySelector<HTMLElement>(`[data-el=${name}]`)!;
 
-  const players = { L: createPlayer("L"), R: createPlayer("R") };
-  const items = { L: createItem(), R: createItem() };
+  const players = {
+    [Result.PlayerA]: createPlayer(Result.PlayerA),
+    [Result.PlayerB]: createPlayer(Result.PlayerB),
+  };
+  const items = {
+    [Result.PlayerA]: createItem(),
+    [Result.PlayerB]: createItem(),
+  };
   const poof = {
     sprite: new Sprite({ anchor: 0.5, y: 26, zIndex: 4 }),
     state: { frame: 0 },
@@ -60,8 +66,8 @@ export function createActors(arena: HTMLElement) {
   // Everything inside the stage is placed in art pixels. The shaker is what
   // the gust rattles
   const shaker = new Container({ sortableChildren: true });
-  for (const side of SIDES) {
-    shaker.addChild(players[side].player, items[side].item);
+  for (const matchPlayer of MATCH_PLAYERS) {
+    shaker.addChild(players[matchPlayer].player, items[matchPlayer].item);
   }
   shaker.addChild(poof.sprite);
   const world = new Container();
@@ -71,7 +77,7 @@ export function createActors(arena: HTMLElement) {
     arena,
     stage: find("stage"),
     headline: find("headline"),
-    rightHalf: find("rightHalf"),
+    playerBHalf: find("playerBHalf"),
     players,
     items,
     poof,

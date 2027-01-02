@@ -24,7 +24,7 @@ export default function Arena({
       aria-label="Match arena"
       className="relative pixel-art overflow-hidden bg-violet text-white">
       <Box
-        data-el="rightHalf"
+        data-el="playerBHalf"
         className="absolute inset-0 bg-violet-deep [clip-path:polygon(54%_0%,100%_0%,100%_100%,46%_100%)]"
       />
       {/* PixiJS adds its canvas here: players, items, poof and confetti */}
@@ -40,8 +40,8 @@ export default function Arena({
         {/* Marks out where the players stand */}
         <Box data-el="stage" className="mx-auto mt-3 art-h-61 max-w-6xl" />
         <Box className="mx-auto mt-3.5 flex max-w-6xl justify-between gap-4 text-center text-lg leading-tight font-extrabold wrap-anywhere md:text-xl xl:text-3xl">
-          <Box data-el="nameL" className="min-w-0 art-basis-64" />
-          <Box data-el="nameR" className="min-w-0 art-basis-64" />
+          <Box data-el="namePlayerA" className="min-w-0 art-basis-64" />
+          <Box data-el="namePlayerB" className="min-w-0 art-basis-64" />
         </Box>
       </Box>
       {/* The fight is hidden from screen readers: read out its result instead */}
