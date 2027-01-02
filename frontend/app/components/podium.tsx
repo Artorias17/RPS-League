@@ -1,4 +1,4 @@
-import { Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import PixelMoveAsset from "~/components/pixelMoveAsset";
 import { calculateWinRate } from "~/lib/calculateWinRate";
 import { PODIUM } from "~/constants/podium";
@@ -7,13 +7,13 @@ import type { Player } from "~/store/types";
 /** The top three, standing on their steps. */
 export default function Podium({ players }: { players: Player[] }) {
   return (
-    <div className="-mb-11 grid max-w-xl min-w-0 grow basis-70 grid-cols-3 items-end gap-2.5 self-stretch">
+    <Box className="-mb-11 grid max-w-xl min-w-0 grow basis-70 grid-cols-3 items-end gap-2.5 self-stretch">
       {PODIUM.map(({ place, move, mood, height, delay }) => {
         const player = players[place];
         // An empty step keeps the others in position
-        if (!player) return <div key={place} />;
+        if (!player) return <Box key={place} />;
         return (
-          <div
+          <Box
             key={`${place}-${player.name}`}
             className="flex min-w-0 flex-col items-center"
             style={{
@@ -26,7 +26,7 @@ export default function Podium({ players }: { players: Player[] }) {
               className="w-3/5 origin-bottom"
               style={{ animation: `hop ${3.4 + delay}s ease-in-out infinite` }}
             />
-            <div
+            <Box
               className="-mt-1 w-full rounded-t-2xl bg-violet px-2 py-3.5 text-center text-white wrap-anywhere"
               style={{ minHeight: height }}
             >
@@ -44,10 +44,10 @@ export default function Podium({ players }: { players: Player[] }) {
                 {player.wins} wins,{" "}
                 {calculateWinRate(player.wins, player.matches)}%
               </Typography>
-            </div>
-          </div>
+            </Box>
+          </Box>
         );
       })}
-    </div>
+    </Box>
   );
 }

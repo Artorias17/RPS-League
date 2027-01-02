@@ -1,4 +1,4 @@
-import { Autocomplete, TextField, Typography } from "@mui/material";
+import { Box, Autocomplete, TextField, Typography } from "@mui/material";
 import {
   useGetGamePlayersQuery,
   useGetGamePlayerStatsQuery,
@@ -143,10 +143,10 @@ export default function Player() {
         )}
         {searchedPlayer && !loading && !isError && stats && gameResults && (
           <>
-            <div className="mb-10 flex flex-wrap gap-5">
+            <Box className="mb-10 flex flex-wrap gap-5">
               <PlayerRecord stats={stats} />
               <FavouriteThrows stats={stats} />
-            </div>
+            </Box>
             <Typography variant="h2" className="mb-5">
               Matches
             </Typography>

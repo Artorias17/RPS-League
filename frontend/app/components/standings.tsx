@@ -1,4 +1,5 @@
 import {
+  Box,
   Table,
   TableBody,
   TableCell,
@@ -47,7 +48,7 @@ export default function Standings({ players }: { players: Player[] }) {
                 {player.name}
               </TableCell>
               <TableCell aria-hidden>
-                <div
+                <Box
                   className="flex h-5 overflow-hidden rounded-lg"
                   style={{
                     width: `${(player.matches / most) * 100}%`,
@@ -55,7 +56,7 @@ export default function Standings({ players }: { players: Player[] }) {
                   }}
                 >
                   {PARTS.map((x) => (
-                    <div
+                    <Box
                       key={x.key}
                       style={{
                         flex: `${player[x.key]} 1 0`,
@@ -63,7 +64,7 @@ export default function Standings({ players }: { players: Player[] }) {
                       }}
                     />
                   ))}
-                </div>
+                </Box>
               </TableCell>
               {PARTS.map((x) => (
                 <TableCell

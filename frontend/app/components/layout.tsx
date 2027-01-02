@@ -1,4 +1,4 @@
-import { CssBaseline } from "@mui/material";
+import { Box, CssBaseline } from "@mui/material";
 import { StyledEngineProvider, ThemeProvider } from "@mui/material/styles";
 import { Links, Meta, Scripts, ScrollRestoration } from "react-router";
 import theme from "../constants/theme";
@@ -25,12 +25,14 @@ export default function Layout({
         <StyledEngineProvider enableCssLayer>
           <ThemeProvider theme={theme}>
             <CssBaseline />
-            <div className="flex min-h-dvh flex-col">
+            <Box className="flex min-h-dvh flex-col">
               {!hideNav && <Navbar />}
-              <main className="flex-1">{children}</main>
+              <Box component="main" className="flex-1">
+                {children}
+              </Box>
               <Footer className="px-5 pt-3 pb-7" />
               {!hideNav && <RefreshButton />}
-            </div>
+            </Box>
           </ThemeProvider>
         </StyledEngineProvider>
         <ScrollRestoration />

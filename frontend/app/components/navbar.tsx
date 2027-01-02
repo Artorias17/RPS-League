@@ -1,4 +1,4 @@
-import { Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import dayjs from "dayjs";
 import { Link } from "react-router";
 import { Move } from "~/constants/moves";
@@ -11,15 +11,19 @@ export default function Navbar() {
   const { data } = useGetMetaDataQuery();
 
   return (
-    <header className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-7 gap-y-3 px-4 sm:px-8 lg:px-10 py-4">
+    <Box
+      component="header"
+      className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-7 gap-y-3 px-4 sm:px-8 lg:px-10 py-4"
+    >
       <Link
         to="/"
         className="flex items-center gap-2.5 font-display text-3xl leading-none text-ink no-underline"
       >
         <PixelMoveAsset move={Move.ROCK} className="w-12" />
-        <span>RPS League</span>
+        <Box component="span">RPS League</Box>
       </Link>
-      <nav
+      <Box
+        component="nav"
         aria-label="Main"
         className="flex flex-wrap gap-1 text-base leading-tight font-bold"
       >
@@ -28,12 +32,12 @@ export default function Navbar() {
             {x.label}
           </NavItem>
         ))}
-      </nav>
+      </Box>
       <Typography className="text-sm">
         {data?.latestFetchedAt
           ? `Last synced ${dayjs.tz(data.latestFetchedAt).format("D MMM, HH:mm")} UTC`
           : "Syncing…"}
       </Typography>
-    </header>
+    </Box>
   );
 }

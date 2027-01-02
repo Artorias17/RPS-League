@@ -1,4 +1,4 @@
-import { Button } from "@mui/material";
+import { Box, Button } from "@mui/material";
 import { SORTS } from "~/constants/leaderboard";
 
 /** Switches the leaderboard between most wins and best win rate. */
@@ -10,7 +10,7 @@ export default function SortToggle({
   onChange: (value: (typeof SORTS)[number]["value"]) => void;
 }) {
   return (
-    <div className="flex gap-1 rounded-full bg-white p-1">
+    <Box className="flex gap-1 rounded-full bg-white p-1">
       {SORTS.map((x) => (
         <Button
           key={x.value}
@@ -22,6 +22,6 @@ export default function SortToggle({
           {x.label}
         </Button>
       ))}
-    </div>
+    </Box>
   );
 }

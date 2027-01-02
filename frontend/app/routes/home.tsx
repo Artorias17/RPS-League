@@ -1,4 +1,4 @@
-import { Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import { useState } from "react";
 import { useStore } from "react-redux";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
@@ -52,7 +52,7 @@ export default function Home() {
         <Typography className="mt-1 mb-5">
           Each match lands on top when it finishes.
         </Typography>
-        <div className="flex flex-col gap-3">
+        <Box className="flex flex-col gap-3">
           <MotionConfig reducedMotion="user">
             <AnimatePresence initial={false}>
               {matches.map((match, i) => (
@@ -70,7 +70,7 @@ export default function Home() {
               ))}
             </AnimatePresence>
           </MotionConfig>
-        </div>
+        </Box>
       </PageBody>
     </>
   );

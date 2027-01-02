@@ -1,4 +1,4 @@
-import { Button } from "@mui/material";
+import { Box, Button } from "@mui/material";
 import {
   useGetGameResultsInfiniteQuery,
   useGetMetaDataQuery,
@@ -73,7 +73,7 @@ export default function Results() {
         color={moveColors[Move.PAPER].full}
         side={<Mascot move={Move.PAPER} />}
       >
-        <div className="flex flex-wrap items-end gap-2.5">
+        <Box className="flex flex-wrap items-end gap-2.5">
           <Button
             aria-label="Previous day"
             className="min-w-14 rounded-2xl px-0 text-3xl"
@@ -97,7 +97,7 @@ export default function Results() {
           >
             ›
           </Button>
-        </div>
+        </Box>
       </Hero>
       <PageBody>
         {loading && <Loading />}

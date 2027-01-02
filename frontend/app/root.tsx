@@ -1,3 +1,4 @@
+import { Box } from "@mui/material";
 import { isRouteErrorResponse, Outlet } from "react-router";
 import "@fontsource/bagel-fat-one";
 import "@fontsource-variable/figtree";
@@ -59,14 +60,14 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="pt-16 p-4 container mx-auto">
-      <h1>{message}</h1>
-      <p>{details}</p>
+    <Box component="main" className="pt-16 p-4 container mx-auto">
+      <Box component="h1">{message}</Box>
+      <Box component="p">{details}</Box>
       {stack && (
-        <pre className="w-full p-4 overflow-x-auto">
-          <code>{stack}</code>
-        </pre>
+        <Box component="pre" className="w-full p-4 overflow-x-auto">
+          <Box component="code">{stack}</Box>
+        </Box>
       )}
-    </main>
+    </Box>
   );
 }

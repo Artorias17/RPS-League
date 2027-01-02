@@ -1,4 +1,4 @@
-import { Button } from "@mui/material";
+import { Box, Button } from "@mui/material";
 import { useLocation } from "react-router";
 import { useAppDispatch, useAppSelector } from "~/store";
 import { api } from "~/store/apiSlice";
@@ -13,7 +13,7 @@ export default function RefreshButton() {
 
   return (
     // Floats, so nothing on the page moves when it appears
-    <div
+    <Box
       role="status"
       className="pointer-events-none fixed inset-x-0 bottom-4 z-10 text-center"
     >
@@ -29,6 +29,6 @@ export default function RefreshButton() {
           New results · Refresh
         </Button>
       )}
-    </div>
+    </Box>
   );
 }

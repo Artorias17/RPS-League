@@ -1,4 +1,4 @@
-import { Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import { useGetLeaderboardInfiniteQuery } from "~/store/apiSlice";
 import type { Route } from "./+types/leaderboard";
 import {
@@ -90,7 +90,7 @@ export default function Leaderboard() {
         />
       </Hero>
       <PageBody>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3.5">
+        <Box className="mb-4 flex flex-wrap items-center justify-between gap-3.5">
           <Legend items={PARTS} className="gap-x-4 gap-y-1.5 text-base" />
           <SortToggle
             value={sort}
@@ -99,7 +99,7 @@ export default function Leaderboard() {
               dispatch(setLeaderboardCurrentPage(1));
             }}
           />
-        </div>
+        </Box>
         {loading && <Loading rows={8} height={56} />}
         {isError && <Error message="Error loading leaderboard." />}
         {!loading && !isError && data && (

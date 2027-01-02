@@ -1,4 +1,4 @@
-import { Button, Typography } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
 
 interface PageNavigationProps {
   currentPage: number;
@@ -24,7 +24,7 @@ export function PageNavigation({
   };
 
   return (
-    <div className="mt-7 flex items-center justify-center gap-4">
+    <Box className="mt-7 flex items-center justify-center gap-4">
       <Button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
@@ -41,6 +41,6 @@ export function PageNavigation({
       >
         Next
       </Button>
-    </div>
+    </Box>
   );
 }

@@ -1,4 +1,4 @@
-import { Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import type { ComponentProps } from "react";
 import MatchRow from "~/components/matchRow";
 import { PageNavigation } from "~/components/pageNavigation";
@@ -22,7 +22,7 @@ export default function MatchList({
 
   return (
     <>
-      <div className="flex flex-col gap-3">
+      <Box className="flex flex-col gap-3">
         {matches.map((x, i) => (
           <MatchRow
             key={x.gameId}
@@ -31,7 +31,7 @@ export default function MatchList({
             delay={`${(i % 10) * 0.06}s`}
           />
         ))}
-      </div>
+      </Box>
       <PageNavigation {...pagination} />
     </>
   );

@@ -1,3 +1,4 @@
+import { Box } from "@mui/material";
 /** Colour swatches with their names. */
 export default function Legend({
   items,
@@ -7,13 +8,13 @@ export default function Legend({
   className?: string;
 }) {
   return (
-    <div className={`flex flex-wrap font-bold ${className}`}>
+    <Box className={`flex flex-wrap font-bold ${className}`}>
       {items.map((x) => (
-        <div key={x.color} className="flex items-center gap-2">
-          <div className="size-4 rounded-sm" style={{ background: x.color }} />
+        <Box key={x.color} className="flex items-center gap-2">
+          <Box className="size-4 rounded-sm" style={{ background: x.color }} />
           {x.label}
-        </div>
+        </Box>
       ))}
-    </div>
+    </Box>
   );
 }

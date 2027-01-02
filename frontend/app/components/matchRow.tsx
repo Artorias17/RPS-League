@@ -1,4 +1,4 @@
-import { Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import dayjs from "dayjs";
 import { moveLabel, type Move } from "~/constants/moves";
 import { Result } from "~/constants/result";
@@ -27,7 +27,7 @@ function Side({
   const background = moveColors[move][draw || won ? "full" : "pale"];
 
   return (
-    <div
+    <Box
       className={`relative flex min-w-0 items-center gap-1.5 px-2.5 md:gap-3 md:px-4 py-2.5 ${won ? "flex-8" : "flex-5"} ${right ? "flex-row-reverse text-right" : "text-left"}`}
       style={{
         background,
@@ -36,7 +36,7 @@ function Side({
     >
       {/* The slanted seam between the two sides */}
       {right && (
-        <div
+        <Box
           className="absolute inset-y-0 -left-2.5 w-6 -skew-x-12"
           style={{ background }}
         />
@@ -46,7 +46,7 @@ function Side({
         mood={draw ? "idle" : won ? "win" : "lose"}
         className="relative w-8 flex-none md:w-16"
       />
-      <div className="relative min-w-0 wrap-anywhere">
+      <Box className="relative min-w-0 wrap-anywhere">
         <Typography className="text-base leading-tight md:text-lg font-extrabold">
           {name}
         </Typography>
@@ -54,8 +54,8 @@ function Side({
           {moveLabel(move)}
           {draw ? ", draw" : won ? " wins" : " loses"}
         </Typography>
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 }
 
@@ -72,16 +72,16 @@ export default function MatchRow({
   const time = dayjs.tz(match.time);
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <div className="w-18 flex-none text-base font-bold tabular-nums">
+    <Box className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <Box className="w-18 flex-none text-base font-bold tabular-nums">
         {time.format(timeFormat)}
         {showDate && (
-          <div className="text-xs font-medium whitespace-nowrap">
+          <Box className="text-xs font-medium whitespace-nowrap">
             {time.format(dateFormat)}
-          </div>
+          </Box>
         )}
-      </div>
-      <div className="flex min-h-22 min-w-0 grow basis-75 overflow-hidden rounded-3xl">
+      </Box>
+      <Box className="flex min-h-22 min-w-0 grow basis-75 overflow-hidden rounded-3xl">
         <Side
           name={match.playerAName}
           move={match.playerAMove}
@@ -97,7 +97,7 @@ export default function MatchRow({
           delay={delay}
           right
         />
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 }

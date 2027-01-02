@@ -1,3 +1,4 @@
+import { Box } from "@mui/material";
 import sheet from "~/assets/sprites/items.json";
 import image from "~/assets/sprites/items.png?url";
 import { moveFrames, type Move, type Mood } from "~/constants/moves";
@@ -20,7 +21,7 @@ export default function PixelMoveAsset({
     sheet.frames[key as keyof typeof sheet.frames];
 
   return (
-    <div className={className} style={style}>
+    <Box className={className} style={style}>
       <svg
         viewBox={`0 0 ${sourceSize.w} ${sourceSize.h}`}
         aria-hidden
@@ -41,6 +42,6 @@ export default function PixelMoveAsset({
           />
         </svg>
       </svg>
-    </div>
+    </Box>
   );
 }
