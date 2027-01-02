@@ -11,7 +11,7 @@ export const moveLabel = (move: Move) => move[0] + move.slice(1).toLowerCase();
 
 export type Mood = "idle" | "win" | "lose";
 
-// Frame numbers in the "items" sheet of arena/sprites.js
+// Frame numbers in assets/sprites/items.json
 export const moveFrames: Record<Move, Record<Mood, number>> = {
   ROCK: { idle: 0, win: 7, lose: 8 },
   PAPER: { idle: 1, win: 9, lose: 10 },

@@ -1,0 +1,207 @@
+{
+  "frames": {
+    "Stars 0": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 30,
+        "h": 13
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 2,
+        "w": 30,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 16
+      },
+      "duration": 100
+    },
+    "Stars 1": {
+      "frame": {
+        "x": 0,
+        "y": 13,
+        "w": 32,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 2,
+        "w": 32,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 16
+      },
+      "duration": 100
+    },
+    "Stars 2": {
+      "frame": {
+        "x": 0,
+        "y": 49,
+        "w": 32,
+        "h": 11
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 2,
+        "w": 32,
+        "h": 11
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 16
+      },
+      "duration": 100
+    },
+    "Stars 3": {
+      "frame": {
+        "x": 0,
+        "y": 25,
+        "w": 32,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 32,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 16
+      },
+      "duration": 100
+    },
+    "Stars 4": {
+      "frame": {
+        "x": 30,
+        "y": 0,
+        "w": 29,
+        "h": 13
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 2,
+        "w": 29,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 16
+      },
+      "duration": 100
+    },
+    "Stars 5": {
+      "frame": {
+        "x": 0,
+        "y": 37,
+        "w": 30,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 3,
+        "y": 3,
+        "w": 30,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 16
+      },
+      "duration": 100
+    },
+    "Stars 6": {
+      "frame": {
+        "x": 0,
+        "y": 60,
+        "w": 30,
+        "h": 11
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 4,
+        "w": 30,
+        "h": 11
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 16
+      },
+      "duration": 100
+    },
+    "Stars 7": {
+      "frame": {
+        "x": 30,
+        "y": 37,
+        "w": 30,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 3,
+        "w": 30,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 16
+      },
+      "duration": 100
+    }
+  },
+  "animations": {
+    "Stars": [
+      "Stars 0",
+      "Stars 1",
+      "Stars 2",
+      "Stars 3",
+      "Stars 4",
+      "Stars 5",
+      "Stars 6",
+      "Stars 7"
+    ]
+  },
+  "meta": {
+    "app": "Pixelwright",
+    "version": "1.0",
+    "image": "stars.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 64,
+      "h": 128
+    },
+    "scale": "1",
+    "animationDurations": {
+      "Stars": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    }
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "frames": {
+    "Hand items 0": {
+      "frame": {
+        "x": 18,
+        "y": 18,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 18
+      },
+      "duration": 100
+    },
+    "Hand items 1": {
+      "frame": {
+        "x": 34,
+        "y": 18,
+        "w": 14,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 2,
+        "y": 1,
+        "w": 14,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 18
+      },
+      "duration": 100
+    },
+    "Hand items 2": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 0,
+        "w": 16,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 18
+      },
+      "duration": 100
+    },
+    "Hand items 3": {
+      "frame": {
+        "x": 34,
+        "y": 0,
+        "w": 18,
+        "h": 17
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 1,
+        "w": 18,
+        "h": 17
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 18
+      },
+      "duration": 100
+    },
+    "Hand items 4": {
+      "frame": {
+        "x": 16,
+        "y": 0,
+        "w": 18,
+        "h": 18
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 18
+      },
+      "duration": 100
+    },
+    "Hand items 5": {
+      "frame": {
+        "x": 0,
+        "y": 35,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 18
+      },
+      "duration": 100
+    },
+    "Hand items 6": {
+      "frame": {
+        "x": 0,
+        "y": 18,
+        "w": 18,
+        "h": 17
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 1,
+        "w": 18,
+        "h": 17
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 18
+      },
+      "duration": 100
+    },
+    "Hand items 7": {
+      "frame": {
+        "x": 16,
+        "y": 35,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 1,
+        "y": 1,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 18
+      },
+      "duration": 100
+    }
+  },
+  "animations": {
+    "Hand items": [
+      "Hand items 0",
+      "Hand items 1",
+      "Hand items 2",
+      "Hand items 3",
+      "Hand items 4",
+      "Hand items 5",
+      "Hand items 6",
+      "Hand items 7"
+    ]
+  },
+  "meta": {
+    "app": "Pixelwright",
+    "version": "1.0",
+    "image": "hand-items.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 64,
+      "h": 64
+    },
+    "scale": "1",
+    "animationDurations": {
+      "Hand items": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    }
+  }
+}

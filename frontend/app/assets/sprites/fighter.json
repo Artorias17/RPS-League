@@ -1,0 +1,710 @@
+{
+  "frames": {
+    "Fighter 0": {
+      "frame": {
+        "x": 38,
+        "y": 0,
+        "w": 33,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 11,
+        "y": 3,
+        "w": 33,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 90
+    },
+    "Fighter 1": {
+      "frame": {
+        "x": 71,
+        "y": 0,
+        "w": 35,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 9,
+        "y": 3,
+        "w": 35,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 70
+    },
+    "Fighter 2": {
+      "frame": {
+        "x": 106,
+        "y": 0,
+        "w": 39,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 14,
+        "y": 3,
+        "w": 39,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 50
+    },
+    "Fighter 3": {
+      "frame": {
+        "x": 205,
+        "y": 105,
+        "w": 40,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 16,
+        "y": 5,
+        "w": 40,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 130
+    },
+    "Fighter 4": {
+      "frame": {
+        "x": 145,
+        "y": 0,
+        "w": 31,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 18,
+        "y": 4,
+        "w": 31,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 110
+    },
+    "Fighter 5": {
+      "frame": {
+        "x": 176,
+        "y": 0,
+        "w": 31,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 17,
+        "y": 3,
+        "w": 31,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 150
+    },
+    "Fighter 6": {
+      "frame": {
+        "x": 207,
+        "y": 0,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 3,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 417
+    },
+    "Fighter 7": {
+      "frame": {
+        "x": 0,
+        "y": 53,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 3,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 417
+    },
+    "Fighter 8": {
+      "frame": {
+        "x": 32,
+        "y": 53,
+        "w": 32,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 3,
+        "w": 32,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 417
+    },
+    "Fighter 9": {
+      "frame": {
+        "x": 38,
+        "y": 105,
+        "w": 32,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 4,
+        "w": 32,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 417
+    },
+    "Fighter 10": {
+      "frame": {
+        "x": 70,
+        "y": 105,
+        "w": 32,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 4,
+        "w": 32,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 417
+    },
+    "Fighter 11": {
+      "frame": {
+        "x": 102,
+        "y": 105,
+        "w": 32,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 4,
+        "w": 32,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 417
+    },
+    "Fighter 12": {
+      "frame": {
+        "x": 64,
+        "y": 53,
+        "w": 31,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 2,
+        "w": 31,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 90
+    },
+    "Fighter 13": {
+      "frame": {
+        "x": 95,
+        "y": 53,
+        "w": 33,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 1,
+        "w": 33,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 130
+    },
+    "Fighter 14": {
+      "frame": {
+        "x": 128,
+        "y": 53,
+        "w": 34,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 3,
+        "w": 34,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 70
+    },
+    "Fighter 15": {
+      "frame": {
+        "x": 134,
+        "y": 105,
+        "w": 33,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 15,
+        "y": 5,
+        "w": 33,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 160
+    },
+    "Fighter 16": {
+      "frame": {
+        "x": 162,
+        "y": 53,
+        "w": 39,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 2,
+        "w": 39,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 70
+    },
+    "Fighter 17": {
+      "frame": {
+        "x": 0,
+        "y": 157,
+        "w": 39,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 2,
+        "w": 39,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 90
+    },
+    "Fighter 18": {
+      "frame": {
+        "x": 39,
+        "y": 157,
+        "w": 39,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 7,
+        "w": 39,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 80
+    },
+    "Fighter 19": {
+      "frame": {
+        "x": 0,
+        "y": 205,
+        "w": 37,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 13,
+        "w": 37,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 90
+    },
+    "Fighter 20": {
+      "frame": {
+        "x": 78,
+        "y": 157,
+        "w": 36,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 11,
+        "w": 36,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 120
+    },
+    "Fighter 21": {
+      "frame": {
+        "x": 114,
+        "y": 157,
+        "w": 36,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 6,
+        "y": 11,
+        "w": 36,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 200
+    },
+    "Fighter 22": {
+      "frame": {
+        "x": 150,
+        "y": 157,
+        "w": 37,
+        "h": 43
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 5,
+        "y": 12,
+        "w": 37,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 200
+    },
+    "Fighter 23": {
+      "frame": {
+        "x": 37,
+        "y": 205,
+        "w": 35,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 7,
+        "y": 13,
+        "w": 35,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 200
+    },
+    "Fighter 24": {
+      "frame": {
+        "x": 187,
+        "y": 157,
+        "w": 34,
+        "h": 43
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 8,
+        "y": 12,
+        "w": 34,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 200
+    },
+    "Fighter 25": {
+      "frame": {
+        "x": 167,
+        "y": 105,
+        "w": 38,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 4,
+        "w": 38,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 140
+    },
+    "Fighter 26": {
+      "frame": {
+        "x": 201,
+        "y": 53,
+        "w": 38,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 1,
+        "w": 38,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 90
+    },
+    "Fighter 27": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 38,
+        "h": 53
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 0,
+        "w": 38,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 130
+    },
+    "Fighter 28": {
+      "frame": {
+        "x": 0,
+        "y": 105,
+        "w": 38,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 13,
+        "y": 1,
+        "w": 38,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "duration": 90
+    }
+  },
+  "animations": {
+    "throw": [
+      "Fighter 0",
+      "Fighter 1",
+      "Fighter 2",
+      "Fighter 3",
+      "Fighter 4",
+      "Fighter 5"
+    ],
+    "idle": [
+      "Fighter 6",
+      "Fighter 7",
+      "Fighter 8",
+      "Fighter 9",
+      "Fighter 10",
+      "Fighter 11"
+    ],
+    "count": [
+      "Fighter 12",
+      "Fighter 13",
+      "Fighter 14",
+      "Fighter 15"
+    ],
+    "tumble": [
+      "Fighter 16",
+      "Fighter 17",
+      "Fighter 18",
+      "Fighter 19",
+      "Fighter 20"
+    ],
+    "dizzy": [
+      "Fighter 21",
+      "Fighter 22",
+      "Fighter 23",
+      "Fighter 24"
+    ],
+    "cheer": [
+      "Fighter 25",
+      "Fighter 26",
+      "Fighter 27",
+      "Fighter 28"
+    ]
+  },
+  "meta": {
+    "app": "Pixelwright",
+    "version": "1.0",
+    "image": "fighter.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 256,
+      "h": 256
+    },
+    "scale": "1",
+    "animationDurations": {
+      "throw": [
+        90,
+        70,
+        50,
+        130,
+        110,
+        150
+      ],
+      "idle": [
+        417,
+        417,
+        417,
+        417,
+        417,
+        417
+      ],
+      "count": [
+        90,
+        130,
+        70,
+        160
+      ],
+      "tumble": [
+        70,
+        90,
+        80,
+        90,
+        120
+      ],
+      "dizzy": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "cheer": [
+        140,
+        90,
+        130,
+        90
+      ]
+    }
+  }
+}

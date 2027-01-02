@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import { sprites } from "~/arena/sprites.js";
+import sheet from "~/assets/sprites/items.json";
+import image from "~/assets/sprites/items.png?url";
 import { moveFrames, type Move, type Mood } from "~/constants/moves";
 
 /** The pixel-art rock, paper or scissors. Decorative: name the move in text. */
@@ -14,21 +14,33 @@ export default function PixelMoveAsset({
   className?: string;
   style?: React.CSSProperties;
 }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    sprites.draw(ref.current!, "items", moveFrames[move][mood]);
-  }, [move, mood]);
+  const key = sheet.animations.Items[moveFrames[move][mood]];
+  // Its place in the PNG, and in the 32 by 32 picture (empty edges are cut off)
+  const { frame, spriteSourceSize, sourceSize } =
+    sheet.frames[key as keyof typeof sheet.frames];
 
   return (
     <div className={className} style={style}>
-      <canvas
-        ref={ref}
-        width={32}
-        height={32}
+      <svg
+        viewBox={`0 0 ${sourceSize.w} ${sourceSize.h}`}
         aria-hidden
-        className="block aspect-square w-full [image-rendering:pixelated]"
-      />
+        className="block w-full [image-rendering:pixelated]"
+      >
+        {/* The inner svg is a window onto one frame of the PNG */}
+        <svg
+          x={spriteSourceSize.x}
+          y={spriteSourceSize.y}
+          width={frame.w}
+          height={frame.h}
+          viewBox={`${frame.x} ${frame.y} ${frame.w} ${frame.h}`}
+        >
+          <image
+            href={image}
+            width={sheet.meta.size.w}
+            height={sheet.meta.size.h}
+          />
+        </svg>
+      </svg>
     </div>
   );
 }
