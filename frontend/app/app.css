@@ -36,7 +36,6 @@
   }
 }
 
-/* Sizes counted in art pixels: art-w-64 is 64 of them wide */
 @utility art-w-* {
   width: calc(var(--u) * --value(integer));
 }

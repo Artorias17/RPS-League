@@ -110,7 +110,6 @@ const theme = createTheme({
     },
     MuiInputLabel: {
       styleOverrides: {
-        // The label sits above its field instead of floating inside it
         root: {
           position: "static",
           transform: "none",

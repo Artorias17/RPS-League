@@ -1,7 +1,6 @@
 import PixelMoveAsset from "~/components/pixelMoveAsset";
 import type { Move } from "~/constants/moves";
 
-/** The hopping move beside a page title. */
 export default function Mascot({ move }: { move: Move }) {
   return (
     <PixelMoveAsset

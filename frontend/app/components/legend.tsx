@@ -1,5 +1,4 @@
 import { Box } from "@mui/material";
-/** Colour swatches with their names. */
 export default function Legend({
   items,
   className = "",

@@ -25,7 +25,6 @@ export default function Home() {
 
   const store = useStore<RootState>();
 
-  // The top of the list: the newest match whose fight has finished
   const [lastAnimatedGameId, setLastAnimatedGameId] = useState(() => {
     const fought = results[0]?.gameId === store.getState().ui.lastShownGameId;
     return results[fought ? 0 : 1]?.gameId;

@@ -5,7 +5,6 @@ export type Side = "L" | "R";
 export const SIDES: Side[] = ["L", "R"];
 
 export type FightMatch = {
-  /** What picks each player's look */
   lookA: string;
   moveA: Move;
   lookB: string;
@@ -14,7 +13,7 @@ export type FightMatch = {
 };
 
 // When each part starts, in seconds
-export const BEAT = 0.45; // one step of the count
+export const BEAT = 0.45;
 export const SHOOT_AT = BEAT * 3;
 export const THROW_AT = SHOOT_AT + 0.16; // items leave the hands
 export const CLASH_AT = THROW_AT + 0.34;
@@ -30,7 +29,6 @@ const BEATS: Record<Move, Move> = {
 export function outcomeOf({ moveA, moveB }: FightMatch) {
   const aWins = BEATS[moveA] === moveB;
   return {
-    /** The side that won, unless it is a draw */
     winner: moveA === moveB ? undefined : ((aWins ? "L" : "R") as Side),
     /** The winning move, or in a draw the move both threw */
     winningMove: aWins ? moveA : moveB,

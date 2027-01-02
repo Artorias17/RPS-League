@@ -1,7 +1,6 @@
 import { Box, Button } from "@mui/material";
 import { SORTS } from "~/constants/leaderboard";
 
-/** Switches the leaderboard between most wins and best win rate. */
 export default function SortToggle({
   value,
   onChange,

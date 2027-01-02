@@ -4,7 +4,6 @@ import MatchRow from "~/components/matchRow";
 import { PageNavigation } from "~/components/pageNavigation";
 import type { GameResult } from "~/store/types";
 
-/** One page of matches with its page buttons, or a message if there are none. */
 export default function MatchList({
   matches,
   emptyMessage,

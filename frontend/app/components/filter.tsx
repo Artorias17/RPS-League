@@ -4,7 +4,6 @@ import dayjs, { type Dayjs } from "dayjs";
 import { dateFormat } from "~/constants/dayjsFormats";
 import { useGetMetaDataQuery } from "~/store/apiSlice";
 
-/** A date field limited to the days there are matches for. */
 export function DateField({
   label,
   value,
@@ -40,7 +39,6 @@ export function DateField({
   );
 }
 
-/** One date, or a from and to pair. Every change applies at once. */
 export function DateRange({
   startDate,
   endDate,

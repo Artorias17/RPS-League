@@ -11,7 +11,6 @@ import { calculateWinRate } from "~/lib/calculateWinRate";
 import { PARTS } from "~/constants/leaderboard";
 import type { Player } from "~/store/types";
 
-/** The leaderboard table. */
 export default function Standings({ players }: { players: Player[] }) {
   const most = Math.max(1, ...players.map((x) => x.matches));
 

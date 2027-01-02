@@ -26,7 +26,6 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
-// Varies how players look in the arena from one deployment to another
 export function loader() {
   return { lookSeed: process.env.CHARACTER_LOOK_SEED ?? "" };
 }

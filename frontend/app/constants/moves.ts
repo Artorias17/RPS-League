@@ -6,7 +6,6 @@ export enum Move {
 
 export const moves = [Move.ROCK, Move.PAPER, Move.SCISSORS];
 
-/** "ROCK" as "Rock" */
 export const moveLabel = (move: Move) => move[0] + move.slice(1).toLowerCase();
 
 export type Mood = "idle" | "win" | "lose";

@@ -28,9 +28,7 @@ type UIState = {
     startDate?: number;
     currentPage: number;
   };
-  /** The match the arena last had on screen */
   lastShownGameId?: string;
-  /** The backend has synced since the user last refreshed */
   hasNewResults?: boolean;
 };
 

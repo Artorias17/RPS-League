@@ -3,7 +3,7 @@ import sheet from "~/assets/sprites/items.json";
 import image from "~/assets/sprites/items.png?url";
 import { moveFrames, type Move, type Mood } from "~/constants/moves";
 
-/** The pixel-art rock, paper or scissors. Decorative: name the move in text. */
+/** The pixel-art rock, paper or scissors. Decorative: also name the move in text. */
 export default function PixelMoveAsset({
   move,
   mood = "idle",

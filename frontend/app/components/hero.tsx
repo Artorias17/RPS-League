@@ -1,7 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import type React from "react";
 
-/** The coloured band at the top of a page: title and controls, with something beside them. */
 export default function Hero({
   title,
   color,

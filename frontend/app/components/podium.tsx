@@ -4,7 +4,6 @@ import { calculateWinRate } from "~/lib/calculateWinRate";
 import { PODIUM } from "~/constants/podium";
 import type { Player } from "~/store/types";
 
-/** The top three, standing on their steps. */
 export default function Podium({ players }: { players: Player[] }) {
   return (
     <Box className="-mb-11 grid max-w-xl min-w-0 grow basis-70 grid-cols-3 items-end gap-2.5 self-stretch">

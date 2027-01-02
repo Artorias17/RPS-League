@@ -58,7 +58,6 @@ function Side({
   );
 }
 
-/** One match: its time, then both players with the winner's side wider. */
 export default function MatchRow({
   match,
   showDate = false,

@@ -2,7 +2,6 @@ import { Box, Typography } from "@mui/material";
 import { moves } from "~/constants/moves";
 import PixelMoveAsset from "./pixelMoveAsset";
 
-/** Shown on Latest until the first match arrives. */
 export default function Waiting({ lost }: { lost: boolean }) {
   return (
     <Box className="bg-violet text-white">

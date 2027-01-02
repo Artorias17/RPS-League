@@ -8,7 +8,6 @@ import { setHasNewResults } from "~/store/uiSlice";
 export default function RefreshButton() {
   const dispatch = useAppDispatch();
   const hasNewResults = useAppSelector((state) => state.ui.hasNewResults);
-  // The home page is live already
   const isHome = useLocation().pathname === "/";
 
   return (

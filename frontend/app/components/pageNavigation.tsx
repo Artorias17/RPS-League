@@ -2,7 +2,6 @@ import { Box, Button, Typography } from "@mui/material";
 
 interface PageNavigationProps {
   currentPage: number;
-  /** How many pages have been fetched so far */
   loadedPages: number;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;

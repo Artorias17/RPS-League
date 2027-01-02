@@ -4,7 +4,6 @@ import { calculateWinRate } from "~/lib/calculateWinRate";
 import { colors } from "~/constants/theme";
 import type { PlayerStats } from "~/store/types";
 
-/** Win rate, then wins, draws and losses as one bar. */
 export default function PlayerRecord({ stats }: { stats: PlayerStats }) {
   const parts = [
     { label: "wins", value: stats.wins, color: colors.gold },

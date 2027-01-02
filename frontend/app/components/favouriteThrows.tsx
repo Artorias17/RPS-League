@@ -5,7 +5,6 @@ import { moveColors } from "~/constants/theme";
 import { throwCount } from "~/lib/throwCount";
 import type { PlayerStats } from "~/store/types";
 
-/** How often each move was thrown, as three columns. */
 export default function FavouriteThrows({ stats }: { stats: PlayerStats }) {
   const most = Math.max(1, ...moves.map((x) => throwCount(stats, x)));
 

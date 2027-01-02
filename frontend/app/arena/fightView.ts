@@ -25,7 +25,7 @@ export async function createFightView(arena: HTMLElement) {
     antialias: false,
     autoDensity: true,
     resolution: window.devicePixelRatio,
-    autoStart: false, // drawn only when asked
+    autoStart: false,
   });
   arena.querySelector("[data-el=art]")!.appendChild(app.canvas);
 
@@ -65,7 +65,6 @@ export async function createFightView(arena: HTMLElement) {
 
         const { sprite, state: hand } = items[side];
         sprite.texture = framesOf("hand")[hand.frame];
-        // a held item bobs with the cheer
         sprite.y = state.sheet === "cheer" ? [0, -2, -3, -2][frame % 4] : 0;
       }
       poof.sprite.texture = framesOf("poof")[poof.state.frame];
