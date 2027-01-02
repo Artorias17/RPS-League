@@ -7,6 +7,7 @@ import {
   type PlayerStats,
 } from "./types";
 import { pageSizes } from "~/constants/pageSize";
+import { setHasNewResults } from "./uiSlice";
 
 export type ApiSearchParams = {
   timeStart?: number;
@@ -29,8 +30,9 @@ const BASE_API_URL = "/api";
 
 export const api = createApi({
   baseQuery: fetchBaseQuery({ baseUrl: BASE_API_URL }),
-  // Only these two are refreshed by tag, after each backend fetch
-  tagTypes: ["MetaData", "PlayerNames"],
+  // MetaData and PlayerNames are refreshed after each backend fetch. Matches are
+  // refreshed only when the user asks, so a page never changes under them
+  tagTypes: ["MetaData", "PlayerNames", "Matches"],
   endpoints: (builder) => ({
     streamLiveGameResults: builder.query<LiveFeed, void>({
       queryFn: () => ({
@@ -89,6 +91,7 @@ export const api = createApi({
           cursor: pageParam,
         },
       }),
+      providesTags: ["Matches"],
       infiniteQueryOptions: {
         initialPageParam: "",
         getNextPageParam: (results) => results.cursor ?? undefined,
@@ -108,6 +111,7 @@ export const api = createApi({
         url: `/players/${encodeURIComponent(name)}/stats`,
         params,
       }),
+      providesTags: ["Matches"],
     }),
     getLeaderboard: builder.infiniteQuery<
       PaginatedLeaderboard,
@@ -121,6 +125,7 @@ export const api = createApi({
           cursor: pageParam,
         },
       }),
+      providesTags: ["Matches"],
       infiniteQueryOptions: {
         initialPageParam: "",
         getNextPageParam: (results) => results.cursor ?? undefined,
@@ -132,13 +137,18 @@ export const api = createApi({
       }),
       providesTags: ["MetaData"],
       // Runs after every fetch, so each refresh schedules the next
-      onQueryStarted: async (arg, { queryFulfilled, dispatch }) => {
+      onQueryStarted: async (arg, { queryFulfilled, dispatch, getState }) => {
+        // Still the previous answer while this fetch is in flight
+        const previous = api.endpoints.getMetaData.select()(getState()).data;
         // A failed fetch retries in a minute, so the refresh cycle never stops
         let delay = 60000;
         try {
           const { data } = await queryFulfilled;
           // A minute after the backend's next fetch
           delay += data.nextFetchAt - Date.now();
+          if (previous && data.latestFetchedAt !== previous.latestFetchedAt) {
+            dispatch(setHasNewResults(true));
+          }
         } catch {}
 
         setTimeout(() => {

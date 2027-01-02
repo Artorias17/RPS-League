@@ -30,6 +30,8 @@ type UIState = {
   };
   /** The match the arena last had on screen */
   lastShownGameId?: string;
+  /** The backend has synced since the user last refreshed */
+  hasNewResults?: boolean;
 };
 
 export const ui = createSlice({
@@ -68,6 +70,9 @@ export const ui = createSlice({
     ) => {
       state.leaderboard.sort = action.payload;
     },
+    setHasNewResults: (state, action: PayloadAction<boolean>) => {
+      state.hasNewResults = action.payload;
+    },
     setLastShownGameId: (state, action: PayloadAction<string>) => {
       state.lastShownGameId = action.payload;
     },
@@ -101,6 +106,7 @@ export const {
   setLeaderboardCurrentPage,
   setLeaderboardPageMode,
   setLeaderboardSort,
+  setHasNewResults,
   setLastShownGameId,
   setPlayerStartDate,
   setPlayerEndDate,

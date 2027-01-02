@@ -4,6 +4,7 @@ import { Links, Meta, Scripts, ScrollRestoration } from "react-router";
 import theme from "../constants/theme";
 import Navbar from "./navbar";
 import Footer from "./footer";
+import RefreshButton from "./refreshButton";
 
 export default function Layout({
   children,
@@ -28,6 +29,7 @@ export default function Layout({
               {!hideNav && <Navbar />}
               <main className="flex-1">{children}</main>
               <Footer className="px-5 pt-3 pb-7" />
+              {!hideNav && <RefreshButton />}
             </div>
           </ThemeProvider>
         </StyledEngineProvider>
