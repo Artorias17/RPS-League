@@ -26,10 +26,6 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
-export function loader() {
-  return { lookSeed: process.env.CHARACTER_LOOK_SEED ?? "" };
-}
-
 export default function App() {
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs} dateLibInstance={dayjs.tz}>

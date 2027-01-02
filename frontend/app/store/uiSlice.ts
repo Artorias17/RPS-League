@@ -1,5 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { RootState } from ".";
+import type { Look } from "./types";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
@@ -28,6 +29,8 @@ type UIState = {
     startDate?: number;
     currentPage: number;
   };
+  /** By player name */
+  looks: Record<string, Look>;
   lastShownGameId?: string;
   hasNewResults?: boolean;
 };
@@ -48,6 +51,7 @@ export const ui = createSlice({
     results: {
       currentPage: 1,
     },
+    looks: {},
   } as UIState,
   reducers: {
     setLeaderboardStartDate: (state, action: PayloadAction<number>) => {
@@ -70,6 +74,9 @@ export const ui = createSlice({
     },
     setHasNewResults: (state, action: PayloadAction<boolean>) => {
       state.hasNewResults = action.payload;
+    },
+    addLook: (state, action: PayloadAction<{ name: string; look: Look }>) => {
+      state.looks[action.payload.name] = action.payload.look;
     },
     setLastShownGameId: (state, action: PayloadAction<string>) => {
       state.lastShownGameId = action.payload;
@@ -105,6 +112,7 @@ export const {
   setLeaderboardPageMode,
   setLeaderboardSort,
   setHasNewResults,
+  addLook,
   setLastShownGameId,
   setPlayerStartDate,
   setPlayerEndDate,

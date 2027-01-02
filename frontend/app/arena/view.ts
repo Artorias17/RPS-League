@@ -17,7 +17,7 @@ const LOOP_FRAME_MS: Record<string, number> = {
 const loopFrame = (sheet: string, now: number) =>
   Math.floor(now / LOOP_FRAME_MS[sheet]) % framesOf(sheet).length;
 
-export async function createFightView(arena: HTMLElement, lookSeed: string) {
+export async function createFightView(arena: HTMLElement) {
   await loadSprites();
   const app = new Application();
   await app.init({
@@ -58,11 +58,11 @@ export async function createFightView(arena: HTMLElement, lookSeed: string) {
       const now = still ? 0 : performance.now();
       for (const matchPlayer of MATCH_PLAYERS) {
         const { body, stars, state, wearing, wear } = players[matchPlayer];
-        const name =
+        wear(
           matchPlayer === Result.PlayerA
             ? match.playerAName
-            : match.playerBName;
-        wear(`${lookSeed}:${name}`);
+            : match.playerBName,
+        );
         const loops = state.sheet in LOOP_FRAME_MS;
         const frame = loops ? loopFrame(state.sheet, now) : state.frame;
         body.texture = framesOf(state.sheet, wearing.hairstyle)[frame];

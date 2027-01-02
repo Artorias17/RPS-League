@@ -1,9 +1,7 @@
 import { useAnimationFrame } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "react-redux";
-import { useRouteLoaderData } from "react-router";
 import { RESULT_AT } from "~/constants/arena";
-import type { loader } from "~/root";
 import { useAppDispatch, type RootState } from "~/store";
 import type { GameResult } from "~/store/types";
 import { setLastShownGameId } from "~/store/uiSlice";
@@ -42,7 +40,6 @@ export function useArena(
 
   const store = useStore<RootState>();
   const dispatch = useAppDispatch();
-  const lookSeed = useRouteLoaderData<typeof loader>("root")?.lookSeed ?? "";
 
   // Set up once, when the arena appears
   useEffect(() => {
@@ -74,7 +71,7 @@ export function useArena(
     // PixiJS needs a browser, so it is only loaded here
     let left = false;
     import("./view")
-      .then(({ createFightView }) => createFightView(arena, lookSeed))
+      .then(({ createFightView }) => createFightView(arena))
       .then((view) => {
         if (left) view.destroy();
         else current.view = view;

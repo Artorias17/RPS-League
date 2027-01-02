@@ -43,3 +43,9 @@ export type Metadata = {
   latestFetchedAt: number;
   nextFetchAt: number;
 };
+
+export type Look = {
+  hairstyle: string;
+  /** Pairs of [colour in the art, colour to draw instead] */
+  recolors: [string, string][];
+};
