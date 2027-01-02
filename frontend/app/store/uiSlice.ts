@@ -28,8 +28,6 @@ type UIState = {
     startDate?: number;
     currentPage: number;
   };
-  /** Each player's look in the arena, by name */
-  looks: Record<string, string>;
   /** The match the arena last had on screen */
   lastShownGameId?: string;
 };
@@ -50,7 +48,6 @@ export const ui = createSlice({
     results: {
       currentPage: 1,
     },
-    looks: {},
   } as UIState,
   reducers: {
     setLeaderboardStartDate: (state, action: PayloadAction<number>) => {
@@ -70,9 +67,6 @@ export const ui = createSlice({
       action: PayloadAction<UIState["leaderboard"]["sort"]>,
     ) => {
       state.leaderboard.sort = action.payload;
-    },
-    addLook: (state, action: PayloadAction<{ name: string; look: string }>) => {
-      state.looks[action.payload.name] = action.payload.look;
     },
     setLastShownGameId: (state, action: PayloadAction<string>) => {
       state.lastShownGameId = action.payload;
@@ -107,7 +101,6 @@ export const {
   setLeaderboardCurrentPage,
   setLeaderboardPageMode,
   setLeaderboardSort,
-  addLook,
   setLastShownGameId,
   setPlayerStartDate,
   setPlayerEndDate,
