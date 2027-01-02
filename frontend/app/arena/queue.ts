@@ -1,61 +1,56 @@
-// Decides which match is on screen. No React or Motion in here, so it can be tested.
+// Decides which match is on screen. A fight is never dropped halfway: when a new
+// match arrives, the current one jumps to its result and holds it for a moment.
+import { RESULT_HOLD_MS } from "~/constants/arena";
 
-/** The shortest time a result stays up before the next match starts. */
-export const RESULT_HOLD_MS = 1200;
-
-export type FightPlayer<T> = {
-  /** Puts a match on screen. Returns true if it is already at its result. */
+export type Screen<T> = {
+  /** Returns true if the match is shown already at its result */
   show(match: T): boolean;
-  /** Jumps the match on screen to its result. */
-  cut(): void;
+  skipToResult(): void;
 };
 
-/** Only the newest match waits for a fight; older ones are reported unplayed. */
 export function createMatchQueue<T>(
-  fight: FightPlayer<T>,
+  screen: Screen<T>,
   onResult: (match: T) => void,
 ) {
-  let waiting: T | undefined;
-  // The match whose result has not been reported yet
-  let pending: T | undefined;
-  let holding: ReturnType<typeof setTimeout> | undefined;
+  /** On screen, result not shown yet */
+  let fighting: T | undefined;
+  let upNext: T | undefined;
+  let holdTimer: ReturnType<typeof setTimeout> | undefined;
 
-  function finish() {
-    if (pending === undefined) return;
-    const match = pending;
-    pending = undefined;
-    onResult(match);
-    holding = setTimeout(() => {
-      holding = undefined;
-      next();
+  function startNext() {
+    if (upNext === undefined) return;
+    fighting = upNext;
+    upNext = undefined;
+    if (screen.show(fighting)) resultShown();
+  }
+
+  /** Safe to call on every frame: only the first call per fight counts */
+  function resultShown() {
+    if (fighting === undefined) return;
+    onResult(fighting);
+    fighting = undefined;
+    holdTimer = setTimeout(() => {
+      holdTimer = undefined;
+      startNext();
     }, RESULT_HOLD_MS);
   }
 
-  function next() {
-    if (waiting === undefined) return;
-    const match = waiting;
-    waiting = undefined;
-    pending = match;
-    if (fight.show(match)) finish();
+  function skipToResult() {
+    if (fighting === undefined) return;
+    screen.skipToResult();
+    resultShown();
   }
 
-  function cut() {
-    if (pending === undefined) return;
-    fight.cut();
-    finish();
+  function add(match: T) {
+    // Only the newest waits. The one it replaces is reported without a fight
+    if (upNext !== undefined) onResult(upNext);
+    upNext = match;
+
+    if (fighting !== undefined) skipToResult();
+    else if (holdTimer === undefined) startNext();
   }
 
-  return {
-    arrive(match: T) {
-      // Overtaken before its turn. Anything on screen was reported already.
-      if (waiting !== undefined) onResult(waiting);
-      waiting = match;
-      if (pending !== undefined) cut();
-      else if (holding === undefined) next();
-    },
-    cut,
-    /** Call when the fight reaches its result; repeat calls are ignored. */
-    finish,
-    dispose: () => clearTimeout(holding),
-  };
+  const stop = () => clearTimeout(holdTimer);
+
+  return { add, resultShown, skipToResult, stop };
 }

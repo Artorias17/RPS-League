@@ -13,3 +13,6 @@ export const THROW_AT = SHOOT_AT + 0.16; // items leave the hands
 export const CLASH_AT = THROW_AT + 0.34;
 export const GUST_AT = CLASH_AT + 0.44;
 export const RESULT_AT = GUST_AT + 0.52;
+
+/** The shortest time a result stays up before the next match starts. */
+export const RESULT_HOLD_MS = 1200;

@@ -62,7 +62,7 @@ export function useArena(
     };
 
     const queue = createMatchQueue<GameResult>(
-      { show, cut: () => (playback.current!.time = RESULT_AT) },
+      { show, skipToResult: () => (playback.current!.time = RESULT_AT) },
       (game) => {
         setAnnounced(game);
         latestOnResult.current(game);
@@ -85,12 +85,12 @@ export function useArena(
         current.view = { draw: () => {}, destroy: () => {} };
       });
 
-    const cutIfReduced = () => reducedMotion.matches && queue.cut();
-    reducedMotion.addEventListener("change", cutIfReduced);
+    const skipIfReduced = () => reducedMotion.matches && queue.skipToResult();
+    reducedMotion.addEventListener("change", skipIfReduced);
 
     return () => {
-      reducedMotion.removeEventListener("change", cutIfReduced);
-      queue.dispose();
+      reducedMotion.removeEventListener("change", skipIfReduced);
+      queue.stop();
       left = true;
       current.view?.destroy();
       playback.current = null;
@@ -109,14 +109,14 @@ export function useArena(
       if (newest.gameId === store.getState().ui.lastShownGameId) {
         show(newest, true);
       } else {
-        queue.arrive(newest);
+        queue.add(newest);
       }
     } else {
       const end = results.findIndex((x) => x.gameId === newestSeen);
       results
         .slice(0, end < 0 ? results.length : end)
         .reverse()
-        .forEach((game) => queue.arrive(game));
+        .forEach((game) => queue.add(game));
     }
     current.newestSeen = newest.gameId;
   }, [results]);
@@ -133,7 +133,7 @@ export function useArena(
       dispatch(setLastShownGameId(match.gameId));
     }
     view.draw(match, current.time, reducedMotion.matches);
-    if (current.time >= RESULT_AT) queue.finish();
+    if (current.time >= RESULT_AT) queue.resultShown();
   });
 
   return { arenaRef, announced };
