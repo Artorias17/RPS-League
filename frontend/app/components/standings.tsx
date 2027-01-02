@@ -6,7 +6,7 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
-import { calculateWinRate } from "~/constants/calculateWinRate";
+import { calculateWinRate } from "~/lib/calculateWinRate";
 import { PARTS } from "~/constants/leaderboard";
 import type { Player } from "~/store/types";
 

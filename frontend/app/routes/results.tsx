@@ -10,7 +10,7 @@ import {
 } from "~/store/uiSlice";
 import { useSelector } from "react-redux";
 import { defaultPageSize } from "~/constants/pageSize";
-import { startOfToday } from "~/constants/today";
+import { startOfToday } from "~/lib/today";
 import dayjs from "dayjs";
 import { useAppDispatch } from "~/store";
 import Error from "~/components/error";

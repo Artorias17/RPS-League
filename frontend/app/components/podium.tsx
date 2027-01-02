@@ -1,6 +1,6 @@
 import { Typography } from "@mui/material";
 import PixelMoveAsset from "~/components/pixelMoveAsset";
-import { calculateWinRate } from "~/constants/calculateWinRate";
+import { calculateWinRate } from "~/lib/calculateWinRate";
 import { PODIUM } from "~/constants/podium";
 import type { Player } from "~/store/types";
 

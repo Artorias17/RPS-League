@@ -11,7 +11,7 @@ import {
 } from "~/store/uiSlice";
 import { useSelector } from "react-redux";
 import { defaultPageSize } from "~/constants/pageSize";
-import { endOfToday, startOfToday } from "~/constants/today";
+import { endOfToday, startOfToday } from "~/lib/today";
 import { useAppDispatch } from "~/store";
 import Error from "~/components/error";
 import Loading from "~/components/loading";

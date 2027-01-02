@@ -18,7 +18,7 @@ import Error from "~/components/error";
 import Loading from "~/components/loading";
 import type { Route } from "./+types/player";
 import { defaultPageSize } from "~/constants/pageSize";
-import { endOfToday, startOfToday } from "~/constants/today";
+import { endOfToday, startOfToday } from "~/lib/today";
 import { withLeagueTitle } from "~/constants/meta";
 import { DateRange } from "~/components/filter";
 import Hero from "~/components/hero";
@@ -29,7 +29,7 @@ import { moveColors } from "~/constants/theme";
 import FavouriteThrows from "~/components/favouriteThrows";
 import MatchList from "~/components/matchList";
 import PlayerRecord from "~/components/playerRecord";
-import { throwCount } from "~/constants/throwCount";
+import { throwCount } from "~/lib/throwCount";
 
 export function meta({}: Route.MetaArgs) {
   return [

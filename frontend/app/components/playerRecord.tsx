@@ -1,6 +1,6 @@
 import { Typography } from "@mui/material";
 import Legend from "~/components/legend";
-import { calculateWinRate } from "~/constants/calculateWinRate";
+import { calculateWinRate } from "~/lib/calculateWinRate";
 import { colors } from "~/constants/theme";
 import type { PlayerStats } from "~/store/types";
 
