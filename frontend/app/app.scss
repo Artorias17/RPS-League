@@ -42,17 +42,8 @@
   }
 }
 
-@utility art-w-* {
-  width: calc(var(--u) * --value(integer));
-}
 @utility art-h-* {
   height: calc(var(--u) * --value(integer));
-}
-@utility art-top-* {
-  top: calc(var(--u) * --value(integer));
-}
-@utility art-left-* {
-  left: calc(var(--u) * --value(integer));
 }
 @utility art-basis-* {
   flex-basis: calc(var(--u) * --value(integer));
