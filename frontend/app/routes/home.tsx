@@ -63,8 +63,7 @@ export default function Home() {
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ type: "spring", duration: 0.6, bounce: 0.25 }}
                   className="relative"
-                  style={{ zIndex: LATEST_LIST_SIZE - i }}
-                >
+                  style={{ zIndex: LATEST_LIST_SIZE - i }}>
                   <MatchRow match={match} />
                 </motion.div>
               ))}

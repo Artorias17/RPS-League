@@ -27,8 +27,7 @@ export function PageNavigation({
     <Box className="mt-7 flex items-center justify-center gap-4">
       <Button
         onClick={() => onPageChange(currentPage - 1)}
-        disabled={currentPage === 1}
-      >
+        disabled={currentPage === 1}>
         Previous
       </Button>
       <Typography className="text-lg font-bold">Page {currentPage}</Typography>
@@ -37,8 +36,7 @@ export function PageNavigation({
         disabled={
           isFetchingNextPage || (currentPage === loadedPages && !hasNextPage)
         }
-        loading={isFetchingNextPage}
-      >
+        loading={isFetchingNextPage}>
         Next
       </Button>
     </Box>

@@ -88,8 +88,7 @@ export function DateRange({
             endDate: endOfDay(startDate),
             isSingleDay: !isSingleDay,
           })
-        }
-      >
+        }>
         {isSingleDay ? "Pick a date range" : "Show one day"}
       </Button>
     </Box>

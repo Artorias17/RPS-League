@@ -60,11 +60,11 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <Box component="main" className="pt-16 p-4 container mx-auto">
+    <Box component="main" className="container mx-auto p-4 pt-16">
       <Box component="h1">{message}</Box>
       <Box component="p">{details}</Box>
       {stack && (
-        <Box component="pre" className="w-full p-4 overflow-x-auto">
+        <Box component="pre" className="w-full overflow-x-auto p-4">
           <Box component="code">{stack}</Box>
         </Box>
       )}

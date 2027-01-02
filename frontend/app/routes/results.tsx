@@ -71,8 +71,7 @@ export default function Results() {
       <Hero
         title={day.format("dddd D MMMM")}
         color={moveColors[Move.PAPER].full}
-        side={<Mascot move={Move.PAPER} />}
-      >
+        side={<Mascot move={Move.PAPER} />}>
         <Box className="flex flex-wrap items-end gap-2.5">
           <Button
             aria-label="Previous day"
@@ -80,8 +79,7 @@ export default function Results() {
             disabled={
               !!metadata && !day.isAfter(dayjs.tz(metadata.earliestTime), "day")
             }
-            onClick={() => load(day.subtract(1, "day").valueOf())}
-          >
+            onClick={() => load(day.subtract(1, "day").valueOf())}>
             ‹
           </Button>
           <DateField
@@ -93,8 +91,7 @@ export default function Results() {
             aria-label="Next day"
             className="min-w-14 rounded-2xl px-0 text-3xl"
             disabled={!day.isBefore(dayjs.tz(), "day")}
-            onClick={() => load(day.add(1, "day").valueOf())}
-          >
+            onClick={() => load(day.add(1, "day").valueOf())}>
             ›
           </Button>
         </Box>

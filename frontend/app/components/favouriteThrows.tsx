@@ -12,8 +12,7 @@ export default function FavouriteThrows({ stats }: { stats: PlayerStats }) {
   return (
     <Box
       component="section"
-      className="min-w-0 grow basis-75 overflow-hidden rounded-3xl bg-white px-7 pt-7"
-    >
+      className="min-w-0 grow basis-75 overflow-hidden rounded-3xl bg-white px-7 pt-7">
       <Typography variant="h2" className="text-3xl">
         Favourite throws
       </Typography>
@@ -21,8 +20,7 @@ export default function FavouriteThrows({ stats }: { stats: PlayerStats }) {
         {moves.map((move) => (
           <Box
             key={move}
-            className="flex h-64 min-w-0 flex-col items-center justify-end"
-          >
+            className="flex h-64 min-w-0 flex-col items-center justify-end">
             <PixelMoveAsset move={move} className="w-16" />
             <Box
               aria-label={`${moveLabel(move)}: ${throwCount(stats, move)}`}
@@ -31,8 +29,7 @@ export default function FavouriteThrows({ stats }: { stats: PlayerStats }) {
               style={{
                 height: 44 + (throwCount(stats, move) / most) * 100,
                 background: moveColors[move].full,
-              }}
-            >
+              }}>
               {throwCount(stats, move)}
             </Box>
           </Box>

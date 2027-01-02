@@ -75,8 +75,7 @@ export default function Leaderboard() {
           <Podium
             players={loading || isError ? [] : (data?.pages[0]?.data ?? [])}
           />
-        }
-      >
+        }>
         <DateRange
           startDate={startDate}
           endDate={endDate}

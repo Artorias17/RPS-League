@@ -15,8 +15,7 @@ export default function RefreshButton() {
     // Floats, so nothing on the page moves when it appears
     <Box
       role="status"
-      className="pointer-events-none fixed inset-x-0 bottom-4 z-10 text-center"
-    >
+      className="pointer-events-none fixed inset-x-0 bottom-4 z-10 text-center">
       {hasNewResults && !isHome && (
         <Button
           variant="contained"
@@ -24,8 +23,7 @@ export default function RefreshButton() {
           onClick={() => {
             dispatch(setHasNewResults(false));
             dispatch(api.util.invalidateTags(["Matches"]));
-          }}
-        >
+          }}>
           New results · Refresh
         </Button>
       )}

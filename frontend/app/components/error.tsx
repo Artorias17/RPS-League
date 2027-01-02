@@ -8,8 +8,7 @@ export default function Error({
     <Typography
       role="alert"
       className="py-8 text-center text-lg font-bold"
-      {...props}
-    >
+      {...props}>
       {message}
     </Typography>
   );

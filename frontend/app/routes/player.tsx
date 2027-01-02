@@ -102,8 +102,7 @@ export default function Player() {
       <Hero
         title={searchedPlayer || "Player"}
         color={moveColors[Move.ROCK].full}
-        side={<Mascot move={favourite} />}
-      >
+        side={<Mascot move={favourite} />}>
         <Autocomplete
           options={players ?? []}
           disabled={!players}

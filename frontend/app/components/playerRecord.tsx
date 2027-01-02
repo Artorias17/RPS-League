@@ -15,8 +15,7 @@ export default function PlayerRecord({ stats }: { stats: PlayerStats }) {
   return (
     <Box
       component="section"
-      className="flex min-w-0 grow basis-80 flex-col justify-between gap-6 rounded-3xl bg-violet p-7 text-white"
-    >
+      className="flex min-w-0 grow basis-80 flex-col justify-between gap-6 rounded-3xl bg-violet p-7 text-white">
       <Typography variant="h2" className="text-4xl lg:text-6xl">
         Wins {calculateWinRate(stats.wins, stats.matches)}% of matches
       </Typography>

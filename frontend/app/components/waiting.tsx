@@ -6,7 +6,7 @@ import PixelMoveAsset from "./pixelMoveAsset";
 export default function Waiting({ lost }: { lost: boolean }) {
   return (
     <Box className="bg-violet text-white">
-      <Box className="flex min-h-150 flex-col items-center justify-center gap-11 px-4 sm:px-8 lg:px-10 py-12 text-center">
+      <Box className="flex min-h-150 flex-col items-center justify-center gap-11 px-4 py-12 text-center sm:px-8 lg:px-10">
         <Box className="grid w-full max-w-2xl grid-cols-3 gap-3 sm:gap-8 lg:gap-12">
           {moves.map((move, i) => (
             <PixelMoveAsset

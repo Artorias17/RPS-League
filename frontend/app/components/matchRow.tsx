@@ -28,12 +28,11 @@ function Side({
 
   return (
     <Box
-      className={`relative flex min-w-0 items-center gap-1.5 px-2.5 md:gap-3 md:px-4 py-2.5 ${won ? "flex-8" : "flex-5"} ${right ? "flex-row-reverse text-right" : "text-left"}`}
+      className={`relative flex min-w-0 items-center gap-1.5 px-2.5 py-2.5 md:gap-3 md:px-4 ${won ? "flex-8" : "flex-5"} ${right ? "flex-row-reverse text-right" : "text-left"}`}
       style={{
         background,
         animation: `shove .8s cubic-bezier(.3,1.7,.5,1) ${delay} backwards`,
-      }}
-    >
+      }}>
       {/* The slanted seam between the two sides */}
       {right && (
         <Box
@@ -47,7 +46,7 @@ function Side({
         className="relative w-8 flex-none md:w-16"
       />
       <Box className="relative min-w-0 wrap-anywhere">
-        <Typography className="text-base leading-tight md:text-lg font-extrabold">
+        <Typography className="text-base leading-tight font-extrabold md:text-lg">
           {name}
         </Typography>
         <Typography className="mt-1 text-sm leading-tight">

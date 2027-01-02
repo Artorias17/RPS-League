@@ -25,16 +25,14 @@ export default function PixelMoveAsset({
       <svg
         viewBox={`0 0 ${sourceSize.w} ${sourceSize.h}`}
         aria-hidden
-        className="block w-full [image-rendering:pixelated]"
-      >
+        className="block w-full [image-rendering:pixelated]">
         {/* The inner svg is a window onto one frame of the PNG */}
         <svg
           x={spriteSourceSize.x}
           y={spriteSourceSize.y}
           width={frame.w}
           height={frame.h}
-          viewBox={`${frame.x} ${frame.y} ${frame.w} ${frame.h}`}
-        >
+          viewBox={`${frame.x} ${frame.y} ${frame.w} ${frame.h}`}>
           <image
             href={image}
             width={sheet.meta.size.w}

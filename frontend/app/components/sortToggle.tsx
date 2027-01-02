@@ -17,8 +17,7 @@ export default function SortToggle({
           variant={value === x.value ? "contained" : "text"}
           aria-pressed={value === x.value}
           className="min-h-11 px-5 text-base"
-          onClick={() => onChange(x.value)}
-        >
+          onClick={() => onChange(x.value)}>
           {x.label}
         </Button>
       ))}

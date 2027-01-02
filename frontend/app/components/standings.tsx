@@ -20,8 +20,7 @@ export default function Standings({ players }: { players: Player[] }) {
     <TableContainer
       tabIndex={0}
       aria-label="Standings"
-      className="rounded-3xl bg-white"
-    >
+      className="rounded-3xl bg-white">
       <Table className="min-w-175">
         <TableHead>
           <TableRow>
@@ -53,8 +52,7 @@ export default function Standings({ players }: { players: Player[] }) {
                   style={{
                     width: `${(player.matches / most) * 100}%`,
                     animation: `grow .8s cubic-bezier(.3,1.3,.5,1) ${i * 0.03}s backwards`,
-                  }}
-                >
+                  }}>
                   {PARTS.map((x) => (
                     <Box
                       key={x.key}
@@ -70,8 +68,7 @@ export default function Standings({ players }: { players: Player[] }) {
                 <TableCell
                   key={x.key}
                   align="right"
-                  className={x.key === "wins" ? "font-bold" : "font-medium"}
-                >
+                  className={x.key === "wins" ? "font-bold" : "font-medium"}>
                   {player[x.key]}
                 </TableCell>
               ))}
