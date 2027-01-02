@@ -11,27 +11,34 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
-        dir: [backend, frontend, legacy-api-emulator]
+        include:
+          - { dir: backend, webhook: DOKPLOY_WEBHOOK_BACKEND }
+          - { dir: frontend, webhook: DOKPLOY_WEBHOOK_FRONTEND }
+          - { dir: legacy-api-emulator, webhook: DOKPLOY_WEBHOOK_EMULATOR }
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      # an unchanged app keeps its existing image. If the base commit is unknown, git fails and it builds
-      - id: diff
+      - name: Check for changes
+        id: diff
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: git diff --quiet "$BASE" HEAD -- ${{ matrix.dir }} .github/workflows/docker.yml || echo "changed=true" >> "$GITHUB_OUTPUT"
-      - uses: docker/login-action@v3
-        if: steps.diff.outputs.changed && github.event_name == 'push'
+        run: bash .github/scripts/check-changes.sh ${{ matrix.dir }}
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        if: steps.diff.outputs.publish
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       # pinned to master as of 2026-12-30, reviewed
-      - uses: iloveitaly/github-action-railpack@f4c3d22446c5bda92261727f3dbb352eadeab7a3
+      - name: Build with Railpack and push image(s) to GHCR
+        uses: iloveitaly/github-action-railpack@f4c3d22446c5bda92261727f3dbb352eadeab7a3
         if: steps.diff.outputs.changed
         env:
           # skips the install script's unauthenticated GitHub API lookup, which gets rate-limited (403)
@@ -40,3 +47,15 @@ jobs:
           context: ${{ matrix.dir }}
           push: ${{ github.event_name == 'push' }}
           tags: ghcr.io/artorias17/rps-league-${{ matrix.dir }}:latest
+      - name: Join tailnet
+        uses: tailscale/github-action@v4
+        if: steps.diff.outputs.publish
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: ${{ secrets.TS_TAG }}
+      - name: Deploy on server
+        if: steps.diff.outputs.publish
+        env:
+          WEBHOOK: ${{ secrets[matrix.webhook] }}
+        run: curl -fsS --retry 5 --retry-all-errors --json '{}' "$WEBHOOK"
