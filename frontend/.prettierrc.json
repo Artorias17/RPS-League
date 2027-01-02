@@ -2,5 +2,5 @@
   "bracketSameLine": true,
   "endOfLine": "lf",
   "plugins": ["prettier-plugin-tailwindcss"],
-  "tailwindStylesheet": "./app/app.css"
+  "tailwindStylesheet": "./app/app.scss"
 }

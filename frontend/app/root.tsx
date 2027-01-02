@@ -5,7 +5,7 @@ import "@fontsource-variable/figtree";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import type { Route } from "./+types/root";
-import "./app.css";
+import "./app.scss";
 import Layout from "./components/layout";
 import { Provider } from "react-redux";
 import { store } from "./store";
