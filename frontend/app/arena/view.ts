@@ -1,8 +1,8 @@
 // Draws the fight on a PixiJS canvas, at whatever time it is told.
 import { Application } from "pixi.js";
-import { createActors } from "./fightActors";
+import { createActors } from "./actors";
 import { SIDES, type FightMatch } from "./fightShared";
-import { createFightTimeline } from "./fightTimeline";
+import { createFightTimeline } from "./timeline";
 import { framesOf, loadSprites } from "./sprites";
 
 // Sheets that repeat, with how long each of their frames lasts in ms. They run

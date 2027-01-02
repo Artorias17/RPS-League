@@ -7,7 +7,7 @@ import { gsap } from "gsap";
 import { CONFETTI } from "~/constants/arena";
 import { Move } from "~/constants/moves";
 import { colors, moveColors } from "~/constants/theme";
-import type { Actors } from "./fightActors";
+import type { Actors } from "./actors";
 import {
   BEAT,
   CLASH_AT,

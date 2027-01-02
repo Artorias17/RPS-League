@@ -1,10 +1,10 @@
 import { Box } from "@mui/material";
-import { useArenaFight } from "~/arena/useArenaFight";
+import { useArena } from "~/arena/useArena";
 import LiveBadge from "~/components/liveBadge";
 import ResultAnnouncement from "~/components/resultAnnouncement";
 import type { GameResult } from "~/store/types";
 
-/** The live pixel-art fight. The drawing happens in useArenaFight. */
+/** The live pixel-art fight. The drawing happens in useArena. */
 export default function Arena({
   results,
   live,
@@ -15,7 +15,7 @@ export default function Arena({
   live: boolean;
   onResult: (match: GameResult) => void;
 }) {
-  const { arenaRef, announced } = useArenaFight(results, onResult);
+  const { arenaRef, announced } = useArena(results, onResult);
 
   return (
     <Box

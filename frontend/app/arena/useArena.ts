@@ -7,7 +7,7 @@ import { useAppDispatch, type RootState } from "~/store";
 import type { GameResult } from "~/store/types";
 import { setLastShownGameId } from "~/store/uiSlice";
 import { RESULT_AT, type FightMatch } from "./fightShared";
-import type { FightView } from "./fightView";
+import type { FightView } from "./view";
 import { createMatchQueue } from "./queue";
 
 /** What is on screen, and how far into its fight it is. */
@@ -28,7 +28,7 @@ type Playback = {
  * Runs the fight inside `arenaRef`: queues new matches, draws every frame and
  * calls onResult once each one's result is on screen.
  */
-export function useArenaFight(
+export function useArena(
   /** Newest first, never empty */
   results: GameResult[],
   onResult: (match: GameResult) => void,
@@ -79,7 +79,7 @@ export function useArenaFight(
 
     // PixiJS needs a browser, so it is only loaded here
     let left = false;
-    import("./fightView")
+    import("./view")
       .then(({ createFightView }) => createFightView(arena))
       .then((view) => {
         if (left) view.destroy();
