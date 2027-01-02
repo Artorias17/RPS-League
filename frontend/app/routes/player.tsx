@@ -25,7 +25,7 @@ import Hero from "~/components/hero";
 import Mascot from "~/components/mascot";
 import PageBody from "~/components/pageBody";
 import { Move, moves } from "~/constants/moves";
-import { moveColors } from "~/constants/theme";
+import { moveColors } from "~/constants/colors";
 import FavouriteThrows from "~/components/favouriteThrows";
 import MatchList from "~/components/matchList";
 import PlayerRecord from "~/components/playerRecord";

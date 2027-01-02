@@ -1,4 +1,4 @@
-import { colors } from "~/constants/theme";
+import { colors } from "~/constants/colors";
 
 export const PARTS = [
   { label: "Wins", key: "wins", color: colors.violet },

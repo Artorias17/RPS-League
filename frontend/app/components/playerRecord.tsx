@@ -1,7 +1,7 @@
 import { Box, Typography } from "@mui/material";
 import Legend from "~/components/legend";
 import { calculateWinRate } from "~/lib/calculateWinRate";
-import { colors } from "~/constants/theme";
+import { colors } from "~/constants/colors";
 import type { PlayerStats } from "~/store/types";
 
 export default function PlayerRecord({ stats }: { stats: PlayerStats }) {

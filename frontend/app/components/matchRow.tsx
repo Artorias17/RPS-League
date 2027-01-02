@@ -3,7 +3,7 @@ import dayjs from "dayjs";
 import { moveLabel, type Move } from "~/constants/moves";
 import { Result } from "~/constants/result";
 import { dateFormat, timeFormat } from "~/constants/dayjsFormats";
-import { moveColors } from "~/constants/theme";
+import { moveColors } from "~/constants/colors";
 import type { GameResult } from "~/store/types";
 import PixelMoveAsset from "./pixelMoveAsset";
 

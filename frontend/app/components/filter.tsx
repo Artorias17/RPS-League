@@ -80,6 +80,7 @@ export function DateRange({
         />
       )}
       <Button
+        className="h-14"
         onClick={() =>
           onChange({
             startDate,

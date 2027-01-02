@@ -1,7 +1,7 @@
 import { Box, Typography } from "@mui/material";
 import PixelMoveAsset from "~/components/pixelMoveAsset";
 import { moveLabel, moves } from "~/constants/moves";
-import { moveColors } from "~/constants/theme";
+import { moveColors } from "~/constants/colors";
 import { throwCount } from "~/lib/throwCount";
 import type { PlayerStats } from "~/store/types";
 

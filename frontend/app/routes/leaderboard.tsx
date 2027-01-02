@@ -21,7 +21,7 @@ import { DateRange } from "~/components/filter";
 import Hero from "~/components/hero";
 import PageBody from "~/components/pageBody";
 import Podium from "~/components/podium";
-import { colors } from "~/constants/theme";
+import { colors } from "~/constants/colors";
 import Legend from "~/components/legend";
 import SortToggle from "~/components/sortToggle";
 import Standings from "~/components/standings";

@@ -22,7 +22,7 @@ import { DateField } from "~/components/filter";
 import Hero from "~/components/hero";
 import Mascot from "~/components/mascot";
 import PageBody from "~/components/pageBody";
-import { moveColors } from "~/constants/theme";
+import { moveColors } from "~/constants/colors";
 import { Move } from "~/constants/moves";
 
 export function meta({}: Route.MetaArgs) {
@@ -75,7 +75,7 @@ export default function Results() {
         <Box className="flex flex-wrap items-end gap-2.5">
           <Button
             aria-label="Previous day"
-            className="min-w-14 rounded-2xl px-0 text-3xl"
+            className="h-14 min-w-14 rounded-2xl px-0 text-3xl"
             disabled={
               !!metadata && !day.isAfter(dayjs.tz(metadata.earliestTime), "day")
             }
@@ -89,7 +89,7 @@ export default function Results() {
           />
           <Button
             aria-label="Next day"
-            className="min-w-14 rounded-2xl px-0 text-3xl"
+            className="h-14 min-w-14 rounded-2xl px-0 text-3xl"
             disabled={!day.isBefore(dayjs.tz(), "day")}
             onClick={() => load(day.add(1, "day").valueOf())}>
             ›

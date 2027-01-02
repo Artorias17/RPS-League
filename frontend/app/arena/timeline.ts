@@ -15,7 +15,7 @@ import {
 } from "~/constants/arena";
 import { Move } from "~/constants/moves";
 import { MATCH_PLAYERS, Result, type MatchPlayer } from "~/constants/result";
-import { colors, moveColors } from "~/constants/theme";
+import { colors, moveColors } from "~/constants/colors";
 import type { GameResult } from "~/store/types";
 import type { Actors } from "./actors";
 

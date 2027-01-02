@@ -1,4 +1,4 @@
-import { colors } from "~/constants/theme";
+import { colors } from "~/constants/colors";
 
 export const CONFETTI = Array.from({ length: 26 }, (_, k) => ({
   left: `${2 + ((k * 37) % 56)}%`,
