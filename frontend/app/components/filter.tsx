@@ -35,7 +35,7 @@ export function DateField({
         if (minDate && x.isBefore(minDate)) return;
         onChange(x);
       }}
-      className="w-[220px]"
+      className="w-55"
     />
   );
 }

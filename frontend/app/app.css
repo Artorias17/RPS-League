@@ -12,4 +12,43 @@
   --color-gold: #ffd02e;
   --color-live: #e0245e;
   --font-display: "Bagel Fat One", sans-serif;
+  /* The keyframes are in constants/theme.ts */
+  --animate-pop: pop 0.4s cubic-bezier(0.3, 1.9, 0.5, 1);
+  --animate-hop: hop 3.2s ease-in-out infinite;
+  --animate-livedot: livedot 1.3s ease-out infinite;
+  --ease-bounce: cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* The arena's art: --u is the size of one of its pixels on screen */
+@utility pixel-art {
+  --u: 2.5px;
+  @variant md {
+    --u: 4px;
+  }
+  @variant lg {
+    --u: 5px;
+  }
+  & canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+}
+
+/* Sizes counted in art pixels: art-w-64 is 64 of them wide */
+@utility art-w-* {
+  width: calc(var(--u) * --value(integer));
+}
+@utility art-h-* {
+  height: calc(var(--u) * --value(integer));
+}
+@utility art-top-* {
+  top: calc(var(--u) * --value(integer));
+}
+@utility art-left-* {
+  left: calc(var(--u) * --value(integer));
+}
+@utility art-basis-* {
+  flex-basis: calc(var(--u) * --value(integer));
 }

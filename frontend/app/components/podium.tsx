@@ -7,7 +7,7 @@ import type { Player } from "~/store/types";
 /** The top three, standing on their steps. */
 export default function Podium({ players }: { players: Player[] }) {
   return (
-    <div className="-mb-11 grid max-w-[620px] min-w-0 flex-[1_1_280px] grid-cols-3 items-end gap-2.5 self-stretch">
+    <div className="-mb-11 grid max-w-xl min-w-0 grow basis-70 grid-cols-3 items-end gap-2.5 self-stretch">
       {PODIUM.map(({ place, move, mood, height, delay }) => {
         const player = players[place];
         // An empty step keeps the others in position
@@ -23,24 +23,24 @@ export default function Podium({ players }: { players: Player[] }) {
             <PixelMoveAsset
               move={move}
               mood={mood}
-              className="w-[62%] origin-bottom"
+              className="w-3/5 origin-bottom"
               style={{ animation: `hop ${3.4 + delay}s ease-in-out infinite` }}
             />
             <div
-              className="-mt-1 w-full rounded-t-[20px] bg-violet px-2 py-3.5 text-center text-white wrap-anywhere"
+              className="-mt-1 w-full rounded-t-2xl bg-violet px-2 py-3.5 text-center text-white wrap-anywhere"
               style={{ minHeight: height }}
             >
               <Typography
                 variant="h2"
                 component="p"
-                className="text-[length:clamp(34px,5vw,56px)] leading-none"
+                className="text-4xl lg:text-6xl leading-none"
               >
                 {player.rank}
               </Typography>
-              <Typography className="mt-1.5 text-[length:clamp(14px,1.9vw,20px)] leading-[1.15] font-extrabold">
+              <Typography className="mt-1.5 text-sm leading-tight md:text-xl font-extrabold">
                 {player.name}
               </Typography>
-              <Typography className="mt-1 text-[15px] leading-[1.3]">
+              <Typography className="mt-1 text-base leading-snug">
                 {player.wins} wins,{" "}
                 {calculateWinRate(player.wins, player.matches)}%
               </Typography>

@@ -6,8 +6,8 @@ import PixelMoveAsset from "./pixelMoveAsset";
 export default function Waiting({ lost }: { lost: boolean }) {
   return (
     <div className="bg-violet text-white">
-      <div className="flex min-h-[590px] flex-col items-center justify-center gap-11 px-[clamp(16px,4vw,40px)] py-12 text-center">
-        <div className="grid w-[min(100%,640px)] grid-cols-3 gap-[clamp(12px,4vw,48px)]">
+      <div className="flex min-h-150 flex-col items-center justify-center gap-11 px-4 sm:px-8 lg:px-10 py-12 text-center">
+        <div className="grid w-full max-w-2xl grid-cols-3 gap-3 sm:gap-8 lg:gap-12">
           {moves.map((move, i) => (
             <PixelMoveAsset
               key={move}
@@ -18,7 +18,7 @@ export default function Waiting({ lost }: { lost: boolean }) {
         </div>
         <div role="status">
           <Typography variant="h1">Warming up</Typography>
-          <Typography className="mt-3.5 text-[19px]">
+          <Typography className="mt-3.5 text-lg">
             {lost
               ? "Can't reach the live feed. Trying again…"
               : "New matches play here as soon as they finish."}

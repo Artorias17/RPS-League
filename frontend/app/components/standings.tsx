@@ -21,7 +21,7 @@ export default function Standings({ players }: { players: Player[] }) {
       aria-label="Standings"
       className="rounded-3xl bg-white"
     >
-      <Table className="min-w-[700px]">
+      <Table className="min-w-175">
         <TableHead>
           <TableRow>
             <TableCell width="8%">Rank</TableCell>
@@ -40,7 +40,7 @@ export default function Standings({ players }: { players: Player[] }) {
         <TableBody className="[&_tr:last-of-type>*]:border-b-0">
           {players.map((player, i) => (
             <TableRow key={player.name}>
-              <TableCell className="font-display text-[24px]">
+              <TableCell className="font-display text-2xl">
                 {player.rank}
               </TableCell>
               <TableCell component="th" scope="row">
@@ -48,7 +48,7 @@ export default function Standings({ players }: { players: Player[] }) {
               </TableCell>
               <TableCell aria-hidden>
                 <div
-                  className="flex h-5 overflow-hidden rounded-[10px]"
+                  className="flex h-5 overflow-hidden rounded-lg"
                   style={{
                     width: `${(player.matches / most) * 100}%`,
                     animation: `grow .8s cubic-bezier(.3,1.3,.5,1) ${i * 0.03}s backwards`,

@@ -90,11 +90,8 @@ export default function Leaderboard() {
         />
       </Hero>
       <PageBody>
-        <div className="mb-[18px] flex flex-wrap items-center justify-between gap-3.5">
-          <Legend
-            items={PARTS}
-            className="gap-x-[18px] gap-y-1.5 text-[15px]"
-          />
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3.5">
+          <Legend items={PARTS} className="gap-x-4 gap-y-1.5 text-base" />
           <SortToggle
             value={sort}
             onChange={(x) => {

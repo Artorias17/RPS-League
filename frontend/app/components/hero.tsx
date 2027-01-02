@@ -15,12 +15,12 @@ export default function Hero({
 }) {
   return (
     <div className="overflow-hidden" style={{ background: color }}>
-      <div className="mx-auto flex max-w-[1280px] flex-wrap items-start justify-between gap-7 px-[clamp(16px,4vw,40px)] py-11">
-        <div className="min-w-0 flex-[1_1_280px]">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-start justify-between gap-7 px-4 sm:px-8 lg:px-10 py-11">
+        <div className="min-w-0 grow basis-70">
           <Typography
             key={title}
             variant="h1"
-            className="origin-[0_50%] animate-[pop_.4s_cubic-bezier(.3,1.9,.5,1)] wrap-anywhere"
+            className="origin-left animate-pop wrap-anywhere"
           >
             {title}
           </Typography>

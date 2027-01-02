@@ -28,7 +28,7 @@ function Side({
 
   return (
     <div
-      className={`relative flex min-w-0 items-center gap-[clamp(6px,1.2vw,12px)] px-[clamp(10px,1.6vw,16px)] py-2.5 ${won ? "flex-[1.6_1_0]" : "flex-[1_1_0]"} ${right ? "flex-row-reverse text-right" : "text-left"}`}
+      className={`relative flex min-w-0 items-center gap-1.5 px-2.5 md:gap-3 md:px-4 py-2.5 ${won ? "flex-8" : "flex-5"} ${right ? "flex-row-reverse text-right" : "text-left"}`}
       style={{
         background,
         animation: `shove .8s cubic-bezier(.3,1.7,.5,1) ${delay} backwards`,
@@ -37,20 +37,20 @@ function Side({
       {/* The slanted seam between the two sides */}
       {right && (
         <div
-          className="absolute inset-y-0 -left-2.5 w-[22px] [transform:skewX(-12deg)]"
+          className="absolute inset-y-0 -left-2.5 w-6 -skew-x-12"
           style={{ background }}
         />
       )}
       <PixelMoveAsset
         move={move}
         mood={draw ? "idle" : won ? "win" : "lose"}
-        className="relative w-8 flex-none min-[711px]:w-16"
+        className="relative w-8 flex-none md:w-16"
       />
       <div className="relative min-w-0 wrap-anywhere">
-        <Typography className="text-[length:clamp(15px,2.4vw,19px)] leading-[1.15] font-extrabold">
+        <Typography className="text-base leading-tight md:text-lg font-extrabold">
           {name}
         </Typography>
-        <Typography className="mt-[3px] text-[14px] leading-tight">
+        <Typography className="mt-1 text-sm leading-tight">
           {moveLabel(move)}
           {draw ? ", draw" : won ? " wins" : " loses"}
         </Typography>
@@ -73,15 +73,15 @@ export default function MatchRow({
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <div className="flex-[0_0_72px] text-[15px] font-bold tabular-nums">
+      <div className="w-18 flex-none text-base font-bold tabular-nums">
         {time.format(timeFormat)}
         {showDate && (
-          <div className="text-[12px] font-medium whitespace-nowrap">
+          <div className="text-xs font-medium whitespace-nowrap">
             {time.format(dateFormat)}
           </div>
         )}
       </div>
-      <div className="flex min-h-[88px] min-w-0 flex-[1_1_300px] overflow-hidden rounded-3xl">
+      <div className="flex min-h-22 min-w-0 grow basis-75 overflow-hidden rounded-3xl">
         <Side
           name={match.playerAName}
           move={match.playerAMove}

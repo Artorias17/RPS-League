@@ -13,8 +13,8 @@ export default function PlayerRecord({ stats }: { stats: PlayerStats }) {
   ];
 
   return (
-    <section className="flex min-w-0 flex-[1_1_320px] flex-col justify-between gap-6 rounded-[28px] bg-violet p-7 text-white">
-      <Typography variant="h2" className="text-[length:clamp(38px,5vw,58px)]">
+    <section className="flex min-w-0 grow basis-80 flex-col justify-between gap-6 rounded-3xl bg-violet p-7 text-white">
+      <Typography variant="h2" className="text-4xl lg:text-6xl">
         Wins {calculateWinRate(stats.wins, stats.matches)}% of matches
       </Typography>
       <div>
@@ -32,7 +32,7 @@ export default function PlayerRecord({ stats }: { stats: PlayerStats }) {
             label: `${x.value} ${x.label}`,
             color: x.color,
           }))}
-          className="mt-3.5 gap-x-[22px] gap-y-2 text-[18px]"
+          className="mt-3.5 gap-x-5 gap-y-2 text-lg"
         />
         <Typography className="mt-2">
           {stats.matches} matches · Ranked #{stats.rank} all-time

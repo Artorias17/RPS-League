@@ -19,7 +19,7 @@ export default function Loading({
               key={i}
               variant="rounded"
               height={360}
-              className="flex-[1_1_300px] rounded-[28px]"
+              className="grow basis-75 rounded-3xl"
             />
           ))}
         </div>

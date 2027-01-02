@@ -76,7 +76,7 @@ export default function Results() {
         <div className="flex flex-wrap items-end gap-2.5">
           <Button
             aria-label="Previous day"
-            className="min-w-14 rounded-2xl px-0 text-[30px]"
+            className="min-w-14 rounded-2xl px-0 text-3xl"
             disabled={
               !!metadata && !day.isAfter(dayjs.tz(metadata.earliestTime), "day")
             }
@@ -91,7 +91,7 @@ export default function Results() {
           />
           <Button
             aria-label="Next day"
-            className="min-w-14 rounded-2xl px-0 text-[30px]"
+            className="min-w-14 rounded-2xl px-0 text-3xl"
             disabled={!day.isBefore(dayjs.tz(), "day")}
             onClick={() => load(day.add(1, "day").valueOf())}
           >

@@ -24,16 +24,14 @@ export function PageNavigation({
   };
 
   return (
-    <div className="mt-7 flex items-center justify-center gap-[18px]">
+    <div className="mt-7 flex items-center justify-center gap-4">
       <Button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
       >
         Previous
       </Button>
-      <Typography className="text-[17px] font-bold">
-        Page {currentPage}
-      </Typography>
+      <Typography className="text-lg font-bold">Page {currentPage}</Typography>
       <Button
         onClick={next}
         disabled={

@@ -6,7 +6,7 @@ export default function Mascot({ move }: { move: Move }) {
   return (
     <PixelMoveAsset
       move={move}
-      className="w-32 flex-none origin-bottom animate-[hop_3.2s_ease-in-out_infinite] self-center min-[900px]:w-48"
+      className="w-32 flex-none origin-bottom animate-hop self-center lg:w-48"
     />
   );
 }
