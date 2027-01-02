@@ -1,6 +1,10 @@
 /* MUI's styles sit in "mui", so Tailwind classes override them without !important */
-@layer theme, base, mui, components, utilities;
-@import "tailwindcss";
+@layer theme, mui, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+/* Tailwind's reset shares MUI's layer: MUI's classes beat it even when the
+   browser meets "mui" first, which happens after some navigations */
+@import "tailwindcss/preflight.css" layer(mui);
+@import "tailwindcss/utilities.css" layer(utilities);
 
 /* The colours come from constants/colors.ts, through MUI's theme */
 @theme inline {
