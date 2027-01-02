@@ -16,7 +16,8 @@
         "github.copilot",
         "github.copilot-chat",
         "ms-vscode-remote.remote-containers",
-        "prisma.prisma"
+        "prisma.prisma",
+        "bradlc.vscode-tailwindcss"
       ],
       "settings": {
         "terminal.integrated.defaultProfile.linux": "bash"
@@ -27,8 +28,5 @@
   "features": {
     "ghcr.io/devcontainers/features/git:1": {}
   },
-  "forwardPorts": [
-    7000,
-    3000
-  ]
+  "forwardPorts": [7000, 3000]
 }
